@@ -1,0 +1,59 @@
+{
+  "title": "Coupons",
+  "subtitle": "Create and manage discount coupons",
+  "addButton": "Add Coupon",
+  "search": "Search coupons",
+  "dialog": {
+    "addNewCoupon": "Add New Coupon",
+    "editCoupon": "Edit Coupon",
+    "createDescription": "Create a new discount coupon",
+    "updateDescription": "Update coupon code and discount settings",
+    "couponCode": "Coupon Code",
+    "useUppercase": "Use uppercase letters and numbers (e.g., SAVE20)",
+    "discountPercentage": "Discount Percentage",
+    "expirationDate": "Expiration Date",
+    "activeStatus": "Activation Status",
+    "usersCanUse": "Users can use this coupon",
+    "cancel": "Cancel",
+    "createCoupon": "Create Coupon",
+    "updateCoupon": "Update Coupon",
+    "saving": "Saving...",
+    "pleaseWait": "Please wait",
+    "addedSuccess": "Added",
+    "successfully": "successfully",
+    "updatedSuccess": "Updated",
+    "nameAlreadyUsed": "Name is already in use",
+    "errorOccurred": "Something went wrong. Please try again"
+  },
+  "table": {
+    "couponCode": "Coupon Code",
+    "discount": "Discount",
+    "status": "Status",
+    "expires": "Expires",
+    "created": "Created At",
+    "actions": "Actions",
+    "active": "Active",
+    "inactive": "Inactive",
+    "expired": "Expired",
+    "percentOff": "% Off",
+    "noCouponsFound": "No coupons found. Try adjusting the filters.",
+    "notFoundAny": "No coupons found",
+    "copied": "Copied!",
+    "copiedToClipboard": "Coupon code \"{code}\" has been copied to the clipboard"
+  },
+  "deleteDialog": {
+    "title": "Are you sure you want to delete this coupon?",
+    "close": "Close",
+    "delete": "Delete",
+    "waiting": "Please wait, deleting...",
+    "success": "Deleted successfully",
+    "error": "Something went wrong. Please try again"
+  },
+  "filtration": {
+    "status": "Status",
+    "allStatus": "All Statuses",
+    "active": "Active",
+    "inactive": "Inactive",
+    "expired": "Expired"
+  }
+}

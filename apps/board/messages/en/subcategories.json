@@ -1,0 +1,44 @@
+{
+  "forms": {
+    "delete": {
+      "title": "Delete Subcategory",
+      "description": "Are you sure you want to delete the subcategory {name}?",
+      "submit": "Delete",
+      "cancel": "Cancel",
+      "pending": "Deleting...",
+      "loading": "Please wait while {name} is being deleted",
+      "success": "{name} has been deleted successfully",
+      "error": "Error occurred while deleting"
+    }
+  },
+  "dialog": {
+    "addNewCategory": "Add New Category",
+    "editCategory": "Edit Category",
+    "createDescription": "Create a new subcategory",
+    "updateDescription": "Update subcategory information",
+    "subcategoryName": "Subcategory Name",
+    "enterCategoryName": "Enter category name",
+    "parentCategory": "Parent Category",
+    "selectParentCategory": "Select a parent category to create a subcategory",
+    "cancel": "Cancel",
+    "createSubcategory": "Create Subcategory",
+    "updateSubcategory": "Update Subcategory",
+    "saving": "Saving...",
+    "waitCreating": "Please wait",
+    "creating": "Creating...",
+    "waitUpdating": "Please wait",
+    "updating": "Updating...",
+    "successfullyCreate": "Successfully created",
+    "successfully": "Successfully",
+    "successfullyUpdate": "Successfully updated",
+    "errorDuringCreate": "Error occurred while creating the subcategory"
+  },
+  "table": {
+    "subcategoryName": "Subcategory Name",
+    "created": "Created At",
+    "actions": "Actions",
+    "addSubcategory": "Add Subcategory",
+    "tryingToSearch": "Searching for 'a' to get more options...",
+    "noResult": "No results found"
+  }
+}

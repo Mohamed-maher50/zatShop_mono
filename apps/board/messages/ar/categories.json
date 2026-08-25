@@ -1,0 +1,47 @@
+{
+  "title": "الفئات",
+  "subTitle": "تنظيم كتالوج المنتجات باستخدام الفئات",
+  "addButton": "إضافة فئة",
+  "search": "ابحث عن الفئات",
+  "all": "كل الفئات",
+  "form": {
+    "new": ""
+  },
+  "dialog": {
+    "addNewCategory": "إضافة فئة جديدة",
+    "editCategory": "تعديل الفئة",
+    "createDescription": "إنشاء فئة جديدة أو فئة فرعية",
+    "updateDescription": "تحديث معلومات الفئة",
+    "categoryName": "اسم الفئة",
+    "enterCategoryName": "أدخل اسم الفئة",
+    "cancel": "إلغاء",
+    "createCategory": "إنشاء فئة",
+    "updateCategory": "تحديث الفئة",
+    "saving": "جارٍ الحفظ...",
+    "pleaseWait": "برجاء الانتظار",
+    "addedSuccess": "تم إضافة",
+    "successfully": "بنجاح",
+    "updatedSuccess": "تم تعديل",
+    "nameAlreadyUsed": "الاسم مستخدم قبل كده",
+    "errorOccurred": "حصل مشكلة جرب تاني"
+  },
+  "table": {
+    "total": "الإجمالي",
+    "subcategoriesLoading": "جارٍ تحميل الفئات الفرعية..."
+  },
+  "deleteDialog": {
+    "title": "هل أنت متأكد من حذف",
+    "no": "لا",
+    "yes": "نعم",
+    "waiting": "انتظر بيتم الحذف",
+    "success": "تم الحذف بنجاح",
+    "error": "حصل مشكلة حاول تاني"
+  },
+  "filtration": {
+    "sortBy": "ترتيب حسب",
+    "nameAZ": "الاسم (أ-ي)",
+    "nameZA": "الاسم (ي-أ)",
+    "newestFirst": "الأحدث أولاً",
+    "oldestFirst": "الأقدم أولاً"
+  }
+}

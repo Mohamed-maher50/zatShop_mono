@@ -1,0 +1,58 @@
+{
+  "title": "Users",
+  "subtitle": "Manage user accounts and permissions",
+  "addButton": "Add User",
+  "dialog": {
+    "addNewUser": "Add New User",
+    "editUser": "Edit User",
+    "createDescription": "Create a new user account",
+    "updateDescription": "Update user information and permissions",
+    "fullName": "Full Name",
+    "enterFullName": "Enter full name",
+    "email": "Email",
+    "phoneNumber": "Phone Number",
+    "role": "Role",
+    "selectRole": "Select role",
+    "user": "User",
+    "manager": "Manager",
+    "admin": "Admin",
+    "activeStatus": "Activation Status",
+    "userCanAccess": "User can access their account",
+    "cancel": "Cancel",
+    "createUser": "Create User",
+    "updateUser": "Update User",
+    "update": {
+      "loading": "Updating user details...",
+      "success": "User details updated successfully",
+      "error": "An error occurred while updating the user"
+    }
+  },
+  "table": {
+    "name": "Name",
+    "contact": "Contact",
+    "role": "Role",
+    "status": "Status",
+    "wishlist": "Wishlist",
+    "joined": "Joined Date",
+    "actions": "Actions",
+    "active": "Active",
+    "inactive": "Inactive",
+    "items": "Items",
+    "noUsersFound": "No users found. Try adjusting the filters."
+  },
+  "filtration": {
+    "searchPlaceholder": "Search by name, email, or phone number...",
+    "role": "Role",
+    "allRoles": "All Roles",
+    "status": "Status",
+    "allStatus": "All Statuses",
+    "active": "Active",
+    "inactive": "Inactive",
+    "usersFound": "User",
+    "found": "Found",
+    "clearFilters": "Clear Filters",
+    "user": "User",
+    "manager": "Manager",
+    "admin": "Admin"
+  }
+}

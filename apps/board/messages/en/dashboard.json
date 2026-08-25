@@ -1,0 +1,29 @@
+{
+  "name": "Admin Dashboard",
+  "subtitle": "E-commerce Store Manager",
+  "welcomeBack": "Welcome back! Here’s what’s happening in your store today.",
+  "kpis": {
+    "totalRevenue": "Total Revenue",
+    "orders": "Orders",
+    "users": "Users",
+    "growthRate": "Growth Rate",
+    "fromLastMonth": "From last month"
+  },
+  "recentActivity": {
+    "title": "Recent Activity",
+    "newOrderPlaced": "A new order has been placed",
+    "productUpdated": "Product updated",
+    "stockIncreased": "Stock increased",
+    "newUserRegistered": "A new user has registered",
+    "minutesAgo": "minutes ago",
+    "hourAgo": "an hour ago",
+    "hoursAgo": "hours ago"
+  },
+  "quickStats": {
+    "title": "Quick Stats",
+    "productsInStock": "Products in Stock",
+    "lowStockItems": "Low Stock Items",
+    "pendingOrders": "Pending Orders",
+    "activeCoupons": "Active Coupons"
+  }
+}
