@@ -1,5 +1,25 @@
 {
-  "**/*.{js,mjs,ts,tsx,md,mdx}": ["eslint --fix", "prettier --check --write"],
-  "**/*.css": ["prettier --write"],
-  "**/*.{json,yml}": ["prettier --check --write"]
+  "apps/api/**/*.{js,mjs}": [
+    "pnpm --filter preparing-nodejs-course exec eslint --fix",
+    "prettier --write"
+  ],
+  "apps/board/**/*.{js,mjs,ts,tsx}": [
+    "pnpm --filter board exec eslint --fix",
+    "prettier --write"
+  ],
+  "apps/web/**/*.{js,mjs,ts,tsx}": [
+    "pnpm --filter web exec eslint --fix",
+    "prettier --write"
+  ],
+  "packages/ui/**/*.{js,mjs,ts,tsx}": [
+    "pnpm --filter @repo/ui exec eslint --fix",
+    "prettier --write"
+  ],
+  "packages/logger/**/*.{js,mjs,ts,tsx}": [
+    "pnpm --filter @repo/logger exec eslint --fix",
+    "prettier --write"
+  ],
+  "packages/eslint-config/**/*.{js,mjs,ts,tsx,md,mdx}": "prettier --write",
+  "*.{js,mjs,ts,tsx,md,mdx}": "prettier --write",
+  "**/*.{css,json,yml}": "prettier --write"
 }
