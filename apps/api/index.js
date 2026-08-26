@@ -46,7 +46,7 @@ app.enable("trust proxy");
 app.post(
   "/webhook-checkout",
   bodyParser.raw({ type: "application/json" }),
-  webhookCheckout
+  webhookCheckout,
 );
 
 // Body parsing middlewares
