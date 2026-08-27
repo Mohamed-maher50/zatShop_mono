@@ -1,0 +1,428 @@
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+} from "@jest/globals";
+import mongoose from "mongoose";
+import { MongoMemoryServer } from "mongodb-memory-server";
+import request from "supertest";
+import toobusy from "toobusy-js";
+
+import Brand from "../models/brandModel.js";
+import Cart from "../models/cartModel.js";
+import Category from "../models/categoryModel.js";
+import Coupon from "../models/couponModel.js";
+import Order from "../models/orderModel.js";
+import Product from "../models/productModel.js";
+import User from "../models/userModel.js";
+
+process.env.GOOGLE_CLIENT_ID = "test-client-id";
+process.env.JWT_EXPIRES_IN = "1h";
+process.env.JWT_SECRET = "test-jwt-secret";
+process.env.NODE_ENV = "test";
+process.env.PORT = "0";
+process.env.STRIPE_SECRET_KEY = "sk_test_1234567890";
+process.env.STRIPE_SUCCESS_URL = "http://localhost:3000";
+process.env.STRIPE_WEBHOOK_SECRET = "whsec_test_1234567890";
+
+const address = {
+  address: "1 Test Street",
+  city: "Cairo",
+  firstName: "Test",
+  governorate: "Cairo",
+  lastName: "Customer",
+  phone: "01000000000",
+};
+
+const image = {
+  url: "https://res.cloudinary.com/demo/image/upload/sample.jpg",
+};
+
+let app;
+let mongoServer;
+
+const authorizationHeader = (token) => ({
+  Authorization: "Bearer " + token,
+});
+
+const clearDatabase = async () => {
+  await Promise.all(
+    Object.values(mongoose.connection.collections).map((collection) =>
+      collection.deleteMany({}),
+    ),
+  );
+};
+
+const createProduct = async () => {
+  const category = await Category.create({
+    image: image.url,
+    name: "Test Category",
+    slug: "test-category",
+  });
+
+  const product = await Product.create({
+    category: category._id,
+    description: "A product used by the API integration suite.",
+    imageCover: image,
+    images: [image],
+    options: [{ name: "Size", values: ["M"] }],
+    slug: "test-product",
+    title: "Test Product",
+    variants: [
+      {
+        attributes: { Size: "M" },
+        images: [image],
+        price: 125,
+        stock: 5,
+      },
+    ],
+  });
+
+  return { category, product };
+};
+
+const createUserAndToken = async (role = "user") => {
+  const uniqueId = new mongoose.Types.ObjectId().toString();
+  const password = "Password123";
+  const user = await User.create({
+    email: role + "-" + uniqueId + "@example.com",
+    name: role + " account",
+    password,
+    role,
+    slug: role + "-" + uniqueId,
+  });
+  const loginResponse = await request(app)
+    .post("/api/v1/auth/login")
+    .send({ email: user.email, password })
+    .expect(200);
+
+  return { token: loginResponse.body.token, user };
+};
+
+beforeAll(async () => {
+  mongoServer = await MongoMemoryServer.create();
+  process.env.DB_URI = mongoServer.getUri();
+  const databaseModule = await import("../config/database.ts");
+  ({ app } = await import("../app.ts"));
+  await databaseModule.dbConnection();
+});
+
+beforeEach(clearDatabase);
+
+afterAll(async () => {
+  toobusy.shutdown();
+  await mongoose.disconnect();
+  if (mongoServer) await mongoServer.stop();
+});
+
+describe("application boundaries", () => {
+  test("serves the root health response and the documented 404 envelope", async () => {
+    const rootResponse = await request(app).get("/").expect(200);
+    const missingRouteResponse = await request(app)
+      .get("/api/v1/does-not-exist")
+      .expect(400);
+
+    expect(rootResponse.body.message).toMatch(/^server is running in PORT: /);
+    expect(missingRouteResponse.body).toMatchObject({
+      message: "Can't find this route: /api/v1/does-not-exist",
+      status: "fail",
+    });
+  });
+});
+
+describe("authentication", () => {
+  test("rejects an invalid signup request with the shared validation envelope", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/signup")
+      .send({})
+      .expect(400);
+
+    expect(response.body.errors).toEqual(expect.any(Array));
+    expect(response.body.errors.length).toBeGreaterThan(0);
+  });
+
+  test("signs up and logs in a user with a JWT", async () => {
+    const email = "new-user@example.com";
+    const signupResponse = await request(app)
+      .post("/api/v1/auth/signup")
+      .send({
+        email,
+        name: "New User",
+        password: "Password123",
+        passwordConfirm: "Password123",
+      })
+      .expect(201);
+    const loginResponse = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email, password: "Password123" })
+      .expect(200);
+
+    expect(signupResponse.body.data.email).toBe(email);
+    expect(signupResponse.body.token).toEqual(expect.any(String));
+    expect(loginResponse.body.data.email).toBe(email);
+    expect(loginResponse.body.token).toEqual(expect.any(String));
+  });
+
+  test("preserves the current public change-password route", async () => {
+    const user = await User.create({
+      email: "password-change@example.com",
+      name: "Password Change",
+      password: "Password123",
+      slug: "password-change",
+    });
+
+    const response = await request(app)
+      .put("/api/v1/users/change-password/" + user.id)
+      .send({
+        currentPassword: "Password123",
+        password: "NewPassword123",
+        passwordConfirm: "NewPassword123",
+      })
+      .expect(200);
+
+    expect(response.body.data._id).toBe(user.id);
+  });
+
+  test("preserves the current deleteMe isDeleted behavior", async () => {
+    const { token, user } = await createUserAndToken();
+    await User.findByIdAndUpdate(user.id, { isDeleted: true });
+
+    await request(app)
+      .delete("/api/v1/users/deleteMe")
+      .set(authorizationHeader(token))
+      .expect(204);
+
+    const updatedUser = await User.findById(user.id).select("+isDeleted");
+    expect(updatedUser.isDeleted).toBe(false);
+  });
+});
+
+describe("catalog, pagination, and multipart upload", () => {
+  test("enforces category authorization, then creates, lists, updates, and deletes categories", async () => {
+    const { token } = await createUserAndToken("admin");
+    const categoryBody = {
+      image: "https://res.cloudinary.com/demo/image/upload/category.jpg",
+      name: "Electronics",
+    };
+
+    await request(app)
+      .post("/api/v1/categories")
+      .send(categoryBody)
+      .expect(401);
+
+    const createResponse = await request(app)
+      .post("/api/v1/categories")
+      .set(authorizationHeader(token))
+      .send(categoryBody)
+      .expect(201);
+    const listResponse = await request(app)
+      .get("/api/v1/categories")
+      .query({ keyword: "Electronics", limit: 1 })
+      .expect(200);
+    const updateResponse = await request(app)
+      .put("/api/v1/categories/" + createResponse.body.data._id)
+      .set(authorizationHeader(token))
+      .send({ name: "Consumer Electronics" })
+      .expect(200);
+
+    await request(app)
+      .delete("/api/v1/categories/" + createResponse.body.data._id)
+      .set(authorizationHeader(token))
+      .expect(204);
+
+    expect(createResponse.body.data).toMatchObject({
+      name: "Electronics",
+      slug: "electronics",
+    });
+    expect(listResponse.body).toEqual(
+      expect.objectContaining({
+        data: expect.any(Array),
+        paginationResult: expect.any(Object),
+        results: expect.any(Number),
+      }),
+    );
+    expect(listResponse.body.data[0]).toMatchObject({ name: "Electronics" });
+    expect(updateResponse.body.data).toMatchObject({
+      name: "Consumer Electronics",
+      slug: "consumer-electronics",
+    });
+  });
+
+  test("preserves the public bulk-delete routes", async () => {
+    await Category.create({
+      image: image.url,
+      name: "Bulk Category",
+      slug: "bulk-category",
+    });
+    await Brand.create({
+      image: image.url,
+      name: "Bulk Brand",
+      slug: "bulk-brand",
+    });
+
+    await request(app).delete("/api/v1/categories").expect(204);
+    await request(app).delete("/api/v1/brands").expect(204);
+
+    expect(await Category.countDocuments()).toBe(0);
+    expect(await Brand.countDocuments()).toBe(0);
+  });
+
+  test("accepts the existing multipart brand-update contract", async () => {
+    const { token } = await createUserAndToken("admin");
+    const brand = await Brand.create({
+      image: image.url,
+      name: "Original Brand",
+      slug: "original-brand",
+    });
+
+    const response = await request(app)
+      .put("/api/v1/brands/" + brand.id)
+      .set(authorizationHeader(token))
+      .attach("image", Buffer.from("brand-image"), {
+        contentType: "image/png",
+        filename: "brand.png",
+      })
+      .expect(200);
+
+    expect(response.body.data.image).toMatch(/^brand-/);
+  });
+});
+
+describe("reviews, carts, coupons, and orders", () => {
+  test("creates a nested review for the authenticated user", async () => {
+    const { product } = await createProduct();
+    const { token } = await createUserAndToken();
+
+    const response = await request(app)
+      .post("/api/v1/products/" + product.id + "/reviews")
+      .set(authorizationHeader(token))
+      .send({ rating: 5, review: "Excellent product" })
+      .expect(201);
+
+    expect(response.body.data).toMatchObject({
+      product: product.id,
+      rating: 5,
+      review: "Excellent product",
+    });
+  });
+
+  test("adds a variant to a cart and applies an active coupon", async () => {
+    const { product } = await createProduct();
+    const { token } = await createUserAndToken();
+    const variantSku = product.variants[0].sku;
+
+    const addResponse = await request(app)
+      .post("/api/v1/cart")
+      .set(authorizationHeader(token))
+      .send({ productId: product.id, quantity: 2, variantSku })
+      .expect(200);
+
+    await Coupon.create({
+      discount: 10,
+      expire: new Date(Date.now() + 60 * 60 * 1000),
+      name: "TENOFF",
+    });
+
+    const couponResponse = await request(app)
+      .put("/api/v1/cart/applyCoupon")
+      .set(authorizationHeader(token))
+      .send({ couponName: "TENOFF" })
+      .expect(200);
+
+    expect(addResponse.body).toMatchObject({
+      numOfCartItems: 1,
+      status: "success",
+    });
+    expect(couponResponse.body).toMatchObject({
+      coupon: "TENOFF",
+      status: "success",
+    });
+  });
+
+  test("allows an authenticated user to create a cash order and update its payment states", async () => {
+    const { product } = await createProduct();
+    const { token, user } = await createUserAndToken();
+    const variant = product.variants[0];
+    const cart = await Cart.create({
+      items: [
+        {
+          image: variant.images[0].url,
+          price: variant.price,
+          product: product._id,
+          quantity: 1,
+          title: product.title,
+          variant: {
+            attributes: variant.attributes,
+            sku: variant.sku,
+          },
+          variantSku: variant.sku,
+        },
+      ],
+      user: user._id,
+    });
+
+    const orderResponse = await request(app)
+      .post("/api/v1/orders/" + cart.id)
+      .set(authorizationHeader(token))
+      .send({ shippingAddress: address })
+      .expect(201);
+    const payResponse = await request(app)
+      .patch("/api/v1/orders/" + orderResponse.body.data._id + "/pay")
+      .set(authorizationHeader(token))
+      .expect(200);
+    const deliverResponse = await request(app)
+      .patch("/api/v1/orders/" + orderResponse.body.data._id + "/deliver")
+      .set(authorizationHeader(token))
+      .expect(200);
+
+    expect(orderResponse.body.data.user).toBe(user.id);
+    expect(payResponse.body.data.isPaid).toBe(true);
+    expect(deliverResponse.body.data.isDelivered).toBe(true);
+  });
+
+  test("keeps checkout-session as a POST route", async () => {
+    const { token } = await createUserAndToken();
+    const missingCartId = new mongoose.Types.ObjectId().toString();
+
+    await request(app)
+      .post("/api/v1/orders/checkout-session/" + missingCartId)
+      .set(authorizationHeader(token))
+      .send({ shippingAddress: address })
+      .expect(404);
+  });
+
+  test("preserves authenticated wishlist and address access for manager accounts", async () => {
+    const { product } = await createProduct();
+    const { token } = await createUserAndToken("manager");
+
+    const wishlistResponse = await request(app)
+      .post("/api/v1/wishlist")
+      .set(authorizationHeader(token))
+      .send({ productId: product.id })
+      .expect(200);
+    const addressResponse = await request(app)
+      .post("/api/v1/addresses")
+      .set(authorizationHeader(token))
+      .send(address)
+      .expect(200);
+
+    expect(wishlistResponse.body.data).toHaveLength(1);
+    expect(addressResponse.body.data).toHaveLength(1);
+  });
+});
+
+describe("Stripe webhook boundary", () => {
+  test("rejects a webhook with an invalid signature before creating an order", async () => {
+    const response = await request(app)
+      .post("/webhook-checkout")
+      .set("stripe-signature", "invalid-signature")
+      .send({ type: "checkout.session.completed" })
+      .expect(400);
+
+    expect(response.text).toMatch(/^Webhook error:/);
+    expect(await Order.countDocuments()).toBe(0);
+  });
+});

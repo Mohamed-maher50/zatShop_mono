@@ -10,7 +10,7 @@ FROM base AS prepare
 WORKDIR /app
 RUN yarn global add turbo
 COPY . .
-RUN turbo prune api --docker
+RUN turbo prune @repo/api --docker
 
 # Add lockfile and package.json's of isolated subworkspace
 FROM base AS builder
@@ -41,4 +41,4 @@ RUN adduser --system --uid 1001 expressjs
 USER expressjs
 COPY --from=builder /app .
 
-CMD node apps/api/dist/index.js
+CMD node apps/api/dist/server.js

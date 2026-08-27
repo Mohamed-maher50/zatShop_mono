@@ -4,7 +4,6 @@ import slugify from "slugify";
 import Brand from "./models/brandModel.js";
 import Category from "./models/categoryModel.js";
 import SubCategory from "./models/subCategoryModel.js";
-import Product from "./models/productModel.js";
 import productModel from "./models/productModel.js";
 
 const uid = () =>
@@ -76,7 +75,7 @@ export const seedCategories = async () => {
         name: `${sub} ${uid()}`,
         slug: `${slugify(sub, { lower: true })}-${uid()}`,
         category: category._id,
-      }))
+      })),
     );
   }
 };

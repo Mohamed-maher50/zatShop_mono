@@ -1,0 +1,375 @@
+import type { Request, RequestHandler } from "express";
+
+import asyncHandler from "express-async-handler";
+import Stripe from "stripe";
+
+import {
+  getStripeSecretKey,
+  getStripeSuccessUrl,
+  getStripeWebhookSecret,
+} from "../config/env.js";
+import Cart from "../models/cartModel.js";
+import type { CartItem } from "../models/cartModel.js";
+import Order from "../models/orderModel.js";
+import type { OrderShippingAddress } from "../models/orderModel.js";
+import Product from "../models/productModel.js";
+import User from "../models/userModel.js";
+import { ApiError } from "../utils/apiError.js";
+import * as factory from "./handlersFactory.js";
+
+interface CartIdParams {
+  [key: string]: string;
+  cartId: string;
+}
+
+interface CreateOrderBody {
+  shippingAddress: OrderShippingAddress;
+}
+
+interface IdParams {
+  [key: string]: string;
+  id: string;
+}
+
+interface CheckoutCartProduct {
+  description: string;
+  images: Array<{
+    url: string;
+  }>;
+  title: string;
+}
+
+type CheckoutCartItem = Omit<CartItem, "product"> & {
+  product: CheckoutCartProduct;
+};
+
+type AuthenticatedUser = NonNullable<Request["user"]>;
+
+const stripe = new Stripe(getStripeSecretKey());
+
+const getAuthenticatedUser = (
+  req: Pick<Request, "user">,
+): AuthenticatedUser => {
+  const { user } = req;
+
+  if (!user) {
+    throw new ApiError("Authentication required", 401);
+  }
+
+  return user;
+};
+
+const toStripeMetadata = (
+  shippingAddress: OrderShippingAddress,
+): Stripe.MetadataParam =>
+  Object.fromEntries(
+    Object.entries(shippingAddress).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
+  );
+
+const toOrderShippingAddress = (
+  metadata: Stripe.Metadata | null,
+): OrderShippingAddress => ({
+  address: metadata?.address,
+  apartment: metadata?.apartment,
+  city: metadata?.city ?? "",
+  firstName: metadata?.firstName ?? "",
+  governorate: metadata?.governorate ?? "",
+  lastName: metadata?.lastName ?? "",
+  phone: metadata?.phone ?? "",
+});
+
+const getStripeSignature = (req: Pick<Request, "headers">): string => {
+  const signatureHeader = req.headers["stripe-signature"];
+
+  if (!signatureHeader) {
+    throw new ApiError("Missing Stripe signature", 400);
+  }
+
+  return Array.isArray(signatureHeader)
+    ? signatureHeader.join(",")
+    : signatureHeader;
+};
+
+// @desc    Create new cash order
+// @route   POST /api/v1/orders/:cartId
+// @access  Private/User
+export const createCashOrder: RequestHandler<
+  CartIdParams,
+  unknown,
+  CreateOrderBody
+> = asyncHandler(async (req, res, next) => {
+  const taxPrice = 0;
+  const shippingPrice = 0;
+  const user = getAuthenticatedUser(req);
+
+  // Get logged user cart
+  const cart = await Cart.findById(req.params.cartId);
+  if (!cart) {
+    next(new ApiError(`There is no cart for this user: ${user._id}`, 404));
+    return;
+  }
+
+  // Calculate cart price (with or without coupon discount)
+  const cartPrice = cart.totalPriceAfterDiscount
+    ? cart.totalPriceAfterDiscount
+    : cart.subtotal;
+
+  // Create order with cash payment option
+  const order = await Order.create({
+    cartItems: cart.items,
+    shippingAddress: req.body.shippingAddress,
+    subtotal: cart.subtotal,
+    totalOrderPrice: taxPrice + shippingPrice + cartPrice,
+    user: user._id,
+  });
+
+  // Update product quantities and sales count
+  const updateQueries = cart.items.map((item) =>
+    Product.updateOne(
+      { "variants.sku": item.variantSku },
+      {
+        $inc: {
+          "variants.$.sold": Number(item.quantity),
+          "variants.$.stock": -Number(item.quantity),
+        },
+      },
+    ),
+  );
+
+  if (order) {
+    await Promise.all(updateQueries);
+    // Clear cart after order creation
+    await Cart.findByIdAndDelete(req.params.cartId);
+  }
+
+  res.status(201).json({ data: order, status: "success" });
+});
+
+// @desc    Get specific order by ID
+// @route   GET /api/v1/orders/:id
+// @access  Private/User-Admin
+export const getSpecificOrder = factory.getOne(Order);
+
+// @desc    Filter orders for logged user
+// @route   Middleware for GET /api/v1/orders
+// @access  Private/User
+export const filterOrdersForLoggedUser: RequestHandler = asyncHandler(
+  async (req, _res, next) => {
+    const user = getAuthenticatedUser(req);
+
+    if (user.role === "user") {
+      req.filterObject = { user: user._id };
+    }
+
+    next();
+  },
+);
+
+// @desc    Get all orders
+// @route   GET /api/v1/orders
+// @access  Private/User-Admin
+export const getAllOrders = factory.getAll(Order);
+
+// @desc    Update order status to paid
+// @route   PUT /api/v1/orders/:id/pay
+// @access  Private/User-Admin
+export const updateOrderToPaid: RequestHandler<IdParams> = asyncHandler(
+  async (req, res, next) => {
+    const order = await Order.findById(req.params.id);
+
+    if (!order) {
+      next(
+        new ApiError(`There is no order for this id: ${req.params.id}`, 404),
+      );
+      return;
+    }
+
+    order.isPaid = true;
+    order.paidAt = new Date();
+
+    const updatedOrder = await order.save();
+
+    res.status(200).json({
+      data: updatedOrder,
+      status: "success",
+    });
+  },
+);
+
+// @desc    Update order status to delivered
+// @route   PUT /api/v1/orders/:id/deliver
+// @access  Private/Admin
+export const updateOrderToDelivered: RequestHandler<IdParams> = asyncHandler(
+  async (req, res, next) => {
+    const order = await Order.findById(req.params.id);
+
+    if (!order) {
+      next(
+        new ApiError(`There is no order for this id: ${req.params.id}`, 404),
+      );
+      return;
+    }
+
+    order.isDelivered = true;
+    order.deliveredAt = new Date();
+
+    const updatedOrder = await order.save();
+
+    res.status(200).json({
+      data: updatedOrder,
+      status: "success",
+    });
+  },
+);
+
+// @desc    Create checkout session for Stripe payment
+// @route   GET /api/v1/orders/checkout/:cartId
+// @access  Private/User
+export const checkoutSession: RequestHandler<
+  CartIdParams,
+  unknown,
+  CreateOrderBody
+> = asyncHandler(async (req, res, next) => {
+  const user = getAuthenticatedUser(req);
+
+  // Get the current cart
+  const cart = await Cart.findById(req.params.cartId).populate("items.product");
+  if (!cart) {
+    next(new ApiError(`There is no cart for this user: ${user._id}`, 404));
+    return;
+  }
+
+  let coupon: Stripe.Coupon | undefined;
+  if (cart.coupon) {
+    coupon = await stripe.coupons.create({
+      currency: "egp",
+      duration: "once",
+      percent_off: cart.couponValue,
+    });
+  }
+
+  const lineItems = cart.items.map((cartItem) => {
+    const item = cartItem as unknown as CheckoutCartItem;
+
+    return {
+      price_data: {
+        currency: "egp",
+        product_data: {
+          description: item.product.description,
+          images: item.product.images.map((image) => image.url),
+          name: item.product.title,
+        },
+        unit_amount: Math.round(item.price * 100),
+      },
+      quantity: item.quantity,
+    };
+  });
+  const discounts = coupon
+    ? [
+        {
+          coupon: coupon.id,
+        },
+      ]
+    : [];
+  // Create Stripe checkout session
+  const session = await stripe.checkout.sessions.create({
+    cancel_url: getStripeSuccessUrl(),
+    client_reference_id: req.params.cartId,
+    customer_email: user.email,
+    discounts,
+    line_items: lineItems,
+
+    metadata: toStripeMetadata(req.body.shippingAddress),
+    mode: "payment",
+    success_url: getStripeSuccessUrl(),
+  });
+
+  res.status(200).json({
+    session,
+    status: "success",
+  });
+});
+
+// @desc    Create order after successful Stripe payment
+// @route   Internal function called by webhook
+const createOrderCheckout = async (session: Stripe.Checkout.Session) => {
+  const cartId = session.client_reference_id;
+  const { amount_total: amountTotal, customer_email: customerEmail } = session;
+
+  if (!cartId || amountTotal === null || !customerEmail) {
+    throw new Error("Checkout session is missing required order data");
+  }
+
+  const checkoutAmount = amountTotal / 100; // Convert from cents
+  const shippingAddress = toOrderShippingAddress(session.metadata);
+  // Get cart and user
+  const cart = await Cart.findById(cartId);
+  const user = await User.findOne({ email: customerEmail });
+  if (!cart || !user) {
+    throw new Error("Cart or user not found");
+  }
+  // Create order
+  const order = await Order.create({
+    cartItems: cart.items,
+    isPaid: true,
+    paidAt: new Date(),
+    paymentMethodType: "card",
+    shippingAddress,
+    totalOrderPrice: checkoutAmount,
+    user: user._id,
+  });
+
+  // Update product quantities and sales count
+  if (order) {
+    const bulkOption = cart.items.map((item) => ({
+      updateOne: {
+        filter: { "variants.sku": item.variantSku },
+        update: {
+          $inc: {
+            "variants.$.sold": item.quantity,
+            "variants.$.stock": -item.quantity,
+          },
+        },
+      },
+    }));
+
+    await Product.bulkWrite(bulkOption);
+
+    // Clear cart after order creation
+    await Cart.findByIdAndDelete(cartId);
+  }
+
+  return order;
+};
+
+// @desc    Webhook handler for Stripe payment completion
+// @route   POST /webhook-checkout
+// @access  From Stripe
+export const webhookCheckout: RequestHandler = (req, res) => {
+  let event: Stripe.Event;
+
+  try {
+    event = stripe.webhooks.constructEvent(
+      req.body,
+      getStripeSignature(req),
+      getStripeWebhookSecret(),
+    );
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Unknown webhook error";
+    res.status(400).send(`Webhook error: ${message}`);
+    return;
+  }
+  // Handle successful checkout session
+  if (event.type === "checkout.session.completed") {
+    console.log("work");
+    const session = event.data.object as Stripe.Checkout.Session;
+    void createOrderCheckout(session).catch((error: unknown) => {
+      console.error("Error creating order from webhook:", error);
+    });
+  }
+
+  res.status(200).json({ received: true });
+};
