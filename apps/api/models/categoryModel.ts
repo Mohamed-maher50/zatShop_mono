@@ -29,8 +29,6 @@ const categorySchema = new mongoose.Schema<Category>(
   { timestamps: true },
 );
 
-categorySchema.index({ name: 1 });
-
 const setImageUrl = (document: CategoryDocument): void => {
   if (document.image) {
     return;

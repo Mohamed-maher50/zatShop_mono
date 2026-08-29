@@ -18,7 +18,6 @@ const directory = path.dirname(filename);
 const port = getPort();
 
 export const app = express();
-
 app.use(cors());
 app.options("/{*splat}", cors());
 app.enable("trust proxy");

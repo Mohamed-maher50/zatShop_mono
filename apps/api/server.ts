@@ -1,8 +1,5 @@
-import "dotenv/config";
-
 import mongoose from "mongoose";
 import toobusy from "toobusy-js";
-
 import { app } from "./app.js";
 import { dbConnection } from "./config/database.js";
 import { getPort } from "./config/env.js";

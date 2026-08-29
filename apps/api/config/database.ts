@@ -16,7 +16,7 @@ export const dbConnection = async (): Promise<Connection> => {
   if (mongoose.connection.readyState === 1) {
     return mongoose.connection;
   }
-
+  console.log(getRequiredEnv("DB_URI"));
   connectionPromise ??= connectToDatabase(getRequiredEnv("DB_URI"));
 
   try {

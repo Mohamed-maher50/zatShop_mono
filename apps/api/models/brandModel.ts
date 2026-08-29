@@ -31,7 +31,6 @@ more resources. this size of Indexes is bigger than the size of collection itsel
 // (Single Field Index) => we sorting the price index asc , -1 desc
 // tourSchema.index({ price: 1 });
 // (Compound Field Index) => multi Index
-brandSchema.index({ name: 1 });
 
 // const setImageUrl = (doc) => {
 //   if (doc.image) {
