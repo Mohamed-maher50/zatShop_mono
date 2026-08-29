@@ -11,6 +11,7 @@ import {
 import Cart from "../models/cartModel.js";
 import type { CartItem } from "../models/cartModel.js";
 import Order from "../models/orderModel.js";
+import type { OrderDocument } from "../models/orderModel.js";
 import type { OrderShippingAddress } from "../models/orderModel.js";
 import Product from "../models/productModel.js";
 import User from "../models/userModel.js";
@@ -44,6 +45,7 @@ type CheckoutCartItem = Omit<CartItem, "product"> & {
 };
 
 type AuthenticatedUser = NonNullable<Request["user"]>;
+type CreatedOrder = OrderDocument;
 
 const stripe = new Stripe(getStripeSecretKey());
 
@@ -92,6 +94,69 @@ const getStripeSignature = (req: Pick<Request, "headers">): string => {
     : signatureHeader;
 };
 
+const restoreReservedInventory = async (items: CartItem[]): Promise<void> => {
+  await Promise.all(
+    items.map((item) =>
+      Product.updateOne(
+        { "variants.sku": item.variantSku },
+        {
+          $inc: {
+            "variants.$.sold": -Number(item.quantity),
+            "variants.$.stock": Number(item.quantity),
+          },
+        },
+      ),
+    ),
+  );
+};
+
+const reserveCartInventory = async (items: CartItem[]): Promise<CartItem[]> => {
+  const reservedItems: CartItem[] = [];
+
+  try {
+    for (const item of items) {
+      const result = await Product.updateOne(
+        {
+          variants: {
+            $elemMatch: {
+              sku: item.variantSku,
+              stock: { $gte: Number(item.quantity) },
+            },
+          },
+        },
+        {
+          $inc: {
+            "variants.$.sold": Number(item.quantity),
+            "variants.$.stock": -Number(item.quantity),
+          },
+        },
+      );
+
+      if (result.modifiedCount !== 1) {
+        throw new ApiError(
+          `Insufficient stock for product variant: ${item.variantSku}`,
+          409,
+        );
+      }
+
+      reservedItems.push(item);
+    }
+  } catch (error) {
+    try {
+      await restoreReservedInventory(reservedItems);
+    } catch (restoreError) {
+      console.error(
+        "Unable to restore reserved product inventory:",
+        restoreError,
+      );
+    }
+
+    throw error;
+  }
+
+  return reservedItems;
+};
+
 // @desc    Create new cash order
 // @route   POST /api/v1/orders/:cartId
 // @access  Private/User
@@ -104,44 +169,39 @@ export const createCashOrder: RequestHandler<
   const shippingPrice = 0;
   const user = getAuthenticatedUser(req);
 
-  // Get logged user cart
-  const cart = await Cart.findById(req.params.cartId);
+  const cart = await Cart.findOne({ _id: req.params.cartId, user: user._id });
   if (!cart) {
     next(new ApiError(`There is no cart for this user: ${user._id}`, 404));
     return;
   }
 
-  // Calculate cart price (with or without coupon discount)
   const cartPrice = cart.totalPriceAfterDiscount
     ? cart.totalPriceAfterDiscount
     : cart.subtotal;
+  const reservedItems = await reserveCartInventory(cart.items);
+  let order: CreatedOrder | undefined;
 
-  // Create order with cash payment option
-  const order = await Order.create({
-    cartItems: cart.items,
-    shippingAddress: req.body.shippingAddress,
-    subtotal: cart.subtotal,
-    totalOrderPrice: taxPrice + shippingPrice + cartPrice,
-    user: user._id,
-  });
+  try {
+    order = await Order.create({
+      cartItems: cart.items,
+      shippingAddress: req.body.shippingAddress,
+      subtotal: cart.subtotal,
+      totalOrderPrice: taxPrice + shippingPrice + cartPrice,
+      user: user._id,
+    });
 
-  // Update product quantities and sales count
-  const updateQueries = cart.items.map((item) =>
-    Product.updateOne(
-      { "variants.sku": item.variantSku },
-      {
-        $inc: {
-          "variants.$.sold": Number(item.quantity),
-          "variants.$.stock": -Number(item.quantity),
-        },
-      },
-    ),
-  );
+    await Cart.findOneAndDelete({ _id: cart._id, user: user._id });
+  } catch (error) {
+    const rollbackOperations: Array<Promise<unknown>> = [
+      restoreReservedInventory(reservedItems),
+    ];
 
-  if (order) {
-    await Promise.all(updateQueries);
-    // Clear cart after order creation
-    await Cart.findByIdAndDelete(req.params.cartId);
+    if (order) {
+      rollbackOperations.push(Order.deleteOne({ _id: order._id }));
+    }
+
+    await Promise.all(rollbackOperations);
+    throw error;
   }
 
   res.status(201).json({ data: order, status: "success" });
@@ -235,7 +295,10 @@ export const checkoutSession: RequestHandler<
   const user = getAuthenticatedUser(req);
 
   // Get the current cart
-  const cart = await Cart.findById(req.params.cartId).populate("items.product");
+  const cart = await Cart.findOne({
+    _id: req.params.cartId,
+    user: user._id,
+  }).populate("items.product");
   if (!cart) {
     next(new ApiError(`There is no cart for this user: ${user._id}`, 404));
     return;
@@ -302,52 +365,65 @@ const createOrderCheckout = async (session: Stripe.Checkout.Session) => {
     throw new Error("Checkout session is missing required order data");
   }
 
-  const checkoutAmount = amountTotal / 100; // Convert from cents
-  const shippingAddress = toOrderShippingAddress(session.metadata);
-  // Get cart and user
-  const cart = await Cart.findById(cartId);
-  const user = await User.findOne({ email: customerEmail });
-  if (!cart || !user) {
-    throw new Error("Cart or user not found");
-  }
-  // Create order
-  const order = await Order.create({
-    cartItems: cart.items,
-    isPaid: true,
-    paidAt: new Date(),
-    paymentMethodType: "card",
-    shippingAddress,
-    totalOrderPrice: checkoutAmount,
-    user: user._id,
+  const existingOrder = await Order.findOne({
+    stripeCheckoutSessionId: session.id,
   });
-
-  // Update product quantities and sales count
-  if (order) {
-    const bulkOption = cart.items.map((item) => ({
-      updateOne: {
-        filter: { "variants.sku": item.variantSku },
-        update: {
-          $inc: {
-            "variants.$.sold": item.quantity,
-            "variants.$.stock": -item.quantity,
-          },
-        },
-      },
-    }));
-
-    await Product.bulkWrite(bulkOption);
-
-    // Clear cart after order creation
-    await Cart.findByIdAndDelete(cartId);
+  if (existingOrder) {
+    return existingOrder;
   }
 
-  return order;
+  const checkoutAmount = amountTotal / 100;
+  const shippingAddress = toOrderShippingAddress(session.metadata);
+  const user = await User.findOne({ email: customerEmail });
+  if (!user) {
+    throw new Error("Checkout user not found");
+  }
+
+  const cart = await Cart.findOne({ _id: cartId, user: user._id });
+  if (!cart) {
+    throw new Error("Cart not found for checkout user");
+  }
+
+  const reservedItems = await reserveCartInventory(cart.items);
+  let order: CreatedOrder | undefined;
+
+  try {
+    order = await Order.create({
+      cartItems: cart.items,
+      isPaid: true,
+      paidAt: new Date(),
+      paymentMethodType: "card",
+      shippingAddress,
+      stripeCheckoutSessionId: session.id,
+      subtotal: cart.subtotal,
+      totalOrderPrice: checkoutAmount,
+      user: user._id,
+    });
+
+    await Cart.findOneAndDelete({ _id: cart._id, user: user._id });
+    return order;
+  } catch (error) {
+    await restoreReservedInventory(reservedItems);
+
+    if (order) {
+      await Order.deleteOne({ _id: order._id });
+    }
+
+    const completedOrder = await Order.findOne({
+      stripeCheckoutSessionId: session.id,
+    });
+    if (completedOrder) {
+      return completedOrder;
+    }
+
+    throw error;
+  }
 };
 
 // @desc    Webhook handler for Stripe payment completion
 // @route   POST /webhook-checkout
 // @access  From Stripe
-export const webhookCheckout: RequestHandler = (req, res) => {
+export const webhookCheckout: RequestHandler = async (req, res) => {
   let event: Stripe.Event;
 
   try {
@@ -362,13 +438,15 @@ export const webhookCheckout: RequestHandler = (req, res) => {
     res.status(400).send(`Webhook error: ${message}`);
     return;
   }
-  // Handle successful checkout session
+
   if (event.type === "checkout.session.completed") {
-    console.log("work");
-    const session = event.data.object as Stripe.Checkout.Session;
-    void createOrderCheckout(session).catch((error: unknown) => {
+    try {
+      await createOrderCheckout(event.data.object as Stripe.Checkout.Session);
+    } catch (error) {
       console.error("Error creating order from webhook:", error);
-    });
+      res.status(500).json({ received: false });
+      return;
+    }
   }
 
   res.status(200).json({ received: true });
