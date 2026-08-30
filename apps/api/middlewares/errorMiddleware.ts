@@ -47,6 +47,9 @@ const normalizeError = (error: unknown): ApiError => {
       return handleDuplicateFieldsDatabaseError(error);
     }
 
+    if (error.name === "ValidationError") {
+      return new ApiError(error.message, 400);
+    }
     if (error.name === "JsonWebTokenError") {
       return new ApiError("Invalid Token. please login again", 401);
     }

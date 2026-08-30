@@ -1,296 +1,136 @@
 import type { RequestHandler } from "express";
 import type { CustomValidator, ValidationChain } from "express-validator";
 
-import { body, check } from "express-validator";
-import { Types } from "mongoose";
-import slugify from "slugify";
+import { body, param, validationResult } from "express-validator";
 
 import { validatorMiddleware } from "../../middlewares/validatorMiddleware.js";
-import { CategoryModel } from "../../models/categoryModel.js";
-import SubCategory from "../../models/subCategoryModel.js";
+import { getVariantConfigurationError } from "../variantConfiguration.js";
+import {
+  IMAGE_URL_REGEX,
+  setSlug,
+  validateCategory,
+  validateSubcategories,
+} from "./validators.js";
 
 type ValidatorChain = Array<RequestHandler | ValidationChain>;
 
-interface ProductOptionInput {
-  name: string;
-  values: unknown[];
-}
+const validateVariantConfiguration: CustomValidator = (variants, { req }) => {
+  if (!Array.isArray(variants) || !validationResult(req).isEmpty()) return true;
 
-interface ProductVariantInput {
-  attributes: Record<PropertyKey, unknown>;
-}
-
-interface ProductValidatorRequest {
-  body?: Record<PropertyKey, unknown>;
-}
-
-const IMAGE_URL_REGEX = /^https?:\/\/.+\.(jpg|jpeg|png|gif|webp)$/i;
-
-const rejectValidation = (message: string): Promise<never> =>
-  Promise.reject(new Error(message));
-
-const isRecord = (value: unknown): value is Record<PropertyKey, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-const requestFromValidator = (request: unknown): ProductValidatorRequest =>
-  request as ProductValidatorRequest;
-
-const mutableBody = (
-  request: ProductValidatorRequest,
-): Record<PropertyKey, unknown> => {
-  const { body: requestBody } = request;
-
-  if (!isRecord(requestBody)) {
-    throw new Error("Invalid request body");
-  }
-
-  return requestBody;
-};
-
-const isProductOptionInput = (value: unknown): value is ProductOptionInput => {
-  if (!isRecord(value)) {
-    return false;
-  }
-
-  return typeof value.name === "string" && Array.isArray(value.values);
-};
-
-const isProductVariantInput = (
-  value: unknown,
-): value is ProductVariantInput => {
-  if (!isRecord(value)) {
-    return false;
-  }
-
-  return isRecord(value.attributes);
-};
-
-const setSlugFromValue: CustomValidator = (value, { req }) => {
-  const requestBody = mutableBody(requestFromValidator(req));
-  requestBody.slug = slugify(String(value));
-
-  return true;
-};
-
-const validateVariantAttributes: CustomValidator = (value, { req }) => {
-  const requestBody = mutableBody(requestFromValidator(req));
-  const { options } = requestBody;
-
-  if (!Array.isArray(options) || !Array.isArray(value)) {
-    throw new Error("Invalid attributes provided for one or more variants");
-  }
-
-  const optionsMap = new Map<string, unknown[]>();
-
-  for (const option of options) {
-    if (isProductOptionInput(option)) {
-      optionsMap.set(option.name, option.values);
-    }
-  }
-
-  const allVariantsValid = value.every((variant) => {
-    if (!isProductVariantInput(variant)) {
-      return false;
-    }
-
-    return Object.entries(variant.attributes).every(([key, attributeValue]) => {
-      const allowedValues = optionsMap.get(key);
-
-      return allowedValues?.includes(attributeValue) ?? false;
-    });
-  });
-
-  if (!allVariantsValid) {
-    throw new Error("Invalid attributes provided for one or more variants");
-  }
-
-  return true;
-};
-
-const validateAttributesNotEmpty: CustomValidator = (value) => {
-  if (!isRecord(value) || Object.keys(value).length === 0) {
-    throw new Error("Attributes required");
-  }
-
-  return true;
-};
-
-const rejectMissingCategory: CustomValidator = async (categoryId) => {
-  const category = await CategoryModel.findById(categoryId);
-
-  if (!category) {
-    return rejectValidation(`No category exists for this id: ${categoryId}`);
-  }
-
-  return true;
-};
-
-const subcategoryIdsFromValue = (value: unknown): unknown[] =>
-  Array.isArray(value) ? value : [value];
-
-const rejectInvalidSubcategories: CustomValidator = async (value) => {
-  const subcategoryIds = subcategoryIdsFromValue(value);
-  const results = await SubCategory.find({
-    _id: { $exists: true, $in: subcategoryIds },
-  });
-
-  if (results.length < 1 || subcategoryIds.length !== results.length) {
-    return rejectValidation("Invalid subcategory IDs");
-  }
-
-  return true;
-};
-
-const rejectSubcategoriesOutsideCategory: CustomValidator = async (
-  value,
-  { req },
-) => {
-  const requestBody = mutableBody(requestFromValidator(req));
-  const subcategoryIds = subcategoryIdsFromValue(value).map(String);
-  const categoryId = requestBody.category;
-
-  if (typeof categoryId !== "string" || !Types.ObjectId.isValid(categoryId)) {
-    return true;
-  }
-
-  const subcategories = await SubCategory.find({
-    category: new Types.ObjectId(categoryId),
-  });
-  const subIdsInDB = subcategories.map((subcategory) =>
-    String(subcategory._id),
+  const error = getVariantConfigurationError(
+    req.body.options,
+    variants.map((variant) => variant.attributes),
   );
-  const allSubcategoriesBelongToCategory = subcategoryIds.every((id) =>
-    subIdsInDB.includes(id),
-  );
-
-  if (!allSubcategoriesBelongToCategory) {
-    return rejectValidation(
-      "Subcategory does not belong to the selected category",
-    );
-  }
-
+  if (error) throw new Error(error);
   return true;
 };
 
-// Create Product Validator
+const optionalFreeShipping = body("isFreeShipping")
+  .optional()
+  .customSanitizer((value) => (value === "" ? false : value))
+  .isBoolean()
+  .withMessage("isFreeShipping must be a boolean")
+  .toBoolean();
+
 export const createProductValidator: ValidatorChain = [
+  body("title")
+    .isString()
+    .trim()
+    .isLength({ min: 3, max: 100 })
+    .withMessage("Product title must be between 3 and 100 characters")
+    .bail()
+    .custom(setSlug),
+  body("description")
+    .isString()
+    .trim()
+    .isLength({ min: 1, max: 2000 })
+    .withMessage("Product description must be between 1 and 2000 characters"),
+  body("imageCover").isObject().withMessage("Product imageCover is required"),
+  body("imageCover.url")
+    .isURL()
+    .withMessage("imageCover url must be a valid URL"),
+  body("imageCover.id").optional().isString(),
   body("images")
     .isArray({ min: 1 })
     .withMessage("At least one image is required"),
   body("images.*.url")
-    .notEmpty()
-    .withMessage("Image URL is required")
+    .isURL()
     .matches(IMAGE_URL_REGEX)
     .withMessage("Invalid image URL"),
   body("images.*.alt").optional().isString().trim(),
   body("images.*.id").optional().isString(),
-
-  check("options")
+  body("category")
+    .isMongoId()
+    .withMessage("Invalid category ID")
+    .bail()
+    .custom(validateCategory),
+  body("subcategory").optional().toArray().isArray({ min: 1 }).bail(),
+  body("subcategory.*")
+    .optional()
+    .isMongoId()
+    .withMessage("Invalid subcategory ID"),
+  body("subcategory").optional().custom(validateSubcategories),
+  body("brand").optional().isMongoId().withMessage("Invalid brand ID"),
+  body("options")
     .isArray({ min: 1 })
-    .withMessage("options must have at least one item"),
-  body("options.*.name")
-    .notEmpty()
-    .withMessage("Option name is required")
-    .isString()
-    .withMessage("Option name must be a string"),
+    .withMessage("At least one option is required"),
+  body("options.*.name").isString().trim().notEmpty(),
   body("options.*.values")
     .isArray({ min: 1 })
     .withMessage("Option values must be a non-empty array"),
-
-  check("variants")
+  body("options.*.values.*").isString().trim().notEmpty(),
+  body("variants")
     .isArray({ min: 1 })
-    .withMessage("At least one variant is required")
-    .custom(validateVariantAttributes),
-
+    .withMessage("At least one variant is required"),
+  body("variants.*.attributes")
+    .isObject()
+    .withMessage("Variant attributes must be an object")
+    .notEmpty()
+    .withMessage("Variant attributes are required"),
+  body("variants.*.attributes.*").isString().trim().notEmpty(),
   body("variants.*.price")
     .isFloat({ min: 0 })
     .withMessage("Price must be >= 0"),
+  body("variants.*.stock").isInt({ min: 0 }).withMessage("Stock must be >= 0"),
   body("variants.*.images")
     .isArray({ min: 1 })
     .withMessage("At least one image is required for each variant"),
   body("variants.*.images.*.url")
-    .notEmpty()
-    .withMessage("Image URL is required")
-    .isString()
-    .withMessage("Image URL must be a string"),
-  body("variants.*.images.*.id").optional().isString(),
-  body("variants.*.stock").isInt({ min: 0 }).withMessage("Stock must be >= 0"),
-  body("variants.*.attributes").custom(validateAttributesNotEmpty),
-
-  check("title")
-    .isLength({ min: 3 })
-    .withMessage("must be at least 3 chars")
-    .notEmpty()
-    .withMessage("Product title is required")
-    .custom(setSlugFromValue),
-
-  check("description")
-    .notEmpty()
-    .withMessage("Product description is required")
-    .isLength({ max: 2000 })
-    .withMessage("Too long description"),
-
-  body("imageCover")
-    .notEmpty()
-    .withMessage("Product imageCover is required")
-    .isObject()
-    .withMessage("imageCover must be an object"),
-  body("imageCover.url")
-    .notEmpty()
-    .withMessage("imageCover url is required")
-    .isString()
-    .withMessage("imageCover url must be a string")
     .isURL()
-    .withMessage("imageCover url must be a valid URL"),
-  body("imageCover.id").optional().isString(),
-
-  check("category")
-    .notEmpty()
-    .withMessage("Product must belong to a category")
-    .isMongoId()
-    .withMessage("Invalid ID format")
-    .custom(rejectMissingCategory),
-
-  check("subcategory")
+    .withMessage("Variant image URL must be valid"),
+  body("variants.*.images.*.alt").optional().isString().trim(),
+  body("variants.*.images.*.id").optional().isString(),
+  body("variants").custom(validateVariantConfiguration),
+  body("ratingsAverage")
     .optional()
-    .toArray()
-    .custom(rejectInvalidSubcategories)
-    .custom(rejectSubcategoriesOutsideCategory),
-
-  check("brand").optional().isMongoId().withMessage("Invalid ID format"),
-
-  check("ratingsAverage")
+    .isFloat({ min: 1, max: 5 })
+    .withMessage("ratingsAverage must be between 1 and 5"),
+  body("ratingsQuantity")
     .optional()
-    .isNumeric()
-    .withMessage("ratingsAverage must be a number")
-    .isLength({ min: 1 })
-    .withMessage("Rating must be above or equal 1.0")
-    .isLength({ max: 5 })
-    .withMessage("Rating must be below or equal 5.0"),
-
-  check("ratingsQuantity")
-    .optional()
-    .isNumeric()
-    .withMessage("ratingsQuantity must be a number"),
-
+    .isInt({ min: 0 })
+    .withMessage("ratingsQuantity must be a non-negative integer"),
+  optionalFreeShipping,
   validatorMiddleware,
 ];
 
-// Get Product Validator
-export const getProductValidator: ValidatorChain = [
-  check("id").isMongoId().withMessage("Invalid ID format"),
+const idValidator: ValidatorChain = [
+  param("id").isMongoId().withMessage("Invalid ID format"),
   validatorMiddleware,
 ];
 
-// Update Product Validator
+export const getProductValidator = idValidator;
+export const deleteProductValidator = idValidator;
+
 export const updateProductValidator: ValidatorChain = [
-  check("id").isMongoId().withMessage("Invalid ID format"),
-  body("title").optional().custom(setSlugFromValue),
-  validatorMiddleware,
-];
-
-// Delete Product Validator
-export const deleteProductValidator: ValidatorChain = [
-  check("id").isMongoId().withMessage("Invalid ID format"),
+  param("id").isMongoId().withMessage("Invalid ID format"),
+  body("title")
+    .optional()
+    .isString()
+    .trim()
+    .isLength({ min: 3, max: 100 })
+    .withMessage("Product title must be between 3 and 100 characters")
+    .bail()
+    .custom(setSlug),
+  optionalFreeShipping,
   validatorMiddleware,
 ];

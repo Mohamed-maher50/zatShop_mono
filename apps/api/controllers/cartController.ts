@@ -1,5 +1,4 @@
-import type { Request, RequestHandler } from "express";
-import type { Types } from "mongoose";
+import type { RequestHandler } from "express";
 
 import asyncHandler from "express-async-handler";
 
@@ -9,6 +8,7 @@ import Coupon from "../models/couponModel.js";
 import Product from "../models/productModel.js";
 import type { CartItem } from "../models/cartModel.js";
 import type { ProductVariant } from "../models/productModel.js";
+import { getAuthenticatedUserId, notFoundApiError } from "../utils/utils.js";
 
 interface AddProductToCartBody {
   productId: string;
@@ -37,16 +37,6 @@ type PopulatedCartItem = Omit<CartItem, "product"> & {
   product: PopulatedCartProduct;
 };
 
-const getAuthenticatedUserId = (req: Request): Types.ObjectId => {
-  const userId = req.user?._id;
-
-  if (!userId) {
-    throw new ApiError("Authentication required", 401);
-  }
-
-  return userId;
-};
-
 // @desc      Add product to cart
 // @route     POST /api/v1/cart
 // @access    Private/User
@@ -58,26 +48,49 @@ export const addProductToCart: RequestHandler<
   const { productId, quantity, variantSku } = req.body;
   const userId = getAuthenticatedUserId(req);
 
-  const product = await Product.findById(productId, { isDeleted: false });
-  if (!product) {
-    next(new ApiError(`No Product found for this id: ${productId}`, 404));
-    return;
-  }
+  const product = await Product.findOne({
+    _id: productId,
+    isDeleted: false,
+  });
+
+  if (!product)
+    return next(
+      new ApiError(`No Product found for this id: ${productId}`, 404),
+    );
 
   const variant = product.variants.find((item) => item.sku === variantSku);
-  if (!variant) {
-    next(
+
+  if (!variant)
+    return next(
       new ApiError(`No Product variant found for this sku: ${variantSku}`, 404),
     );
-    return;
-  }
+
+  if (variant.stock <= 0)
+    return next(new ApiError("Product variant is out of stock", 400));
 
   const availableQuantity = quantity > variant.stock ? variant.stock : quantity;
+  const cartItem = {
+    image: variant.images[0]?.url,
+    price: variant.price,
+    product: product._id,
+    quantity: availableQuantity,
+    title: product.title,
+    variant: {
+      attributes: variant.attributes,
+      sku: variant.sku,
+    },
+    variantSku,
+  };
 
   // Check if cart exists for logged user
   let cart = await Cart.findOne({ user: userId });
 
-  if (cart) {
+  if (!cart) {
+    cart = await Cart.create({
+      items: [cartItem],
+      user: userId,
+    });
+  } else {
     // Check if product with same variant exists in cart
     const itemIndex = cart.items.findIndex(
       (item) =>
@@ -87,51 +100,8 @@ export const addProductToCart: RequestHandler<
     if (itemIndex > -1) {
       // Update quantity if item exists
       const item = cart.items[itemIndex];
-      if (!item) {
-        next(
-          new ApiError(
-            `No Product cart item found for sku: ${variantSku}`,
-            404,
-          ),
-        );
-        return;
-      }
-
       item.quantity = availableQuantity;
-    } else {
-      // Add new item if it doesn't exist
-      cart.items.push({
-        image: variant.images[0]?.url,
-        price: variant.price,
-        product: product._id,
-        quantity: availableQuantity,
-        title: product.title,
-        variant: {
-          attributes: variant.attributes,
-          sku: variant.sku,
-        },
-        variantSku,
-      });
-    }
-  } else {
-    // Create new cart if it doesn't exist
-    cart = await Cart.create({
-      items: [
-        {
-          image: variant.images[0]?.url,
-          price: variant.price,
-          product: product._id,
-          quantity: availableQuantity,
-          title: product.title,
-          variant: {
-            attributes: variant.attributes,
-            sku: variant.sku,
-          },
-          variantSku,
-        },
-      ],
-      user: userId,
-    });
+    } else cart.items.push(cartItem);
   }
 
   cart = await cart.save();
@@ -157,35 +127,27 @@ export const updateCartProductCount: RequestHandler<
   const userId = getAuthenticatedUserId(req);
 
   // Check if cart exists for logged user
-  let cart = await Cart.findOne({ user: userId }).populate({
-    path: "items.product",
-    select: "variants",
-  });
-
-  if (!cart) {
-    next(new ApiError(`No cart exist for this user: ${userId}`, 404));
-    return;
-  }
-
+  let cart = await Cart.findOne({ user: userId })
+    .populate({
+      path: "items.product",
+      select: "variants",
+    })
+    .orFail(notFoundApiError(`No cart exist for this user: ${userId}`, 404));
   // Find item with matching variant SKU
-  const itemIndex = cart.items.findIndex((item) => sku === item.variantSku);
-  if (itemIndex > -1) {
-    const item = cart.items[itemIndex] as unknown as PopulatedCartItem;
-    const variant = item.product.variants.find(
-      (productVariant) => productVariant.sku === sku,
+  const item = cart.items.find((item) => item.variantSku === sku);
+  if (!item) {
+    return next(
+      new ApiError(`No Product cart item found for sku: ${sku}`, 404),
     );
-
-    if (!variant) {
-      next(new ApiError(`No Product variant found for sku: ${sku}`, 404));
-      return;
-    }
-
-    // Update quantity with stock limit
-    item.quantity = count > variant.stock ? variant.stock : count;
-  } else {
-    next(new ApiError(`No Product cart item found for sku: ${sku}`, 404));
-    return;
   }
+  const variant = (item as unknown as PopulatedCartItem).product.variants.find(
+    (productVariant) => productVariant.sku === sku,
+  );
+
+  if (!variant)
+    return next(new ApiError(`No Product variant found for sku: ${sku}`, 404));
+  // Update quantity with stock limit
+  item.quantity = Math.min(count, variant.stock);
 
   cart = await cart.save();
   cart.depopulate("items.product");
@@ -201,14 +163,11 @@ export const updateCartProductCount: RequestHandler<
 // @route     GET /api/v1/cart
 // @access    Private/User
 export const getLoggedUserCart: RequestHandler = asyncHandler(
-  async (req, res, next) => {
+  async (req, res) => {
     const userId = getAuthenticatedUserId(req);
-    const cart = await Cart.findOne({ user: userId });
-
-    if (!cart) {
-      next(new ApiError(`No cart exist for this user: ${userId}`, 404));
-      return;
-    }
+    const cart = await Cart.findOne({ user: userId }).orFail(
+      notFoundApiError(`No cart exist for this user: ${userId}`, 404),
+    );
 
     res.status(200).json({
       data: cart,
@@ -222,7 +181,7 @@ export const getLoggedUserCart: RequestHandler = asyncHandler(
 // @route     DELETE /api/v1/cart/:sku
 // @access    Private/User
 export const removeCartProduct: RequestHandler<SkuParams> = asyncHandler(
-  async (req, res, next) => {
+  async (req, res) => {
     const { sku } = req.params;
     const userId = getAuthenticatedUserId(req);
 
@@ -232,12 +191,7 @@ export const removeCartProduct: RequestHandler<SkuParams> = asyncHandler(
         $pull: { items: { variantSku: sku } },
       },
       { new: true },
-    );
-
-    if (!cart) {
-      next(new ApiError(`No cart exist for this user: ${userId}`, 404));
-      return;
-    }
+    ).orFail(notFoundApiError(`No cart exist for this user: ${userId}`, 404));
 
     cart = await cart.save();
 
@@ -268,30 +222,20 @@ export const applyCouponToCart: RequestHandler<
   Record<string, never>,
   unknown,
   ApplyCouponToCartBody
-> = asyncHandler(async (req, res, next) => {
+> = asyncHandler(async (req, res) => {
   const { couponName } = req.body;
   const userId = getAuthenticatedUserId(req);
 
   // Get current user cart
-  let cart = await Cart.findOne({ user: userId });
-
-  if (!cart) {
-    next(new ApiError(`No cart exist for this user: ${userId}`, 404));
-    return;
-  }
-
+  let cart = await Cart.findOne({ user: userId }).orFail(
+    notFoundApiError(`No cart exist for this user: ${userId}`, 404),
+  );
   // Get coupon by name and check if it's valid and not expired
   const coupon = await Coupon.findOne({
     active: true,
     expire: { $gt: Date.now() },
     name: couponName,
-  });
-
-  if (!coupon) {
-    next(new ApiError("Coupon is invalid or has expired", 400));
-    return;
-  }
-
+  }).orFail(notFoundApiError("Coupon is invalid or has expired", 404));
   cart.coupon = coupon.name;
   cart.couponValue = coupon.discount;
   cart = await cart.save();

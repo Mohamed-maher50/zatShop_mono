@@ -3,6 +3,7 @@ import type { HydratedDocument, Query } from "mongoose";
 import mongoose, { Schema, Types } from "mongoose";
 
 import { generateSku } from "../utils/generateSku.js";
+import { getVariantConfigurationError } from "../utils/variantConfiguration.js";
 
 type OptionDisplayType = "color" | "image" | "size" | "text";
 
@@ -32,8 +33,7 @@ export interface ProductVariant {
   sold?: number;
   stock: number;
 }
-
-interface ProductEntity {
+export interface ProductEntity {
   TotalSold?: number;
   TotalStock?: number;
   brand?: Types.ObjectId;
@@ -46,14 +46,13 @@ interface ProductEntity {
   options: ProductOption[];
   ratingsAverage?: number;
   ratingsQuantity?: number;
-  sku?: string;
   slug: string;
   subcategory?: Types.ObjectId[];
   title: string;
   variants: ProductVariant[];
 }
 
-type ProductDocument = HydratedDocument<ProductEntity>;
+export type ProductDocument = HydratedDocument<ProductEntity>;
 type ProductQuery = Query<unknown, ProductDocument>;
 
 const VariantSchema = new mongoose.Schema<ProductVariant>(
@@ -230,11 +229,18 @@ productSchema.virtual("TotalStock").get(function (this: ProductDocument) {
 });
 
 productSchema.pre("validate", function (this: ProductDocument) {
-  if (this.isNew || !this.sku) {
-    this.variants.map((variant) => {
+  this.variants.forEach((variant) => {
+    if (!variant.sku) {
       variant.sku = `PROD-${generateSku()}`;
-      return variant;
-    });
+    }
+  });
+
+  const configurationError = getVariantConfigurationError(
+    this.options,
+    this.variants.map((variant) => Object.fromEntries(variant.attributes)),
+  );
+  if (configurationError) {
+    this.invalidate("variants", configurationError);
   }
 });
 

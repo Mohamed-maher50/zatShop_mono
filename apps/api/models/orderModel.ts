@@ -28,13 +28,14 @@ interface OrderEntity {
   publicId?: string;
   shippingAddress: OrderShippingAddress;
   shippingPrice?: number;
+  stripeCheckoutSessionId?: string;
   subtotal?: number;
   taxPrice?: number;
   totalOrderPrice?: number;
   user: Types.ObjectId;
 }
 
-type OrderDocument = HydratedDocument<OrderEntity>;
+export type OrderDocument = HydratedDocument<OrderEntity>;
 type OrderQuery = Query<unknown, OrderDocument>;
 
 const orderSchema = new mongoose.Schema<OrderEntity>(
@@ -72,6 +73,11 @@ const orderSchema = new mongoose.Schema<OrderEntity>(
     shippingPrice: {
       default: 0.0,
       type: Number,
+    },
+    stripeCheckoutSessionId: {
+      sparse: true,
+      type: String,
+      unique: true,
     },
     subtotal: {
       default: 0.0,

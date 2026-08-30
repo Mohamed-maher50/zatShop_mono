@@ -52,7 +52,6 @@ const CartItemSchema = new mongoose.Schema<CartItem>(
         required: true,
         trim: true,
         type: String,
-        unique: true,
         uppercase: true,
       },
       attributes: { of: String, required: true, type: Map },
