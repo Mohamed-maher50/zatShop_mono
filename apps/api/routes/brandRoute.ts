@@ -11,14 +11,14 @@ import {
 } from "../controllers/brandController.js";
 
 import {
-  createBrandValidator,
   getBrandValidator,
   updateBrandValidator,
   deleteBrandValidator,
 } from "../utils/validators/brandValidator.js";
-
+import { createBrandRequestSchema } from "@repo/zod";
 import * as authController from "../controllers/authController.js";
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
+import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
 
 const router = express.Router();
 
@@ -28,13 +28,14 @@ router
   .post(
     authController.auth,
     authController.allowedTo("admin", "manager"),
-    // uploadBrandImage,
-    // resizeImage,
-    createBrandValidator,
+    uploadBrandImage,
+    zodValidatorMiddleware(createBrandRequestSchema, {
+      getAdditionalInput: ({ file }) => (file ? { file } : {}),
+    }),
+    resizeImage,
     createBrand,
   )
   .delete(deleteAll);
-
 // router.use(idValidation);
 router
   .route("/:id")

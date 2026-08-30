@@ -13,15 +13,9 @@ export const createBrandValidator = [
       req.body.slug = slugify(val);
       return true;
     }),
-  check("image")
-    .isURL({
-      host_whitelist: ["res.cloudinary.com"],
-      protocols: ["https"],
-    })
-    .withMessage("Must be a valid URL"),
+  check("image").isURL().withMessage("Must be a valid URL"),
   validatorMiddleware,
 ];
-
 export const getBrandValidator = [
   check("id").isMongoId().withMessage("Invalid ID format"),
   validatorMiddleware,
