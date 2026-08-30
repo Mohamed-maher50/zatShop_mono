@@ -90,6 +90,13 @@
                     "example": "+201012345678"
                   }
                 }
+              },
+              "example": {
+                "name": "Ahmed Hassan",
+                "email": "ahmed@example.com",
+                "password": "secret123",
+                "passwordConfirm": "secret123",
+                "phone": "+201012345678"
               }
             }
           },
@@ -401,6 +408,10 @@
                     "example": "newSecret456"
                   }
                 }
+              },
+              "example": {
+                "email": "ahmed@example.com",
+                "newPassword": "newSecret456"
               }
             }
           },
@@ -1939,6 +1950,7 @@
             "in": "query",
             "description": "Filter by free shipping",
             "required": false,
+            "example": "true",
             "schema": {
               "type": "boolean"
             }
@@ -3230,8 +3242,8 @@
               "examples": {
                 "add_2_units": {
                   "value": {
-                    "productId": "64f1a2b3c4d5e6f7a8b9c0d1",
-                    "variantSku": "PROD-A1B2C3D4",
+                    "productId": "6a9288e58eb816c6a9054e93",
+                    "variantSku": "PROD-ILYMCBC7WC",
                     "quantity": 2
                   },
                   "summary": "Add 2 units of a product variant"
