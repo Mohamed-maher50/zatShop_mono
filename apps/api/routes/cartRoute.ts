@@ -8,7 +8,7 @@ import {
   getLoggedUserCart,
   removeCartProduct,
   updateCartProductCount,
-} from "../controllers/cartService.js";
+} from "../controllers/cartController.js";
 import {
   createItemValidator,
   removeItemValidator,

@@ -33,8 +33,7 @@ export interface ProductVariant {
   sold?: number;
   stock: number;
 }
-
-interface ProductEntity {
+export interface ProductEntity {
   TotalSold?: number;
   TotalStock?: number;
   brand?: Types.ObjectId;
@@ -53,7 +52,7 @@ interface ProductEntity {
   variants: ProductVariant[];
 }
 
-type ProductDocument = HydratedDocument<ProductEntity>;
+export type ProductDocument = HydratedDocument<ProductEntity>;
 type ProductQuery = Query<unknown, ProductDocument>;
 
 const VariantSchema = new mongoose.Schema<ProductVariant>(
