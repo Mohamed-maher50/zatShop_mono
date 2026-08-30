@@ -29,6 +29,7 @@ export interface UserDocument extends Document {
   isDeleted: boolean;
   wishlist?: Types.ObjectId[];
   addresses?: Types.DocumentArray<Address>;
+  points_balance: number;
 }
 
 const userSchema = new Schema<UserDocument>(
@@ -105,6 +106,10 @@ const userSchema = new Schema<UserDocument>(
         },
       },
     ],
+    points_balance: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true },
 );
