@@ -1,0 +1,2442 @@
+openapi: 3.1.0
+
+info:
+  title: zatShop API
+  version: 1.0.0
+  description: |
+    REST API for the zatShop e-commerce platform.
+    All protected routes require a Bearer JWT obtained from /api/v1/auth/login or /api/v1/auth/signup.
+
+servers:
+  - url: /api/v1
+    description: Current API version
+
+tags:
+  - name: Auth
+    description: Signup, login, password reset, and Google OAuth
+  - name: Users
+    description: User management (admin) and logged-in user self-service
+  - name: Categories
+    description: Product categories
+  - name: SubCategories
+    description: Product sub-categories nested under a category
+  - name: Brands
+    description: Product brands
+  - name: Products
+    description: Products with variants
+  - name: Reviews
+    description: Product reviews
+  - name: Wishlist
+    description: Logged-in user wishlist
+  - name: Addresses
+    description: Logged-in user saved addresses
+  - name: Coupons
+    description: Discount coupons (admin/manager)
+  - name: Cart
+    description: Shopping cart
+  - name: Orders
+    description: Order creation and management
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+
+    ObjectId:
+      type: string
+      pattern: '^[a-f\d]{24}$'
+      example: "64f1a2b3c4d5e6f7a8b9c0d1"
+
+    Timestamp:
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00.000Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2024-01-20T14:45:00.000Z"
+
+    ErrorResponse:
+      type: object
+      required: [status, message]
+      properties:
+        status:
+          type: string
+          enum: [fail, error]
+          example: fail
+        message:
+          type: string
+          example: "No document found for this id: 64f1a2b3c4d5e6f7a8b9c0d1"
+
+    ValidationErrorResponse:
+      type: object
+      required: [status, errors]
+      properties:
+        status:
+          type: string
+          example: fail
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                example: email
+              message:
+                type: string
+                example: "email must be a valid email address"
+
+    PaginationMeta:
+      type: object
+      properties:
+        results:
+          type: integer
+          example: 10
+        paginationResult:
+          type: object
+          properties:
+            currentPage:
+              type: integer
+              example: 1
+            limit:
+              type: integer
+              example: 10
+            numberOfPages:
+              type: integer
+              example: 5
+            next:
+              type: integer
+              nullable: true
+              example: 2
+            prev:
+              type: integer
+              nullable: true
+              example: null
+
+    Address:
+      type: object
+      required: [phone, city, governorate, firstName, lastName]
+      properties:
+        _id:
+          $ref: '#/components/schemas/ObjectId'
+        address:
+          type: string
+          example: "123 Nile Street"
+        phone:
+          type: string
+          example: "+201012345678"
+        city:
+          type: string
+          example: "Cairo"
+        governorate:
+          type: string
+          example: "Cairo Governorate"
+        apartment:
+          type: string
+          example: "Apt 4B"
+        firstName:
+          type: string
+          example: "Ahmed"
+        lastName:
+          type: string
+          example: "Hassan"
+
+    User:
+      allOf:
+        - $ref: '#/components/schemas/Timestamp'
+        - type: object
+          required: [name, email, role]
+          properties:
+            _id:
+              $ref: '#/components/schemas/ObjectId'
+            name:
+              type: string
+              example: "Ahmed Hassan"
+            slug:
+              type: string
+              example: "ahmed-hassan"
+            email:
+              type: string
+              format: email
+              example: "ahmed@example.com"
+            phone:
+              type: string
+              nullable: true
+              example: "+201012345678"
+            image:
+              type: string
+              nullable: true
+              example: "https://cdn.example.com/users/avatar.jpg"
+            role:
+              type: string
+              enum: [user, manager, admin]
+              example: user
+            wishlist:
+              type: array
+              items:
+                $ref: '#/components/schemas/ObjectId'
+            addresses:
+              type: array
+              items:
+                $ref: '#/components/schemas/Address'
+
+    Category:
+      allOf:
+        - $ref: '#/components/schemas/Timestamp'
+        - type: object
+          required: [name]
+          properties:
+            _id:
+              $ref: '#/components/schemas/ObjectId'
+            name:
+              type: string
+              minLength: 3
+              maxLength: 32
+              example: "Electronics"
+            slug:
+              type: string
+              example: "electronics"
+            image:
+              type: string
+              nullable: true
+              example: "https://cdn.example.com/categories/electronics.jpg"
+
+    SubCategory:
+      allOf:
+        - $ref: '#/components/schemas/Timestamp'
+        - type: object
+          required: [name, category]
+          properties:
+            _id:
+              $ref: '#/components/schemas/ObjectId'
+            name:
+              type: string
+              minLength: 2
+              maxLength: 32
+              example: "Smartphones"
+            slug:
+              type: string
+              example: "smartphones"
+            category:
+              oneOf:
+                - $ref: '#/components/schemas/ObjectId'
+                - $ref: '#/components/schemas/Category'
+
+    Brand:
+      allOf:
+        - $ref: '#/components/schemas/Timestamp'
+        - type: object
+          required: [name]
+          properties:
+            _id:
+              $ref: '#/components/schemas/ObjectId'
+            name:
+              type: string
+              minLength: 3
+              maxLength: 32
+              example: "Samsung"
+            slug:
+              type: string
+              example: "samsung"
+            image:
+              type: string
+              nullable: true
+              example: "https://cdn.example.com/brands/samsung.png"
+
+    ProductImage:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          example: "https://cdn.example.com/products/phone-black-front.jpg"
+        id:
+          type: string
+          nullable: true
+          example: "cloudinary-id-123"
+        alt:
+          type: string
+          nullable: true
+          example: "Black phone front view"
+
+    ProductOption:
+      type: object
+      required: [name, values]
+      properties:
+        name:
+          type: string
+          example: "Color"
+        type:
+          type: string
+          enum: [color, image, size, text]
+          example: color
+        values:
+          type: array
+          items:
+            type: string
+          example: ["Black", "White", "Blue"]
+
+    ProductVariant:
+      type: object
+      required: [sku, price, stock, attributes, images]
+      properties:
+        sku:
+          type: string
+          example: "PROD-A1B2C3D4"
+        attributes:
+          type: object
+          additionalProperties:
+            type: string
+          example:
+            Color: "Black"
+            Storage: "128GB"
+        price:
+          type: number
+          minimum: 0
+          example: 999.99
+        priceAfterDiscount:
+          type: number
+          minimum: 0
+          nullable: true
+          example: 849.99
+        stock:
+          type: integer
+          minimum: 0
+          example: 50
+        sold:
+          type: integer
+          minimum: 0
+          example: 12
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+
+    Product:
+      allOf:
+        - $ref: '#/components/schemas/Timestamp'
+        - type: object
+          required: [title, slug, description, imageCover, category, options, variants]
+          properties:
+            _id:
+              $ref: '#/components/schemas/ObjectId'
+            title:
+              type: string
+              minLength: 3
+              maxLength: 100
+              example: "Samsung Galaxy S24 Ultra"
+            slug:
+              type: string
+              example: "samsung-galaxy-s24-ultra"
+            description:
+              type: string
+              example: "The ultimate Samsung flagship with a 200MP camera."
+            imageCover:
+              type: object
+              required: [url]
+              properties:
+                url:
+                  type: string
+                  example: "https://cdn.example.com/products/s24ultra-cover.jpg"
+                id:
+                  type: string
+                  nullable: true
+            category:
+              oneOf:
+                - $ref: '#/components/schemas/ObjectId'
+                - $ref: '#/components/schemas/Category'
+            subcategory:
+              type: array
+              items:
+                oneOf:
+                  - $ref: '#/components/schemas/ObjectId'
+                  - $ref: '#/components/schemas/SubCategory'
+            brand:
+              nullable: true
+              oneOf:
+                - $ref: '#/components/schemas/ObjectId'
+                - $ref: '#/components/schemas/Brand'
+            ratingsAverage:
+              type: number
+              minimum: 1
+              maximum: 5
+              nullable: true
+              example: 4.7
+            ratingsQuantity:
+              type: integer
+              minimum: 0
+              example: 234
+            isFreeShipping:
+              type: boolean
+              example: false
+            TotalStock:
+              type: integer
+              readOnly: true
+              example: 150
+            TotalSold:
+              type: integer
+              readOnly: true
+              example: 48
+            images:
+              type: array
+              items:
+                $ref: '#/components/schemas/ProductImage'
+            options:
+              type: array
+              items:
+                $ref: '#/components/schemas/ProductOption'
+            variants:
+              type: array
+              items:
+                $ref: '#/components/schemas/ProductVariant'
+
+    Review:
+      allOf:
+        - $ref: '#/components/schemas/Timestamp'
+        - type: object
+          required: [review, product, user]
+          properties:
+            _id:
+              $ref: '#/components/schemas/ObjectId'
+            review:
+              type: string
+              example: "Absolutely love this phone. Battery life is incredible."
+            rating:
+              type: number
+              minimum: 1
+              maximum: 5
+              example: 5
+            user:
+              oneOf:
+                - $ref: '#/components/schemas/ObjectId'
+                - type: object
+                  properties:
+                    _id:
+                      $ref: '#/components/schemas/ObjectId'
+                    name:
+                      type: string
+                      example: "Ahmed Hassan"
+                    image:
+                      type: string
+                      nullable: true
+            product:
+              $ref: '#/components/schemas/ObjectId'
+
+    CartItemVariant:
+      type: object
+      required: [sku, attributes]
+      properties:
+        sku:
+          type: string
+          example: "PROD-A1B2C3D4"
+        attributes:
+          type: object
+          additionalProperties:
+            type: string
+          example:
+            Color: "Black"
+            Storage: "128GB"
+
+    CartItem:
+      type: object
+      required: [product, variantSku, title, quantity, price, variant]
+      properties:
+        product:
+          $ref: '#/components/schemas/ObjectId'
+        variantSku:
+          type: string
+          example: "PROD-A1B2C3D4"
+        title:
+          type: string
+          example: "Samsung Galaxy S24 Ultra"
+        image:
+          type: string
+          nullable: true
+          example: "https://cdn.example.com/products/s24ultra-cover.jpg"
+        variant:
+          $ref: '#/components/schemas/CartItemVariant'
+        quantity:
+          type: integer
+          minimum: 1
+          example: 2
+        price:
+          type: number
+          example: 999.99
+        priceAfterDiscount:
+          type: number
+          nullable: true
+          example: 849.99
+        subtotal:
+          type: number
+          readOnly: true
+          example: 1999.98
+
+    Cart:
+      allOf:
+        - $ref: '#/components/schemas/Timestamp'
+        - type: object
+          properties:
+            _id:
+              $ref: '#/components/schemas/ObjectId'
+            user:
+              $ref: '#/components/schemas/ObjectId'
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/CartItem'
+            subtotal:
+              type: number
+              example: 1999.98
+            discount:
+              type: number
+              example: 200.00
+            totalPriceAfterDiscount:
+              type: number
+              example: 1799.98
+            coupon:
+              type: string
+              nullable: true
+              example: "SUMMER10"
+            couponValue:
+              type: number
+              nullable: true
+              example: 10
+
+    Coupon:
+      allOf:
+        - $ref: '#/components/schemas/Timestamp'
+        - type: object
+          required: [name, expire, discount]
+          properties:
+            _id:
+              $ref: '#/components/schemas/ObjectId'
+            name:
+              type: string
+              example: "SUMMER10"
+            expire:
+              type: string
+              format: date-time
+              example: "2025-12-31T23:59:59.000Z"
+            discount:
+              type: number
+              minimum: 0
+              maximum: 100
+              example: 10
+            active:
+              type: boolean
+              default: true
+              example: true
+
+    ShippingAddress:
+      type: object
+      required: [phone, city, governorate, firstName, lastName]
+      properties:
+        address:
+          type: string
+          nullable: true
+          example: "123 Nile Street"
+        phone:
+          type: string
+          example: "+201012345678"
+        city:
+          type: string
+          example: "Cairo"
+        governorate:
+          type: string
+          example: "Cairo Governorate"
+        apartment:
+          type: string
+          nullable: true
+          example: "Apt 4B"
+        firstName:
+          type: string
+          example: "Ahmed"
+        lastName:
+          type: string
+          example: "Hassan"
+
+    Order:
+      allOf:
+        - $ref: '#/components/schemas/Timestamp'
+        - type: object
+          required: [user, cartItems, shippingAddress]
+          properties:
+            _id:
+              $ref: '#/components/schemas/ObjectId'
+            publicId:
+              type: string
+              example: "A1B2C3D4E5"
+            user:
+              oneOf:
+                - $ref: '#/components/schemas/ObjectId'
+                - type: object
+                  properties:
+                    _id:
+                      $ref: '#/components/schemas/ObjectId'
+                    name:
+                      type: string
+                    email:
+                      type: string
+                    phone:
+                      type: string
+                      nullable: true
+            cartItems:
+              type: array
+              items:
+                $ref: '#/components/schemas/CartItem'
+            shippingAddress:
+              $ref: '#/components/schemas/ShippingAddress'
+            taxPrice:
+              type: number
+              default: 0
+              example: 0
+            shippingPrice:
+              type: number
+              default: 0
+              example: 0
+            subtotal:
+              type: number
+              example: 1999.98
+            totalOrderPrice:
+              type: number
+              example: 1999.98
+            paymentMethodType:
+              type: string
+              enum: [cash, card]
+              example: cash
+            isPaid:
+              type: boolean
+              default: false
+              example: false
+            paidAt:
+              type: string
+              format: date-time
+              nullable: true
+            isDelivered:
+              type: boolean
+              default: false
+              example: false
+            deliveredAt:
+              type: string
+              format: date-time
+              nullable: true
+
+    AuthResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/User'
+        token:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/ObjectId'
+      description: MongoDB document ObjectId
+    PageQuery:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      description: Page number
+    LimitQuery:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+      description: Results per page
+    SortQuery:
+      name: sort
+      in: query
+      schema:
+        type: string
+        example: "-createdAt"
+      description: "Sort fields — prefix with - for descending"
+    FieldsQuery:
+      name: fields
+      in: query
+      schema:
+        type: string
+        example: "name,slug,image"
+      description: Comma-separated fields to include
+    SearchQuery:
+      name: keyword
+      in: query
+      schema:
+        type: string
+      description: Full-text search keyword
+
+  responses:
+    Unauthorized:
+      description: Not authenticated
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: fail
+            message: "You are not logged in. Please login to get access"
+    Forbidden:
+      description: Authenticated but not authorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: fail
+            message: "You are not allowed to perform this action"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: fail
+            message: "No document found for this id: 64f1a2b3c4d5e6f7a8b9c0d1"
+    UnprocessableEntity:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationErrorResponse'
+
+paths:
+
+  /auth/signup:
+    post:
+      tags: [Auth]
+      summary: Register a new user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, passwordConfirm]
+              properties:
+                name:
+                  type: string
+                  example: "Ahmed Hassan"
+                email:
+                  type: string
+                  format: email
+                  example: "ahmed@example.com"
+                password:
+                  type: string
+                  format: password
+                  minLength: 6
+                  example: "secret123"
+                passwordConfirm:
+                  type: string
+                  format: password
+                  example: "secret123"
+                phone:
+                  type: string
+                  example: "+201012345678"
+      responses:
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+              example:
+                data:
+                  _id: "64f1a2b3c4d5e6f7a8b9c0d1"
+                  name: "Ahmed Hassan"
+                  email: "ahmed@example.com"
+                  role: user
+                  wishlist: []
+                  addresses: []
+                  createdAt: "2024-01-15T10:30:00.000Z"
+                  updatedAt: "2024-01-15T10:30:00.000Z"
+                token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in and receive a JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: "ahmed@example.com"
+                password:
+                  type: string
+                  format: password
+                  example: "secret123"
+            examples:
+              valid_credentials:
+                summary: Valid credentials
+                value:
+                  email: "ahmed@example.com"
+                  password: "secret123"
+              wrong_password:
+                summary: Wrong password — receives 401
+                value:
+                  email: "ahmed@example.com"
+                  password: "wrongpassword"
+      responses:
+        '200':
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: fail
+                message: "Incorrect email or password"
+
+  /auth/google:
+    post:
+      tags: [Auth]
+      summary: Authenticate with a Google ID token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_token]
+              properties:
+                id_token:
+                  type: string
+                  example: "eyJhbGciOiJSUzI1NiIsImtpZCI6..."
+      responses:
+        '201':
+          description: Authenticated — user created if first login
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+
+  /auth/forgotPasswords:
+    post:
+      tags: [Auth]
+      summary: Request a 6-digit password reset code by email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: "ahmed@example.com"
+      responses:
+        '200':
+          description: Reset code sent to email
+          content:
+            application/json:
+              example:
+                status: Success
+                message: "Reset code sent to your email"
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /auth/verifyResetCode:
+    post:
+      tags: [Auth]
+      summary: Verify the 6-digit password reset code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resetCode]
+              properties:
+                resetCode:
+                  type: string
+                  example: "482910"
+      responses:
+        '200':
+          description: Code verified
+          content:
+            application/json:
+              example:
+                status: Success
+        '400':
+          description: Invalid or expired code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: fail
+                message: "Reset code is invalid or has expired"
+
+  /auth/resetPassword:
+    put:
+      tags: [Auth]
+      summary: Set a new password after code verification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, newPassword]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: "ahmed@example.com"
+                newPassword:
+                  type: string
+                  format: password
+                  example: "newSecret456"
+      responses:
+        '200':
+          description: Password updated — new JWT issued
+          content:
+            application/json:
+              example:
+                token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+  /users:
+    get:
+      tags: [Users]
+      summary: List all users (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageQuery'
+        - $ref: '#/components/parameters/LimitQuery'
+        - $ref: '#/components/parameters/SortQuery'
+        - $ref: '#/components/parameters/SearchQuery'
+      responses:
+        '200':
+          description: Paginated user list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginationMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Users]
+      summary: Create a user (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, passwordConfirm]
+              properties:
+                name:
+                  type: string
+                  example: "Sara Ali"
+                email:
+                  type: string
+                  format: email
+                  example: "sara@example.com"
+                password:
+                  type: string
+                  format: password
+                  example: "admin123"
+                passwordConfirm:
+                  type: string
+                  example: "admin123"
+                phone:
+                  type: string
+                  example: "+201098765432"
+                role:
+                  type: string
+                  enum: [user, manager, admin]
+                  example: user
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+
+  /users/getMe:
+    get:
+      tags: [Users]
+      summary: Get the current logged-in user profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current user document
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /users/updateMe:
+    put:
+      tags: [Users]
+      summary: Update the current user name / email / phone / image
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: "Ahmed H."
+                email:
+                  type: string
+                  format: email
+                  example: "ahmed2@example.com"
+                phone:
+                  type: string
+                  example: "+201012345678"
+                image:
+                  type: string
+                  example: "https://cdn.example.com/users/new-avatar.jpg"
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        $ref: '#/components/schemas/User'
+
+  /users/changeMyPassword:
+    put:
+      tags: [Users]
+      summary: Change current user password and receive a new JWT
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, password, passwordConfirm]
+              properties:
+                currentPassword:
+                  type: string
+                  format: password
+                  example: "oldSecret123"
+                password:
+                  type: string
+                  format: password
+                  example: "newSecret456"
+                passwordConfirm:
+                  type: string
+                  example: "newSecret456"
+      responses:
+        '200':
+          description: Password changed and new JWT issued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+                  token:
+                    type: string
+
+  /users/deleteMe:
+    delete:
+      tags: [Users]
+      summary: Soft-delete the current logged-in user
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: User soft-deleted (isDeleted set to true)
+
+  /users/{id}:
+    get:
+      tags: [Users]
+      summary: Get a user by ID (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: User document
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Users]
+      summary: Update a user by ID (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                phone:
+                  type: string
+                role:
+                  type: string
+                  enum: [user, manager, admin]
+                isDeleted:
+                  type: boolean
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+    delete:
+      tags: [Users]
+      summary: Delete a user by ID (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: User deleted
+
+  /users/change-password/{id}:
+    put:
+      tags: [Users]
+      summary: Change a user password by ID (public admin route)
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password, passwordConfirm]
+              properties:
+                password:
+                  type: string
+                  format: password
+                  example: "newAdminSet123"
+                passwordConfirm:
+                  type: string
+                  example: "newAdminSet123"
+      responses:
+        '200':
+          description: Password updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+
+  /categories:
+    get:
+      tags: [Categories]
+      summary: List all categories
+      parameters:
+        - $ref: '#/components/parameters/PageQuery'
+        - $ref: '#/components/parameters/LimitQuery'
+        - $ref: '#/components/parameters/SortQuery'
+        - $ref: '#/components/parameters/FieldsQuery'
+        - $ref: '#/components/parameters/SearchQuery'
+      responses:
+        '200':
+          description: Paginated category list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginationMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Category'
+              example:
+                results: 2
+                paginationResult:
+                  currentPage: 1
+                  limit: 10
+                  numberOfPages: 1
+                data:
+                  - _id: "64f1a2b3c4d5e6f7a8b9c0d1"
+                    name: "Electronics"
+                    slug: "electronics"
+                    image: null
+                    createdAt: "2024-01-10T08:00:00.000Z"
+                    updatedAt: "2024-01-10T08:00:00.000Z"
+                  - _id: "64f1a2b3c4d5e6f7a8b9c0d2"
+                    name: "Clothing"
+                    slug: "clothing"
+                    image: "https://cdn.example.com/categories/clothing.jpg"
+                    createdAt: "2024-01-11T08:00:00.000Z"
+                    updatedAt: "2024-01-11T08:00:00.000Z"
+    post:
+      tags: [Categories]
+      summary: Create a category (admin/manager)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  example: "Electronics"
+                image:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Category created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /categories/{id}:
+    get:
+      tags: [Categories]
+      summary: Get a category by ID
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Category document
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Category'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Categories]
+      summary: Update a category (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                image:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Updated category
+    delete:
+      tags: [Categories]
+      summary: Delete a category (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Category deleted
+
+  /subcategories:
+    get:
+      tags: [SubCategories]
+      summary: List all sub-categories
+      parameters:
+        - $ref: '#/components/parameters/PageQuery'
+        - $ref: '#/components/parameters/LimitQuery'
+        - $ref: '#/components/parameters/SortQuery'
+        - $ref: '#/components/parameters/SearchQuery'
+      responses:
+        '200':
+          description: Paginated sub-category list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginationMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/SubCategory'
+    post:
+      tags: [SubCategories]
+      summary: Create a sub-category (admin/manager)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, category]
+              properties:
+                name:
+                  type: string
+                  example: "Smartphones"
+                category:
+                  $ref: '#/components/schemas/ObjectId'
+      responses:
+        '201':
+          description: Sub-category created
+
+  /subcategories/{id}:
+    get:
+      tags: [SubCategories]
+      summary: Get a sub-category by ID
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Sub-category document
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [SubCategories]
+      summary: Update a sub-category (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                category:
+                  $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: Updated sub-category
+    delete:
+      tags: [SubCategories]
+      summary: Delete a sub-category (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Sub-category deleted
+
+  /brands:
+    get:
+      tags: [Brands]
+      summary: List all brands
+      parameters:
+        - $ref: '#/components/parameters/PageQuery'
+        - $ref: '#/components/parameters/LimitQuery'
+        - $ref: '#/components/parameters/SortQuery'
+        - $ref: '#/components/parameters/SearchQuery'
+      responses:
+        '200':
+          description: Paginated brand list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginationMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Brand'
+    post:
+      tags: [Brands]
+      summary: Create a brand (admin/manager)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  example: "Samsung"
+                image:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Brand created
+
+  /brands/{id}:
+    get:
+      tags: [Brands]
+      summary: Get a brand by ID
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Brand document
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Brand'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Brands]
+      summary: Update a brand (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                image:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Updated brand
+    delete:
+      tags: [Brands]
+      summary: Delete a brand (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Brand deleted
+
+  /products:
+    get:
+      tags: [Products]
+      summary: List products with filtering, sorting, and pagination
+      parameters:
+        - $ref: '#/components/parameters/PageQuery'
+        - $ref: '#/components/parameters/LimitQuery'
+        - $ref: '#/components/parameters/SortQuery'
+        - $ref: '#/components/parameters/FieldsQuery'
+        - $ref: '#/components/parameters/SearchQuery'
+        - name: category
+          in: query
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+          description: Filter by category ID
+        - name: brand
+          in: query
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+          description: Filter by brand ID
+        - name: ratingsAverage[gte]
+          in: query
+          schema:
+            type: number
+          example: 4
+          description: Minimum ratings average
+        - name: isFreeShipping
+          in: query
+          schema:
+            type: boolean
+          description: Filter by free shipping
+      responses:
+        '200':
+          description: Paginated product list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginationMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Product'
+    post:
+      tags: [Products]
+      summary: Create a product (admin/manager)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, description, category, imageCover]
+              properties:
+                title:
+                  type: string
+                  example: "Samsung Galaxy S24 Ultra"
+                description:
+                  type: string
+                  example: "Flagship phone with 200MP camera."
+                category:
+                  type: string
+                  example: "64f1a2b3c4d5e6f7a8b9c0d1"
+                brand:
+                  type: string
+                  example: "64f1a2b3c4d5e6f7a8b9c0d2"
+                isFreeShipping:
+                  type: boolean
+                  default: false
+                imageCover:
+                  type: string
+                  format: binary
+                images:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                options:
+                  type: string
+                  description: "JSON-stringified array of ProductOption"
+                  example: '[{"name":"Color","type":"color","values":["Black","White"]}]'
+                variants:
+                  type: string
+                  description: "JSON-stringified array of ProductVariant"
+                  example: '[{"price":999,"stock":50,"attributes":{"Color":"Black"}}]'
+      responses:
+        '201':
+          description: Product created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Product'
+
+  /products/{id}:
+    get:
+      tags: [Products]
+      summary: Get a product by ID
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Product document
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Product'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Products]
+      summary: Update a product (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                isFreeShipping:
+                  type: boolean
+                imageCover:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Updated product
+    delete:
+      tags: [Products]
+      summary: Delete a product (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Product deleted
+
+  /reviews:
+    get:
+      tags: [Reviews]
+      summary: List all reviews
+      parameters:
+        - $ref: '#/components/parameters/PageQuery'
+        - $ref: '#/components/parameters/LimitQuery'
+        - name: product
+          in: query
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+          description: Filter by product ID
+      responses:
+        '200':
+          description: Paginated review list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginationMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Review'
+    post:
+      tags: [Reviews]
+      summary: Create a review (authenticated users)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [review, product]
+              properties:
+                review:
+                  type: string
+                  example: "Excellent product! Highly recommend."
+                rating:
+                  type: number
+                  minimum: 1
+                  maximum: 5
+                  example: 5
+                product:
+                  $ref: '#/components/schemas/ObjectId'
+            example:
+              review: "Amazing phone, battery lasts 2 days!"
+              rating: 5
+              product: "64f1a2b3c4d5e6f7a8b9c0d1"
+      responses:
+        '201':
+          description: Review created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Review'
+
+  /reviews/{id}:
+    get:
+      tags: [Reviews]
+      summary: Get a review by ID
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Review document
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Review'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Reviews]
+      summary: Update a review (owner only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                review:
+                  type: string
+                rating:
+                  type: number
+                  minimum: 1
+                  maximum: 5
+      responses:
+        '200':
+          description: Updated review
+    delete:
+      tags: [Reviews]
+      summary: Delete a review (owner or admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Review deleted
+
+  /wishlist:
+    get:
+      tags: [Wishlist]
+      summary: Get the current user wishlist
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Wishlist with populated products
+          content:
+            application/json:
+              example:
+                status: success
+                data:
+                  - _id: "64f1a2b3c4d5e6f7a8b9c0d1"
+                    title: "Samsung Galaxy S24 Ultra"
+                    ratingsAverage: 4.7
+    post:
+      tags: [Wishlist]
+      summary: Add a product to the wishlist
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId]
+              properties:
+                productId:
+                  $ref: '#/components/schemas/ObjectId'
+            example:
+              productId: "64f1a2b3c4d5e6f7a8b9c0d1"
+      responses:
+        '200':
+          description: Updated wishlist IDs
+          content:
+            application/json:
+              example:
+                status: success
+                message: "Product added successfully to your wishlist"
+                data: ["64f1a2b3c4d5e6f7a8b9c0d1"]
+
+  /wishlist/{productId}:
+    delete:
+      tags: [Wishlist]
+      summary: Remove a product from the wishlist
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: Updated wishlist after removal
+          content:
+            application/json:
+              example:
+                status: success
+                message: "Product removed successfully from your wishlist"
+                data: []
+
+  /addresses:
+    get:
+      tags: [Addresses]
+      summary: Get the current user saved addresses
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User addresses
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  results:
+                    type: integer
+                    example: 2
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Address'
+    post:
+      tags: [Addresses]
+      summary: Add a new saved address
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Address'
+            example:
+              phone: "+201012345678"
+              city: "Cairo"
+              governorate: "Cairo Governorate"
+              firstName: "Ahmed"
+              lastName: "Hassan"
+              address: "123 Nile Street"
+              apartment: "Apt 4B"
+      responses:
+        '200':
+          description: Updated addresses list
+          content:
+            application/json:
+              example:
+                status: success
+                message: "Address added successfully"
+                data:
+                  - _id: "64f1a2b3c4d5e6f7a8b9c0d1"
+                    phone: "+201012345678"
+                    city: "Cairo"
+                    governorate: "Cairo Governorate"
+                    firstName: "Ahmed"
+                    lastName: "Hassan"
+
+  /addresses/{addressId}:
+    get:
+      tags: [Addresses]
+      summary: Get a specific address
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: addressId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: Address document
+    put:
+      tags: [Addresses]
+      summary: Update a specific address
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: addressId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                address:
+                  type: string
+                phone:
+                  type: string
+                city:
+                  type: string
+                governorate:
+                  type: string
+                apartment:
+                  type: string
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+      responses:
+        '200':
+          description: Updated address
+          content:
+            application/json:
+              example:
+                status: success
+                message: "Address updated successfully"
+    delete:
+      tags: [Addresses]
+      summary: Remove a saved address
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: addressId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: Updated addresses list after removal
+          content:
+            application/json:
+              example:
+                status: success
+                message: "Address removed successfully"
+                data: []
+
+  /coupons:
+    get:
+      tags: [Coupons]
+      summary: List all coupons (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageQuery'
+        - $ref: '#/components/parameters/LimitQuery'
+      responses:
+        '200':
+          description: Paginated coupon list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginationMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Coupon'
+    post:
+      tags: [Coupons]
+      summary: Create a coupon (admin/manager)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, expire, discount]
+              properties:
+                name:
+                  type: string
+                  example: "SUMMER10"
+                expire:
+                  type: string
+                  format: date-time
+                  example: "2025-12-31T23:59:59.000Z"
+                discount:
+                  type: number
+                  minimum: 0
+                  maximum: 100
+                  example: 10
+                active:
+                  type: boolean
+                  default: true
+      responses:
+        '201':
+          description: Coupon created
+
+  /coupons/{id}:
+    get:
+      tags: [Coupons]
+      summary: Get a coupon by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Coupon document
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Coupon'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Coupons]
+      summary: Update a coupon (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                expire:
+                  type: string
+                  format: date-time
+                discount:
+                  type: number
+                active:
+                  type: boolean
+      responses:
+        '200':
+          description: Updated coupon
+    delete:
+      tags: [Coupons]
+      summary: Delete a coupon (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Coupon deleted
+
+  /cart:
+    get:
+      tags: [Cart]
+      summary: Get the current user cart
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Cart document
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  numOfCartItems:
+                    type: integer
+                    example: 2
+                  data:
+                    $ref: '#/components/schemas/Cart'
+        '404':
+          description: No cart found for this user
+    post:
+      tags: [Cart]
+      summary: Add a product variant to the cart
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId, variantSku, quantity]
+              properties:
+                productId:
+                  $ref: '#/components/schemas/ObjectId'
+                variantSku:
+                  type: string
+                  example: "PROD-A1B2C3D4"
+                quantity:
+                  type: integer
+                  minimum: 1
+                  example: 2
+            examples:
+              add_2_units:
+                summary: Add 2 units of a product variant
+                value:
+                  productId: "64f1a2b3c4d5e6f7a8b9c0d1"
+                  variantSku: "PROD-A1B2C3D4"
+                  quantity: 2
+              add_1_unit:
+                summary: Add 1 unit of a different variant
+                value:
+                  productId: "64f1a2b3c4d5e6f7a8b9c0d1"
+                  variantSku: "PROD-X9Y8Z7W6"
+                  quantity: 1
+      responses:
+        '200':
+          description: Updated cart
+          content:
+            application/json:
+              example:
+                status: success
+                message: "Product added successfully to your cart"
+                numOfCartItems: 3
+    delete:
+      tags: [Cart]
+      summary: Clear the entire cart
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Cart cleared
+
+  /cart/applyCoupon:
+    put:
+      tags: [Cart]
+      summary: Apply a discount coupon to the cart
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [couponName]
+              properties:
+                couponName:
+                  type: string
+                  example: "SUMMER10"
+            examples:
+              valid_coupon:
+                summary: Apply a valid 10% coupon
+                value:
+                  couponName: "SUMMER10"
+              expired_coupon:
+                summary: Expired coupon — 400 response
+                value:
+                  couponName: "EXPIRED20"
+      responses:
+        '200':
+          description: Coupon applied
+          content:
+            application/json:
+              example:
+                status: success
+                coupon: "SUMMER10"
+                numOfCartItems: 2
+        '400':
+          description: Coupon invalid or expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: fail
+                message: "Coupon is invalid or has expired"
+
+  /cart/{sku}:
+    put:
+      tags: [Cart]
+      summary: Update a cart item quantity by variant SKU
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sku
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "PROD-A1B2C3D4"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity:
+                  type: integer
+                  minimum: 1
+                  example: 3
+      responses:
+        '200':
+          description: Updated cart
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Cart]
+      summary: Remove a cart item by variant SKU
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sku
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "PROD-A1B2C3D4"
+      responses:
+        '200':
+          description: Updated cart after removal
+
+  /orders:
+    get:
+      tags: [Orders]
+      summary: List orders — users see own, admins/managers see all
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageQuery'
+        - $ref: '#/components/parameters/LimitQuery'
+      responses:
+        '200':
+          description: Paginated order list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginationMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Order'
+
+  /orders/{cartId}:
+    post:
+      tags: [Orders]
+      summary: Create a cash order from the active cart
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cartId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+          description: The user active cart ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [shippingAddress]
+              properties:
+                shippingAddress:
+                  $ref: '#/components/schemas/ShippingAddress'
+            example:
+              shippingAddress:
+                phone: "+201012345678"
+                city: "Cairo"
+                governorate: "Cairo Governorate"
+                firstName: "Ahmed"
+                lastName: "Hassan"
+                address: "123 Nile Street"
+      responses:
+        '201':
+          description: Order created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Order'
+
+  /orders/checkout-session/{cartId}:
+    post:
+      tags: [Orders]
+      summary: Create a Stripe checkout session for the active cart
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cartId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [shippingAddress]
+              properties:
+                shippingAddress:
+                  $ref: '#/components/schemas/ShippingAddress'
+      responses:
+        '200':
+          description: Stripe checkout session URL returned
+          content:
+            application/json:
+              example:
+                status: success
+                session:
+                  url: "https://checkout.stripe.com/pay/cs_test_a1b2c3..."
+
+  /orders/{id}:
+    get:
+      tags: [Orders]
+      summary: Get a specific order by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Order document
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Order'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /orders/{id}/pay:
+    patch:
+      tags: [Orders]
+      summary: Mark an order as paid (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Order marked as paid with paidAt timestamp
+          content:
+            application/json:
+              example:
+                status: success
+                data:
+                  _id: "64f1a2b3c4d5e6f7a8b9c0d1"
+                  isPaid: true
+                  paidAt: "2024-08-27T14:30:00.000Z"
+
+  /orders/{id}/deliver:
+    patch:
+      tags: [Orders]
+      summary: Mark an order as delivered (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Order marked as delivered with deliveredAt timestamp
+          content:
+            application/json:
+              example:
+                status: success
+                data:
+                  _id: "64f1a2b3c4d5e6f7a8b9c0d1"
+                  isDelivered: true
+                  deliveredAt: "2024-08-28T10:00:00.000Z"
