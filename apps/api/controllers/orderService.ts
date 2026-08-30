@@ -17,6 +17,8 @@ import Product from "../models/productModel.js";
 import User from "../models/userModel.js";
 import { ApiError } from "../utils/apiError.js";
 import * as factory from "./handlersFactory.js";
+import PointsTransactionModel from "../models/pointsTransactionModel.js";
+import pointsBalanceModel from "../models/pointsBalanceModel.js";
 
 interface CartIdParams {
   [key: string]: string;
@@ -180,6 +182,8 @@ export const createCashOrder: RequestHandler<
     : cart.subtotal;
   const reservedItems = await reserveCartInventory(cart.items);
   let order: CreatedOrder | undefined;
+  let pointsBalanceUpdated = false;
+  const pointsAmount = Math.floor(0.1 * cartPrice);
 
   try {
     order = await Order.create({
@@ -190,6 +194,30 @@ export const createCashOrder: RequestHandler<
       user: user._id,
     });
 
+    await PointsTransactionModel.create({
+      amount: pointsAmount,
+      type: "EARN",
+      orderId: order._id,
+      userId: user._id,
+    });
+
+    await pointsBalanceModel.updateOne(
+      { userId: user._id },
+      {
+        $inc: {
+          pendingBalance: pointsAmount,
+        },
+        $setOnInsert: {
+          availableBalance: 0,
+          lifetimeEarned: 0,
+        },
+      },
+      {
+        upsert: true,
+      },
+    );
+    pointsBalanceUpdated = true;
+
     await Cart.findOneAndDelete({ _id: cart._id, user: user._id });
   } catch (error) {
     const rollbackOperations: Array<Promise<unknown>> = [
@@ -197,7 +225,18 @@ export const createCashOrder: RequestHandler<
     ];
 
     if (order) {
-      rollbackOperations.push(Order.deleteOne({ _id: order._id }));
+      rollbackOperations.push(
+        Order.deleteOne({ _id: order._id }),
+        PointsTransactionModel.deleteMany({ orderId: order._id }),
+      );
+    }
+    if (pointsBalanceUpdated) {
+      rollbackOperations.push(
+        pointsBalanceModel.updateOne(
+          { userId: user._id },
+          { $inc: { pendingBalance: -pointsAmount } },
+        ),
+      );
     }
 
     await Promise.all(rollbackOperations);
