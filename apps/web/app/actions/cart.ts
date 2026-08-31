@@ -1,6 +1,7 @@
 "use server";
 
-import { AddToCart, cart } from "@/features/cart/api/api";
+import { cart } from "@/features/cart/api/api";
+import type { AddToCart } from "@/features/cart/api/api";
 import { apiError } from "@/types";
 import axios, { AxiosError } from "axios";
 import { revalidatePath } from "next/cache";

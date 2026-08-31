@@ -1,6 +1,8 @@
 // brandController.js
+import type { RequestHandler } from "express";
 import { v4 as uuidv4 } from "uuid";
 import asyncHandler from "express-async-handler";
+import slugify from "slugify";
 
 import * as factory from "./handlersFactory.js";
 import { uploadSingleImage } from "../middlewares/imageUpload.js";
@@ -8,6 +10,14 @@ import Brand from "../models/brandModel.js";
 import sharp from "sharp";
 
 export const uploadBrandImage = uploadSingleImage("image");
+
+export const setBrandSlug: RequestHandler = (req, _res, next) => {
+  if (req.body.name) {
+    req.body.slug = slugify(req.body.name);
+  }
+
+  next();
+};
 
 // Resize image
 export const resizeImage = asyncHandler(async (req, res, next) => {

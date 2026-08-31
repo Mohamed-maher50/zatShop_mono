@@ -14,7 +14,8 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import GeneralInfoTab from "./GeneralInfoTab";
-import { ProductFormValues, productSchema } from "@/lib/zod/ProductsSchema";
+import { productSchema } from "@/lib/zod/ProductsSchema";
+import type { ProductFormValues } from "@/lib/zod/ProductsSchema";
 import VariantsTab from "./variantsTab";
 import { Form } from "../ui/form";
 import { Button } from "../ui/button";

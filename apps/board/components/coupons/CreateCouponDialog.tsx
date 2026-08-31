@@ -201,6 +201,9 @@ export function CreateCouponDialog({ coupon, children }: CouponDialogProps) {
 											max="100"
 											placeholder="25"
 											className="pr-8"
+												onChange={(event) =>
+													field.onChange(event.target.valueAsNumber)
+												}
 										/>
 										<span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
 											%

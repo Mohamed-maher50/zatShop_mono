@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 
 import asyncHandler from "express-async-handler";
+import slugify from "slugify";
 import { v4 as uuidv4 } from "uuid";
 
 import * as factory from "./handlersFactory.js";
@@ -8,6 +9,18 @@ import { uploadSingleImage } from "../middlewares/imageUpload.js";
 import Category from "../models/categoryModel.js";
 
 export const uploadCategoryImage = uploadSingleImage("image");
+
+export const setCategorySlug = (
+  request: Request,
+  _response: Response,
+  next: NextFunction,
+): void => {
+  if (request.body.name) {
+    request.body.slug = slugify(request.body.name);
+  }
+
+  next();
+};
 
 export const resizeImage = asyncHandler(
   async (

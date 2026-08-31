@@ -1,4 +1,10 @@
 import express from "express";
+import {
+  applyCartCouponRequestSchema,
+  cartSkuParamsRequestSchema,
+  createCartItemRequestSchema,
+  updateCartItemRequestSchema,
+} from "@repo/zod";
 
 import * as authController from "../controllers/authController.js";
 import {
@@ -9,11 +15,7 @@ import {
   removeCartProduct,
   updateCartProductCount,
 } from "../controllers/cartController.js";
-import {
-  createItemValidator,
-  removeItemValidator,
-  updateItemValidator,
-} from "../utils/validators/cartValidator.js";
+import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
 
 const router = express.Router();
 
@@ -22,17 +24,19 @@ router.use(
   authController.allowedTo("user", "admin", "manager"),
 );
 
-router.route("/applyCoupon").put(applyCouponToCart);
+router
+  .route("/applyCoupon")
+  .put(zodValidatorMiddleware(applyCartCouponRequestSchema), applyCouponToCart);
 
 router
   .route("/")
-  .post(createItemValidator, addProductToCart)
+  .post(zodValidatorMiddleware(createCartItemRequestSchema), addProductToCart)
   .get(getLoggedUserCart)
   .delete(clearLoggedUserCart);
 
 router
   .route("/:sku")
-  .put(updateItemValidator, updateCartProductCount)
-  .delete(removeItemValidator, removeCartProduct);
+  .put(zodValidatorMiddleware(updateCartItemRequestSchema), updateCartProductCount)
+  .delete(zodValidatorMiddleware(cartSkuParamsRequestSchema), removeCartProduct);
 
 export default router;

@@ -239,13 +239,13 @@ Suggested first migrations:
 controllers/cartController.ts       -> src/modules/cart/cart.controller.ts
 models/cartModel.ts                 -> src/modules/cart/cart.model.ts
 routes/cartRoute.ts                 -> src/modules/cart/cart.route.ts
-utils/validators/cartValidator.ts   -> src/modules/cart/cart.validator.ts
+packages/zod/src/cart/           -> shared Cart request schemas and types
 cart interfaces and aliases         -> src/modules/cart/cart.types.ts
 
 controllers/productController.ts    -> src/modules/product/product.controller.ts
 models/productModel.ts              -> src/modules/product/product.model.ts
 routes/productRoute.ts              -> src/modules/product/product.route.ts
-utils/validators/productValidator.ts -> src/modules/product/product.validator.ts
+packages/zod/src/product/         -> shared Product request schemas and types
 product interfaces and aliases      -> src/modules/product/product.types.ts
 ```
 

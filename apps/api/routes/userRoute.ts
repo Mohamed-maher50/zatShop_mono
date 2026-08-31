@@ -1,44 +1,50 @@
 import express from "express";
 import {
-  getUser,
   createUser,
-  getUsers,
-  updateUser,
-  deleteUser,
-  updateUserPassword,
-  updateLoggedUserPassword,
-  updateLoggedUserData,
-  getLoggedUserData,
   deleteLoggedUser,
+  deleteUser,
+  ensureLoggedUserCurrentPassword,
+  ensureLoggedUserEmailAvailable,
+  ensureNewUserEmailAvailable,
+  ensureTargetUserCurrentPassword,
+  ensureUpdatedUserEmailAvailable,
+  getLoggedUserData,
+  getUser,
+  getUsers,
+  setUserSlug,
+  updateLoggedUserData,
+  updateLoggedUserPassword,
+  updateUser,
+  updateUserPassword,
 } from "../controllers/userController.js";
-
-import {
-  createUserValidator,
-  updateUserValidator,
-  deleteUserValidator,
-  getUserValidator,
-  changeUserPasswordValidator,
-  changeLoggedUserPassValidator,
-  updateLoggedUserValidator,
-} from "../utils/validators/userValidator.js";
-
 import * as authController from "../controllers/authController.js";
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
+import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
+import {
+  changeLoggedUserPasswordRequestSchema,
+  changeUserPasswordRequestSchema,
+  createUserRequestSchema,
+  updateLoggedUserRequestSchema,
+  updateUserRequestSchema,
+  userParamsRequestSchema,
+} from "@repo/zod";
 
 const router = express.Router();
 
-// Logged-in user routes
 router.put(
   "/changeMyPassword",
   authController.auth,
-  changeLoggedUserPassValidator,
+  zodValidatorMiddleware(changeLoggedUserPasswordRequestSchema),
+  ensureLoggedUserCurrentPassword,
   updateLoggedUserPassword,
 );
 
 router.put(
   "/updateMe",
   authController.auth,
-  updateLoggedUserValidator,
+  zodValidatorMiddleware(updateLoggedUserRequestSchema),
+  setUserSlug,
+  ensureLoggedUserEmailAvailable,
   updateLoggedUserData,
 );
 
@@ -46,16 +52,17 @@ router.get(
   "/getMe",
   authController.auth,
   getLoggedUserData,
+  zodValidatorMiddleware(userParamsRequestSchema),
   executeDeletedMiddleware,
   getUser,
 );
 
 router.delete("/deleteMe", authController.auth, deleteLoggedUser);
 
-// Admin routes
 router.put(
   "/change-password/:id",
-  changeUserPasswordValidator,
+  zodValidatorMiddleware(changeUserPasswordRequestSchema),
+  ensureTargetUserCurrentPassword,
   updateUserPassword,
 );
 
@@ -65,7 +72,9 @@ router
   .post(
     authController.auth,
     authController.allowedTo("admin"),
-    createUserValidator,
+    zodValidatorMiddleware(createUserRequestSchema),
+    setUserSlug,
+    ensureNewUserEmailAvailable,
     createUser,
   );
 
@@ -74,19 +83,21 @@ router
   .get(
     authController.auth,
     authController.allowedTo("admin"),
-    getUserValidator,
+    zodValidatorMiddleware(userParamsRequestSchema),
     getUser,
   )
   .put(
     authController.auth,
     authController.allowedTo("admin"),
-    updateUserValidator,
+    zodValidatorMiddleware(updateUserRequestSchema),
+    setUserSlug,
+    ensureUpdatedUserEmailAvailable,
     updateUser,
   )
   .delete(
     authController.auth,
     authController.allowedTo("admin"),
-    deleteUserValidator,
+    zodValidatorMiddleware(userParamsRequestSchema),
     deleteUser,
   );
 

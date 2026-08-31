@@ -1,5 +1,6 @@
 import { applyCouponAction } from "@/app/actions/cart";
 import api from "@/lib/axios";
+import type { CartAddItemInput } from "@repo/zod";
 import { CartItem } from "@/providers/BayProductProvider";
 import { apiPaginatedResponse, apiResponse } from "@/types";
 import { CartResponse } from "@/types/carts";
@@ -7,11 +8,7 @@ import { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
 export interface apiError extends AxiosError {
   message: string;
 }
-export interface AddToCart {
-  variantSku: string;
-  productId: string;
-  quantity: number;
-}
+export type AddToCart = CartAddItemInput;
 export const cart = {
   addToCart: async <T>(data: AddToCart, axiosOptions: AxiosRequestConfig) => {
     const res = await api.post<

@@ -1,6 +1,6 @@
 import api from "@/lib/axios";
 import type { categoryFormValues } from "@/lib/zod/categoriesSchema";
-import { ProductFormValues } from "@/lib/zod/ProductsSchema";
+import type { ProductFormValues } from "@/lib/zod/ProductsSchema";
 import type { apiPaginatedResponse, apiResponse, Product } from "@/types";
 import type { AxiosResponse } from "axios";
 

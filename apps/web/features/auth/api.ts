@@ -1,20 +1,24 @@
 import api from "@/lib/axios";
-import { LoginFormValues } from "@/lib/zod/authSchema";
-import { forgotPasswordFormValues } from "@/schema/forgotPasswordSchema";
-import { resetPasswordFormValues } from "@/schema/resetPasswordSchema";
-import { verificationFormValues } from "@/schema/verificationSchema";
 import { apiResponse, User } from "@/types";
 import { AxiosResponse } from "axios";
+import type {
+  ForgotPasswordInput,
+  LoginInput,
+  ResetPasswordInput,
+  VerifyResetCodeInput,
+} from "@repo/zod";
 
 interface LoginResponse extends apiResponse<User> {
   token: string;
 }
-export const Login = (data: LoginFormValues) =>
+
+export const Login = (data: LoginInput) =>
   api.post<null, AxiosResponse<LoginResponse>>(`/auth/login`, data);
-export const ForgotPassword = (data: forgotPasswordFormValues) =>
+
+export const ForgotPassword = (data: ForgotPasswordInput) =>
   api.post<null, AxiosResponse<{ message: string }>>(
     "/auth/forgotPasswords",
-    data
+    data,
   );
 
 export interface VerifyResetCodeResponse {
@@ -22,12 +26,11 @@ export interface VerifyResetCodeResponse {
 }
 
 export const verifyResetCode = (
-  data: verificationFormValues
+  data: VerifyResetCodeInput,
 ): Promise<AxiosResponse<VerifyResetCodeResponse>> =>
   api.post("/auth/verifyResetCode", data);
 
 export const resetPassword = (
-  data: resetPasswordFormValues & { email: string }
-): Promise<AxiosResponse<resetPasswordFormValues>> => {
-  return api.put("/auth/resetPassword", data);
-};
+  data: ResetPasswordInput,
+): Promise<AxiosResponse<ResetPasswordInput>> =>
+  api.put("/auth/resetPassword", data);

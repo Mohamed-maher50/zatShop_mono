@@ -1,4 +1,9 @@
 import express from "express";
+import {
+  createProductRequestSchema,
+  productParamsRequestSchema,
+  updateProductRequestSchema,
+} from "@repo/zod";
 
 import * as authController from "../controllers/authController.js";
 import {
@@ -7,14 +12,11 @@ import {
   getProduct,
   getProducts,
   updateProduct,
+  setProductSlug,
+  validateProductRelations,
 } from "../controllers/productController.js";
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
-import {
-  createProductValidator,
-  deleteProductValidator,
-  getProductValidator,
-  updateProductValidator,
-} from "../utils/validators/productValidator.js";
+import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
 import reviewRoute from "./reviewRoute.js";
 
 const router = express.Router();
@@ -30,24 +32,27 @@ router
   .post(
     authController.auth,
     authController.allowedTo("admin", "manager"),
-    createProductValidator,
+    zodValidatorMiddleware(createProductRequestSchema),
+    setProductSlug,
+    validateProductRelations,
     createProduct,
   );
 
 // router.use(idValidation);
 router
   .route("/:id")
-  .get(getProductValidator, getProduct)
+  .get(zodValidatorMiddleware(productParamsRequestSchema), getProduct)
   .put(
     authController.auth,
     authController.allowedTo("admin", "manager"),
-    updateProductValidator,
+    zodValidatorMiddleware(updateProductRequestSchema),
+    setProductSlug,
     updateProduct,
   )
   .delete(
     authController.auth,
     authController.allowedTo("admin"),
-    deleteProductValidator,
+    zodValidatorMiddleware(productParamsRequestSchema),
     deleteProduct,
   );
 

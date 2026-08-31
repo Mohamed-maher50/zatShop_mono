@@ -43,6 +43,7 @@
     "@radix-ui/react-use-controllable-state": "^1.2.6",
     "@repo/typescript-config": "workspace:*",
     "@vercel/analytics": "2.0.1",
+    "@repo/zod": "workspace:*",
     "autoprefixer": "^10.5.4",
     "axios": "^1.19.0",
     "class-variance-authority": "^0.7.1",

@@ -10,15 +10,29 @@ import {
   updateOrderToDelivered,
   updateOrderToPaid,
 } from "../controllers/orderService.js";
+import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
+import {
+  createCardOrderRequestSchema,
+  createCashOrderRequestSchema,
+  orderParamsRequestSchema,
+} from "@repo/zod";
 
 const router = express.Router();
 router.use(authController.auth);
 
-router.post("/checkout-session/:cartId", checkoutSession);
+router.post(
+  "/checkout-session/:cartId",
+  zodValidatorMiddleware(createCardOrderRequestSchema),
+  checkoutSession,
+);
 
 router
   .route("/:cartId")
-  .post(authController.allowedTo("user", "admin"), createCashOrder);
+  .post(
+    authController.allowedTo("user", "admin"),
+    zodValidatorMiddleware(createCashOrderRequestSchema),
+    createCashOrder,
+  );
 
 router
   .route("/")
@@ -30,9 +44,21 @@ router
 
 router
   .route("/:id")
-  .get(authController.allowedTo("user", "admin", "manager"), getSpecificOrder);
+  .get(
+    authController.allowedTo("user", "admin", "manager"),
+    zodValidatorMiddleware(orderParamsRequestSchema),
+    getSpecificOrder,
+  );
 
-router.patch("/:id/pay", updateOrderToPaid);
-router.patch("/:id/deliver", updateOrderToDelivered);
+router.patch(
+  "/:id/pay",
+  zodValidatorMiddleware(orderParamsRequestSchema),
+  updateOrderToPaid,
+);
+router.patch(
+  "/:id/deliver",
+  zodValidatorMiddleware(orderParamsRequestSchema),
+  updateOrderToDelivered,
+);
 
 export default router;

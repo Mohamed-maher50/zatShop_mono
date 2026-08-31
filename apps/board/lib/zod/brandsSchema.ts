@@ -1,5 +1,2 @@
-import { brandSchema } from "@repo/zod";
-import type { z } from "zod";
-
-export { brandSchema };
-export type brandFormValues = z.infer<typeof brandSchema>;
+export { brandSchema } from "@repo/zod";
+export type { BrandFormValues as brandFormValues } from "@repo/zod";

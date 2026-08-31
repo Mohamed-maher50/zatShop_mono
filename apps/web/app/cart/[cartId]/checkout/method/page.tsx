@@ -29,7 +29,7 @@ const ChooseMethodsPage = () => {
     resolver: zodResolver(orderSchema),
     defaultValues: {
       shippingAddress: form.getValues(),
-      cardId: cartId,
+      cartId: cartId,
     },
   });
   useEffect(() => {
@@ -72,7 +72,7 @@ const ChooseMethodsPage = () => {
     }
   };
   const onInValidFields = (fields: FieldErrors<createOrderFormValues>) => {
-    if (fields.cardId) toast.error(fields.cardId?.message);
+    if (fields.cartId) toast.error(fields.cartId?.message);
   };
   return (
     <Form {...orderForm}>

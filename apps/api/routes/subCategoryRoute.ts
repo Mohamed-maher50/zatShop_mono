@@ -1,5 +1,12 @@
 import express from "express";
 import {
+  createSubcategoryRequestSchema,
+  subcategoryParamsRequestSchema,
+  subcategoryParentParamsRequestSchema,
+  updateSubcategoryRequestSchema,
+} from "@repo/zod";
+
+import {
   getSubCategories,
   createSubCategory,
   getSubCategory,
@@ -7,16 +14,11 @@ import {
   deleteSubCategory,
   setCategoryIdBody,
   createFilterObj,
+  setSubcategorySlug,
 } from "../controllers/subCategoryController.js";
-import {
-  createSubCategoryValidator,
-  getSubCategoryValidator,
-  updateSubCategoryValidator,
-  deleteSubCategoryValidator,
-} from "../utils/validators/subCategoryValidator.js";
-
 import * as authController from "../controllers/authController.js";
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
+import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
 
 // mergeParams: allow us to access parameters on other routers
 // ex: we access categoryId from category router
@@ -24,27 +26,34 @@ const router = express.Router({ mergeParams: true });
 
 router
   .route("/")
-  .get(createFilterObj, executeDeletedMiddleware, getSubCategories)
+  .get(
+    zodValidatorMiddleware(subcategoryParentParamsRequestSchema),
+    createFilterObj,
+    executeDeletedMiddleware,
+    getSubCategories,
+  )
   .post(
     authController.auth,
     authController.allowedTo("admin", "manager"),
     setCategoryIdBody,
-    createSubCategoryValidator,
+    zodValidatorMiddleware(createSubcategoryRequestSchema),
+    setSubcategorySlug,
     createSubCategory,
   );
 router
   .route("/:id")
-  .get(getSubCategoryValidator, getSubCategory)
+  .get(zodValidatorMiddleware(subcategoryParamsRequestSchema), getSubCategory)
   .put(
     authController.auth,
     authController.allowedTo("admin", "manager"),
-    updateSubCategoryValidator,
+    zodValidatorMiddleware(updateSubcategoryRequestSchema),
+    setSubcategorySlug,
     updateSubCategory,
   )
   .delete(
     authController.auth,
     authController.allowedTo("admin"),
-    deleteSubCategoryValidator,
+    zodValidatorMiddleware(subcategoryParamsRequestSchema),
     deleteSubCategory,
   );
 export default router;
