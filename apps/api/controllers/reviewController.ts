@@ -35,7 +35,9 @@ export const setProductAndUserIds: RequestHandler = (
     request.body.product = request.params.productId;
   }
 
-  if (!request.body.user) request.body.user = request.user?._id;
+  if (request.user?._id) {
+    request.body.user = request.user._id.toString();
+  }
 
   console.log(request.user?._id);
   next();
