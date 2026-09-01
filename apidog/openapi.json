@@ -2106,7 +2106,7 @@
             "in": "path",
             "description": "MongoDB document ObjectId",
             "required": true,
-            "example": {},
+            "example": "6a9288e58eb816c6a9054e98",
             "schema": {
               "$ref": "#/components/schemas/ObjectId"
             }
