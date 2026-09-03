@@ -1,22 +1,23 @@
 import debounce from "debounce";
 import { parseAsString, useQueryState } from "nuqs";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import SearchInput from "./SearchInput";
 
 const SearchQueryInput = () => {
   const [keyword, setKeyword] = useQueryState(
     "keyword",
-    parseAsString.withDefault("")
+    parseAsString.withDefault(""),
   );
   const [value, setValue] = useState("");
   const [isSearching, setIsSearching] = useState(false);
 
-  const delaySearch = useCallback(
-    debounce((val: string) => {
-      setKeyword(val || null);
-      setIsSearching(false);
-    }, 500),
-    [setKeyword]
+  const delaySearch = useMemo(
+    () =>
+      debounce((val: string) => {
+        setKeyword(val || null);
+        setIsSearching(false);
+      }, 500),
+    [setKeyword],
   );
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {

@@ -99,15 +99,13 @@ export function SubcategoryDialog({
             {subcategory ? t("editCategory") : t("addNewCategory")}
           </DialogTitle>
           <DialogDescription>
-            {subcategory
-              ? t("updateDescription")
-              : t("createDescription")}
+            {subcategory ? t("updateDescription") : t("createDescription")}
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
           <form
-            onSubmit={form.handleSubmit(handleSubmit)}
+            onSubmit={(event) => void form.handleSubmit(handleSubmit)(event)}
             className="space-y-4 mt-4"
           >
             <FormField
@@ -131,9 +129,7 @@ export function SubcategoryDialog({
                 <FormItem className="flex flex-col">
                   <FormLabel>{t("parentCategory")}</FormLabel>
                   <Input disabled defaultValue={category?.name} />
-                  <FormDescription>
-                    {t("selectParentCategory")}
-                  </FormDescription>
+                  <FormDescription>{t("selectParentCategory")}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

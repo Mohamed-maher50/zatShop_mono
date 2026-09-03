@@ -1,13 +1,10 @@
 "use client";
-import { FC, HtmlHTMLAttributes, PropsWithChildren } from "react";
+import type { ComponentProps, FC, PropsWithChildren } from "react";
 import { Button, buttonVariants } from "./ui/button";
 import { usePathname, useRouter } from "next/navigation";
-import { VariantProps } from "class-variance-authority";
 
 const RestQueryButton: FC<
-  PropsWithChildren &
-    Omit<HtmlHTMLAttributes<HTMLButtonElement>, "children"> &
-    VariantProps<typeof buttonVariants>
+  PropsWithChildren & ComponentProps<typeof Button>
 > = ({ children, onClick, ...props }) => {
   const pathname = usePathname();
   const { replace } = useRouter();

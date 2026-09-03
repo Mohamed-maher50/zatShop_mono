@@ -60,7 +60,7 @@ export function ProductDialog({
   const closeProductDialogRef = React.useRef<HTMLButtonElement>(null);
   const defaultProductImages = React.useMemo(
     () => product?.images.map((img) => ({ url: img.url })) || [],
-    [product?.images]
+    [product?.images],
   );
   const t = useTranslations("products.dialog");
   const [activeTab, setActiveTab] = React.useState("general");
@@ -95,18 +95,19 @@ export function ProductDialog({
       new Set([
         data.imageCover.url,
         ...data.variants.flatMap((v) => v.images?.map((img) => img.url) ?? []),
-      ])
+      ]),
     );
 
     // Map URLs to uploaded images
     const selectedImages = uniqueUrls.map(
-      (url) => uploadedImagesUrl.find((img) => img.url === url) as UploadedImage
+      (url) =>
+        uploadedImagesUrl.find((img) => img.url === url) as UploadedImage,
     );
 
     // Determine which images need uploading
     const imagesToUpload = product
       ? selectedImages.filter(
-          (img) => !defaultProductImages.some((e) => e.url === img.url)
+          (img) => !defaultProductImages.some((e) => e.url === img.url),
         )
       : selectedImages;
 
@@ -117,13 +118,13 @@ export function ProductDialog({
     try {
       // Upload new images
       const uploadedResults = await Promise.all(
-        filesToUpload.map(uploadToCloudinary)
+        filesToUpload.map(uploadToCloudinary),
       );
       toast.dismiss(uploadImagesToastId);
       toast.success(t("imagesUploadedSuccess"));
       // Create URL mapping for uploaded images
       const uploadedUrlMap = new Map(
-        imagesToUpload.map((img, i) => [img.url, uploadedResults[i]])
+        imagesToUpload.map((img, i) => [img.url, uploadedResults[i]]),
       );
 
       // Update cover image
@@ -180,10 +181,9 @@ export function ProductDialog({
           return `${t("errorCreatingProduct")} ${err.message}`;
         },
       });
-    } catch (error) {
+    } catch {
       toast.dismiss(uploadImagesToastId);
       return toast.error("validation images error");
-    } finally {
     }
   };
   // const handleUploadingImages = async (
@@ -199,7 +199,7 @@ export function ProductDialog({
   //   setUploadedImagesUrl((prev) => [...prev, ...images]);
   // };
   const handleUploadImagesChange = async (
-    e: React.ChangeEvent<HTMLInputElement>
+    e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     // const urls = fileUrlConverter(e.target.files);
     if (!e.target.files) return;
@@ -214,7 +214,7 @@ export function ProductDialog({
   const validateGeneralInfo = async () => {
     const isValid = await form.trigger(
       ["title", "description", "brand", "category"],
-      { shouldFocus: true }
+      { shouldFocus: true },
     );
 
     return isValid;
@@ -241,7 +241,10 @@ export function ProductDialog({
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4">
+          <form
+            onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
+            className="mt-4"
+          >
             <Tabs
               value={activeTab}
               onValueChange={setActiveTab}
