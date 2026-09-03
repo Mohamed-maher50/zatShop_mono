@@ -128,15 +128,18 @@ export function AddressDialog({
     const successMessage = initialValues
       ? "تم تعديل العنوان بنجاج"
       : "تم اضافة العنوان بنجاح";
-    toast.promise(promise, {
+    toast.promise<
+      | Awaited<ReturnType<typeof User.updateAddress>>
+      | Awaited<ReturnType<typeof User.newAddress>>
+    >(promise, {
       loading: loadingMessage,
       error: (err) => {
         console.log(err);
         return errorMessage;
       },
-      success: (res) => {
+      success: () => {
         router.refresh();
-        form.reset({ ...res.data.data });
+        form.reset();
         closeRef.current?.click();
         return successMessage;
       },
@@ -274,7 +277,7 @@ export function AddressDialog({
                                 >
                                   {city}
                                 </SelectItem>
-                              )
+                              ),
                             )}
                         </SelectContent>
                       </Select>

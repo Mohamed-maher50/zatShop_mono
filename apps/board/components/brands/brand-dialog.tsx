@@ -115,15 +115,13 @@ export function BrandDialog({ brand, children }: BrandDialogProps) {
         <DialogHeader>
           <DialogTitle>{brand ? t("editBrand") : t("addNewBrand")}</DialogTitle>
           <DialogDescription>
-            {brand
-              ? t("updateDescription")
-              : t("createDescription")}
+            {brand ? t("updateDescription") : t("createDescription")}
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
           <form
-            onSubmit={form.handleSubmit(onSubmit)}
+            onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
             className="space-y-4 mt-4"
           >
             <FormField
