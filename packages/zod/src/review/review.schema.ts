@@ -17,7 +17,9 @@ export const reviewRatingSchema = z
   .max(5, "Rating must be at most 5");
 
 export const reviewProductSchema = mongoObjectIdSchema;
-export const reviewUserSchema = mongoObjectIdSchema;
+export const reviewUserSchema = mongoObjectIdSchema.pipe(
+  z.transform((id) => id.toString()),
+);
 
 export const reviewSchema = z.object({
   rating: reviewRatingSchema,

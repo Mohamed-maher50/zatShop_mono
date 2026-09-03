@@ -18,6 +18,12 @@
       "sourceType": "github",
       "skillPath": ".agents/skills/typescript/SKILL.md",
       "computedHash": "03e3590507165ce35a4ebef53d0d3b14754ed4f55cf273d85feb424af79b83be"
+    },
+    "zod": {
+      "source": "pproenca/dot-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.curated/zod/SKILL.md",
+      "computedHash": "e15dbf6f7f4f81616843cf855cbc984ad301455c7e298d7820c02fb3280e16f3"
     }
   }
 }

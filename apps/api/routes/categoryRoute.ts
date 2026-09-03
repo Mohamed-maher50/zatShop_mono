@@ -30,8 +30,12 @@ router
   .post(
     authController.auth,
     authController.allowedTo("admin", "manager"),
-    zodValidatorMiddleware(createCategoryRequestSchema),
+    uploadCategoryImage,
+    zodValidatorMiddleware(createCategoryRequestSchema, {
+      getAdditionalInput: ({ file }) => (file ? { file } : {}),
+    }),
     setCategorySlug,
+    resizeImage,
     createCategory,
   )
   .delete(deleteAll);

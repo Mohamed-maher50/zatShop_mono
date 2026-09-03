@@ -36,7 +36,8 @@ export const categoryParamsSchema = entityIdParamsSchema;
 export const categoryParamsRequestSchema = entityIdRequestSchema;
 
 export const createCategoryRequestSchema = z.object({
-  body: createCategorySchema,
+  body: createCategorySchema.partial({ image: true }),
+  file: imageUploadSchema,
 });
 
 export const updateCategoryRequestSchema = z
