@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import asyncHandler from "express-async-handler";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import slugify from "slugify";
 
 import { getJwtConfig } from "../config/env.js";
 import { ApiError } from "../utils/apiError.js";
@@ -16,6 +17,70 @@ const signToken = (userId: unknown) => {
   });
 };
 
+export const setUserSlug: RequestHandler = (req, _res, next) => {
+  if (typeof req.body.name === "string") {
+    req.body.slug = slugify(req.body.name);
+  }
+
+  next();
+};
+
+const ensureEmailAvailable = (
+  excludedUserId?: (request: Parameters<RequestHandler>[0]) => unknown,
+): RequestHandler =>
+  asyncHandler(async (req, _res, next) => {
+    if (typeof req.body.email !== "string") {
+      next();
+      return;
+    }
+
+    const existingUser = await User.findOne({ email: req.body.email }).select(
+      "_id",
+    );
+    const userId = excludedUserId?.(req);
+
+    if (
+      existingUser &&
+      (!userId || existingUser._id.toString() !== String(userId))
+    ) {
+      next(new ApiError("E-mail already in use", 400));
+      return;
+    }
+
+    next();
+  });
+
+export const ensureNewUserEmailAvailable = ensureEmailAvailable();
+export const ensureUpdatedUserEmailAvailable = ensureEmailAvailable(
+  (req) => req.params.id,
+);
+export const ensureLoggedUserEmailAvailable = ensureEmailAvailable(
+  (req) => req.user?._id,
+);
+
+const ensureCurrentPasswordMatches = (
+  getUserId: (request: Parameters<RequestHandler>[0]) => unknown,
+): RequestHandler =>
+  asyncHandler(async (req, _res, next) => {
+    const user = await User.findById(getUserId(req)).select("+password");
+    const passwordMatches =
+      typeof user?.password === "string" &&
+      (await bcrypt.compare(req.body.currentPassword, user.password));
+
+    if (!passwordMatches) {
+      next(new ApiError("Incorrect current password", 400));
+      return;
+    }
+
+    next();
+  });
+
+export const ensureTargetUserCurrentPassword = ensureCurrentPasswordMatches(
+  (req) => req.params.id,
+);
+export const ensureLoggedUserCurrentPassword = ensureCurrentPasswordMatches(
+  (req) => req.user!._id,
+);
 // @desc      Get all users
 // @route     GET /api/v1/users
 // @access    Private/Admin

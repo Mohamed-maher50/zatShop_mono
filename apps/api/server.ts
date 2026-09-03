@@ -52,8 +52,3 @@ process.on("SIGINT", () => {
 process.on("SIGTERM", () => {
   void shutdown();
 });
-
-process.on("unhandledRejection", (error) => {
-  console.error("Unhandled Rejection:", error);
-  void shutdown(1);
-});

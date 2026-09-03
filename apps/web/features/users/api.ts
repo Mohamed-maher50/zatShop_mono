@@ -1,7 +1,4 @@
-import { profileSchema } from "@/components/settings/ProfileTab";
 import api from "@/lib/axios";
-import { SignupFormValues } from "@/schema/signupSchema";
-import { updatePasswordSchema } from "@/schema/UpdatePasswordSchema";
 import {
   Address,
   apiPaginatedResponse,
@@ -9,10 +6,10 @@ import {
   User as UserType,
 } from "@/types";
 import { AxiosResponse } from "axios";
-import z from "zod";
+import type { SignupInput, UpdateLoggedUserInput, UserPasswordChangeInput } from "@repo/zod";
 
 export const User = {
-  signup: async (data: SignupFormValues) =>
+  signup: async (data: SignupInput) =>
     await api.post<null, AxiosResponse<apiResponse<UserType>>>(
       `/auth/signup`,
       data
@@ -21,7 +18,7 @@ export const User = {
     await api.get<null, AxiosResponse<apiPaginatedResponse<UserType>>>(
       `/users/getMe`
     ),
-  updatePassword: async (data: z.infer<typeof updatePasswordSchema>) =>
+  updatePassword: async (data: UserPasswordChangeInput) =>
     await api.put<null, AxiosResponse<apiPaginatedResponse<UserType>>>(
       `/users/changeMyPassword/`,
       data
@@ -31,7 +28,7 @@ export const User = {
       `/users/deleteMe`
     ),
 
-  updateProfile: async (data: z.infer<typeof profileSchema>) =>
+  updateProfile: async (data: UpdateLoggedUserInput) =>
     await api.put<null, AxiosResponse<apiResponse<UserType>>>(
       `/users/updateMe`,
       data

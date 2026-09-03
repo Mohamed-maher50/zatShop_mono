@@ -1,7 +1,7 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import * as z from "zod";
+import type { UserPasswordChangeInput } from "@repo/zod";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -28,7 +28,7 @@ import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import axios from "axios";
 
 const UpdatePasswordForm = () => {
-  const form = useForm<z.infer<typeof updatePasswordSchema>>({
+  const form = useForm<UserPasswordChangeInput>({
     resolver: zodResolver(updatePasswordSchema),
     defaultValues: {
       currentPassword: "",
@@ -37,9 +37,7 @@ const UpdatePasswordForm = () => {
     },
   });
 
-  async function onPasswordSubmit(
-    values: z.infer<typeof updatePasswordSchema>
-  ) {
+  async function onPasswordSubmit(values: UserPasswordChangeInput) {
     const promise = User.updatePassword(values);
     toast.promise(promise, {
       loading: "يتم التنفيذ",

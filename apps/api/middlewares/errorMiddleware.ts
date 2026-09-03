@@ -2,6 +2,7 @@ import type { ErrorRequestHandler, Response } from "express";
 
 import { isDevelopmentEnvironment } from "../config/env.js";
 import { ApiError } from "../utils/apiError.js";
+import mongoose, { MongooseError } from "mongoose";
 
 interface ErrorMetadata extends Error {
   code?: unknown;
@@ -40,10 +41,20 @@ const normalizeError = (error: unknown): ApiError => {
     return error;
   }
 
+  if (error instanceof MongooseError) {
+    console.log("Validation errors:", error);
+  }
+  // console.log(error);
+  // if (error instanceof MongooseError) {
+  //   console.log(error.message);
+  //   console.log(error.stack);
+  //   console.log(error.name);
+  // }
+
   if (error instanceof Error) {
     const { code } = error as ErrorMetadata;
-
     if (code === 11000) {
+      console.log("Duplicate field error:", error.message);
       return handleDuplicateFieldsDatabaseError(error);
     }
 

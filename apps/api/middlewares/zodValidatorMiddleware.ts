@@ -25,6 +25,15 @@ export const zodValidatorMiddleware = (
         errors: formatZodError(result.error),
       });
     }
+
+    if (
+      typeof result.data === "object" &&
+      result.data !== null &&
+      "body" in result.data
+    ) {
+      req.body = result.data.body;
+    }
+
     next();
   };
 };

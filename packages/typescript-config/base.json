@@ -12,6 +12,7 @@
     "moduleResolution": "NodeNext",
     "noUnusedLocals": false,
     "noUnusedParameters": false,
+    "allowUnusedLabels": false,
     "preserveWatchOutput": true,
     "skipLibCheck": true,
     "strict": true

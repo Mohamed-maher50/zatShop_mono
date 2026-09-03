@@ -2,6 +2,7 @@ import type { Request, RequestHandler } from "express";
 
 import asyncHandler from "express-async-handler";
 import Stripe from "stripe";
+import type { CreateOrderInput } from "@repo/zod";
 
 import {
   getStripeSecretKey,
@@ -25,9 +26,6 @@ interface CartIdParams {
   cartId: string;
 }
 
-interface CreateOrderBody {
-  shippingAddress: OrderShippingAddress;
-}
 
 interface IdParams {
   [key: string]: string;
@@ -165,7 +163,7 @@ const reserveCartInventory = async (items: CartItem[]): Promise<CartItem[]> => {
 export const createCashOrder: RequestHandler<
   CartIdParams,
   unknown,
-  CreateOrderBody
+  CreateOrderInput
 > = asyncHandler(async (req, res, next) => {
   const taxPrice = 0;
   const shippingPrice = 0;
@@ -329,7 +327,7 @@ export const updateOrderToDelivered: RequestHandler<IdParams> = asyncHandler(
 export const checkoutSession: RequestHandler<
   CartIdParams,
   unknown,
-  CreateOrderBody
+  CreateOrderInput
 > = asyncHandler(async (req, res, next) => {
   const user = getAuthenticatedUser(req);
 

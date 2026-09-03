@@ -1,11 +1,14 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 
 import asyncHandler from "express-async-handler";
+import slugify from "slugify";
 import multer from "multer";
 import { v4 as uuidv4 } from "uuid";
 
 import * as factory from "./handlersFactory.js";
 import { ProductModel } from "../models/productModel.js";
+import { CategoryModel } from "../models/categoryModel.js";
+import SubCategory from "../models/subCategoryModel.js";
 import { ApiError } from "../utils/apiError.js";
 
 interface ProductUploadFiles {
@@ -109,6 +112,50 @@ export const getProducts = factory.getAll(ProductModel, "Products");
 // @access    Public
 export const getProduct = factory.getOne(ProductModel, "reviews brand");
 
+export const setProductSlug: RequestHandler = (request, _response, next) => {
+  if (request.body.title) {
+    request.body.slug = slugify(request.body.title);
+  }
+
+  next();
+};
+
+export const validateProductRelations: RequestHandler = asyncHandler(
+  async (request, _response, next) => {
+    const category = await CategoryModel.exists({ _id: request.body.category });
+    if (!category) {
+      next(
+        new ApiError(
+          `No category exists for this id: ${request.body.category}`,
+          404,
+        ),
+      );
+      return;
+    }
+
+    const subcategories = request.body.subcategory;
+    if (!Array.isArray(subcategories)) {
+      next();
+      return;
+    }
+
+    const validSubcategoryCount = await SubCategory.countDocuments({
+      _id: { $in: subcategories },
+      category: request.body.category,
+    });
+    if (validSubcategoryCount !== subcategories.length) {
+      next(
+        new ApiError(
+          "Subcategory does not belong to the selected category",
+          400,
+        ),
+      );
+      return;
+    }
+
+    next();
+  },
+);
 // @desc      Create product
 // @route     POST /api/v1/products
 // @access    Private

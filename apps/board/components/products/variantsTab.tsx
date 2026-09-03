@@ -3,11 +3,7 @@ import { Plus, RefreshCcw, Trash2, X } from "lucide-react";
 import { TabsContent } from "../ui/tabs";
 import { Input } from "../ui/input";
 import { useFieldArray, useFormContext } from "react-hook-form";
-import {
-  Option,
-  ProductFormValues,
-  ProductVariants,
-} from "@/lib/zod/ProductsSchema";
+import type { Option, ProductFormValues, ProductVariants } from "@/lib/zod/ProductsSchema";
 import {
   Select,
   SelectContent,

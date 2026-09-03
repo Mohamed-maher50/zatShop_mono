@@ -1,49 +1,65 @@
 import express from "express";
+import {
+  createReviewRequestSchema,
+  reviewParamsRequestSchema,
+  reviewProductParentParamsRequestSchema,
+  updateReviewRequestSchema,
+} from "@repo/zod";
 
 import * as authController from "../controllers/authController.js";
 import {
   createFilterObj,
   createReview,
+  ensureReviewCanBeDeleted,
+  ensureReviewOwner,
   deleteReview,
   getReview,
   getReviews,
+  preventDuplicateReview,
   setProductAndUserIds,
   updateReview,
 } from "../controllers/reviewController.js";
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
-import {
-  createReviewValidator,
-  deleteReviewValidator,
-  getReviewValidator,
-  updateReviewValidator,
-} from "../utils/validators/reviewValidator.js";
+import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
 
 const router = express.Router({ mergeParams: true });
 
 router
   .route("/")
-  .get(createFilterObj, executeDeletedMiddleware, getReviews)
+  .get(
+    zodValidatorMiddleware(reviewProductParentParamsRequestSchema),
+    createFilterObj,
+    executeDeletedMiddleware,
+    getReviews,
+  )
   .post(
     authController.auth,
     authController.allowedTo("user"),
     setProductAndUserIds,
-    createReviewValidator,
+    zodValidatorMiddleware(createReviewRequestSchema),
+    preventDuplicateReview,
     createReview,
   );
 
 router
   .route("/:id")
-  .get(getReviewValidator, executeDeletedMiddleware, getReview)
+  .get(
+    zodValidatorMiddleware(reviewParamsRequestSchema),
+    executeDeletedMiddleware,
+    getReview,
+  )
   .put(
     authController.auth,
     authController.allowedTo("user"),
-    updateReviewValidator,
+    zodValidatorMiddleware(updateReviewRequestSchema),
+    ensureReviewOwner,
     updateReview,
   )
   .delete(
     authController.auth,
     authController.allowedTo("user", "manager", "admin"),
-    deleteReviewValidator,
+    zodValidatorMiddleware(reviewParamsRequestSchema),
+    ensureReviewCanBeDeleted,
     deleteReview,
   );
 

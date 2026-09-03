@@ -1,13 +1,28 @@
 import type { NextFunction, Request, Response } from "express";
 
 import asyncHandler from "express-async-handler";
+import slugify from "slugify";
 import { v4 as uuidv4 } from "uuid";
 
 import * as factory from "./handlersFactory.js";
 import { uploadSingleImage } from "../middlewares/imageUpload.js";
 import Category from "../models/categoryModel.js";
+import sharp from "sharp";
+import { mkdir } from "node:fs/promises";
 
 export const uploadCategoryImage = uploadSingleImage("image");
+
+export const setCategorySlug = (
+  request: Request,
+  _response: Response,
+  next: NextFunction,
+): void => {
+  if (request.body.name) {
+    request.body.slug = slugify(request.body.name);
+  }
+
+  next();
+};
 
 export const resizeImage = asyncHandler(
   async (
@@ -15,13 +30,19 @@ export const resizeImage = asyncHandler(
     _response: Response,
     next: NextFunction,
   ): Promise<void> => {
-    if (!request.file) {
-      next();
-      return;
-    }
+    if (!request.file) return next();
 
-    const extension = request.file.mimetype.split("/")[1];
-    request.body.image = `category-${uuidv4()}-${Date.now()}.${extension}`;
+    const ext = request.file.mimetype.split("/")[1];
+    const filename = `category-${uuidv4()}-${Date.now()}.${ext}`;
+    const uploadDir = "uploads/categories";
+    await mkdir(uploadDir, { recursive: true });
+    await sharp(request.file.buffer)
+      .resize(500, 500)
+      .toFormat("jpeg")
+      .jpeg({ quality: 90 })
+      .toFile(`uploads/categories/${filename}`); // write into a file on the disk
+
+    request.body.image = filename;
 
     next();
   },

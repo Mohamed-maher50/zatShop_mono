@@ -1,13 +1,2 @@
-import z from "zod";
-import { passwordConfirmValidation, passwordValidation } from "./sharedFields";
-
-export const resetPasswordSchema = z
-  .object({
-    newPassword: passwordValidation,
-    passwordConfirm: passwordConfirmValidation,
-  })
-  .refine((data) => data.newPassword === data.passwordConfirm, {
-    message: "Password confirmation does not match",
-    path: ["passwordConfirm"],
-  });
-export type resetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
+export { resetPasswordFormSchema as resetPasswordSchema } from "@repo/zod";
+export type { ResetPasswordFormValues as resetPasswordFormValues } from "@repo/zod";

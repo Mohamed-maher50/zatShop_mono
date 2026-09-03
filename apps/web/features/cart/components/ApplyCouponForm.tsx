@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { applyCartCouponSchema } from "@repo/zod";
+import type { ApplyCartCouponInput } from "@repo/zod";
 import { toast } from "sonner";
 import {
   Form,
@@ -14,15 +15,9 @@ import {
 } from "@/components/ui/form";
 import { applyCouponAction } from "@/app/actions/cart";
 
-// Zod schema
-const couponSchema = z.object({
-  couponName: z
-    .string()
-    .min(1, "يرجى إدخال رمز الكوبون")
-    .min(3, "رمز الكوبون يجب أن يكون 3 أحرف على الأقل"),
-});
+const couponSchema = applyCartCouponSchema;
 
-type CouponFormValues = z.infer<typeof couponSchema>;
+type CouponFormValues = ApplyCartCouponInput;
 
 const ApplyCouponForm = ({ appliedCoupon }: { appliedCoupon?: string }) => {
   const form = useForm<CouponFormValues>({

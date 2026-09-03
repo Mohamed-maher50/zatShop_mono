@@ -5,7 +5,6 @@ import type React from "react";
 import { memo, useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -34,13 +33,9 @@ import { getDirtyValues } from "@/lib/useFormHook";
 import { appApi } from "@/lib/axios";
 import { UploadApiResponse } from "cloudinary";
 import { AxiosResponse } from "axios";
-export const profileSchema = z
-  .object({
-    name: z.string().min(2, "Name must be at least 2 characters"),
-    email: z.string().email("Invalid email address"),
-    image: z.string().url().nullable(),
-  })
-  .partial();
+import { userProfileFormSchema } from "@repo/zod";
+import type { UserProfileFormValues } from "@repo/zod";
+export const profileSchema = userProfileFormSchema;
 
 const ProfileTab = () => {
   const [loadingUserProfile, setLoadingUserProfile] = useState(false);
@@ -66,7 +61,7 @@ const ProfileTab = () => {
       setLoadingUserProfile(false);
     })();
   }, []);
-  const profileForm = useForm<z.infer<typeof profileSchema>>({
+  const profileForm = useForm<UserProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
       email: "",
@@ -75,7 +70,7 @@ const ProfileTab = () => {
     },
     values: userProfile,
   });
-  async function onProfileSubmit(values: z.infer<typeof profileSchema>) {
+  async function onProfileSubmit(values: UserProfileFormValues) {
     const dirtyFields = getDirtyValues(
       profileForm.formState.dirtyFields,
       profileForm.getValues()

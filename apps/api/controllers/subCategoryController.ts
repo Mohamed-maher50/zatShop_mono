@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import slugify from "slugify";
 
 import * as factory from "./handlersFactory.js";
 import SubCategory from "../models/subCategoryModel.js";
@@ -30,6 +31,18 @@ export const createFilterObject = (
 };
 
 export const createFilterObj = createFilterObject;
+
+export const setSubcategorySlug = (
+  request: Request,
+  _response: Response,
+  next: NextFunction,
+): void => {
+  if (request.body.name) {
+    request.body.slug = slugify(request.body.name);
+  }
+
+  next();
+};
 
 // @desc      Get all subcategories
 // @route     GET /api/v1/categories

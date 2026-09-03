@@ -1,3 +1,9 @@
+import type {
+  ApplyCartCouponInput,
+  CartAddItemInput,
+  CartSkuParams,
+  CartUpdateQuantityInput,
+} from "@repo/zod";
 import type { RequestHandler } from "express";
 
 import asyncHandler from "express-async-handler";
@@ -9,25 +15,6 @@ import Product from "../models/productModel.js";
 import type { CartItem } from "../models/cartModel.js";
 import type { ProductVariant } from "../models/productModel.js";
 import { getAuthenticatedUserId, notFoundApiError } from "../utils/utils.js";
-
-interface AddProductToCartBody {
-  productId: string;
-  quantity: number;
-  variantSku: string;
-}
-
-interface ApplyCouponToCartBody {
-  couponName: string;
-}
-
-interface SkuParams {
-  [key: string]: string;
-  sku: string;
-}
-
-interface UpdateCartProductCountBody {
-  quantity: number;
-}
 
 interface PopulatedCartProduct {
   variants: ProductVariant[];
@@ -43,7 +30,7 @@ type PopulatedCartItem = Omit<CartItem, "product"> & {
 export const addProductToCart: RequestHandler<
   Record<string, never>,
   unknown,
-  AddProductToCartBody
+  CartAddItemInput
 > = asyncHandler(async (req, res, next) => {
   const { productId, quantity, variantSku } = req.body;
   const userId = getAuthenticatedUserId(req);
@@ -118,9 +105,9 @@ export const addProductToCart: RequestHandler<
 // @route     PUT /api/v1/cart/:sku
 // @access    Private/User
 export const updateCartProductCount: RequestHandler<
-  SkuParams,
+  CartSkuParams,
   unknown,
-  UpdateCartProductCountBody
+  CartUpdateQuantityInput
 > = asyncHandler(async (req, res, next) => {
   const { sku } = req.params;
   const { quantity: count } = req.body;
@@ -180,7 +167,7 @@ export const getLoggedUserCart: RequestHandler = asyncHandler(
 // @desc      Remove product from cart
 // @route     DELETE /api/v1/cart/:sku
 // @access    Private/User
-export const removeCartProduct: RequestHandler<SkuParams> = asyncHandler(
+export const removeCartProduct: RequestHandler<CartSkuParams> = asyncHandler(
   async (req, res) => {
     const { sku } = req.params;
     const userId = getAuthenticatedUserId(req);
@@ -221,7 +208,7 @@ export const clearLoggedUserCart: RequestHandler = asyncHandler(
 export const applyCouponToCart: RequestHandler<
   Record<string, never>,
   unknown,
-  ApplyCouponToCartBody
+  ApplyCartCouponInput
 > = asyncHandler(async (req, res) => {
   const { couponName } = req.body;
   const userId = getAuthenticatedUserId(req);

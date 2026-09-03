@@ -2,6 +2,7 @@ import crypto from "crypto";
 import type { RequestHandler } from "express";
 import asyncHandler from "express-async-handler";
 import jwt from "jsonwebtoken";
+import slugify from "slugify";
 import bcrypt from "bcryptjs";
 import { OAuth2Client } from "google-auth-library";
 
@@ -20,6 +21,25 @@ const signToken = (userId: unknown) => {
   });
 };
 
+export const setSignupSlug: RequestHandler = (req, _res, next) => {
+  req.body.slug = slugify(req.body.name);
+  next();
+};
+
+export const ensureSignupEmailAvailable: RequestHandler = asyncHandler(
+  async (req, _res, next) => {
+    const existingUser = await User.findOne({ email: req.body.email }).select(
+      "_id",
+    );
+
+    if (existingUser) {
+      next(new ApiError("E-mail already in use", 400));
+      return;
+    }
+
+    next();
+  },
+);
 // @desc      Signup
 // @route     POST /api/v1/auth/signup
 // @access    Public

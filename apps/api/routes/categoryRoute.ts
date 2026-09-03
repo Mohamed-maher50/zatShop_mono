@@ -1,3 +1,8 @@
+import {
+  categoryParamsRequestSchema,
+  createCategoryRequestSchema,
+  updateCategoryRequestSchema,
+} from "@repo/zod";
 import express from "express";
 
 import * as authController from "../controllers/authController.js";
@@ -8,16 +13,12 @@ import {
   getCategories,
   getCategory,
   resizeImage,
+  setCategorySlug,
   updateCategory,
   uploadCategoryImage,
 } from "../controllers/categoryController.js";
+import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
 import subCategoryRoute from "./subCategoryRoute.js";
-import {
-  createCategoryValidator,
-  deleteCategoryValidator,
-  getCategoryValidator,
-  updateCategoryValidator,
-} from "../utils/validators/categoryValidator.js";
 
 const router = express.Router();
 
@@ -29,26 +30,34 @@ router
   .post(
     authController.auth,
     authController.allowedTo("admin", "manager"),
-    createCategoryValidator,
+    uploadCategoryImage,
+    zodValidatorMiddleware(createCategoryRequestSchema, {
+      getAdditionalInput: ({ file }) => (file ? { file } : {}),
+    }),
+    setCategorySlug,
+    resizeImage,
     createCategory,
   )
   .delete(deleteAll);
 
 router
   .route("/:id")
-  .get(getCategoryValidator, getCategory)
+  .get(zodValidatorMiddleware(categoryParamsRequestSchema), getCategory)
   .put(
     authController.auth,
     authController.allowedTo("admin", "manager"),
     uploadCategoryImage,
+    zodValidatorMiddleware(updateCategoryRequestSchema, {
+      getAdditionalInput: ({ file }) => (file ? { file } : {}),
+    }),
+    setCategorySlug,
     resizeImage,
-    updateCategoryValidator,
     updateCategory,
   )
   .delete(
     authController.auth,
     authController.allowedTo("admin"),
-    deleteCategoryValidator,
+    zodValidatorMiddleware(categoryParamsRequestSchema),
     deleteCategory,
   );
 

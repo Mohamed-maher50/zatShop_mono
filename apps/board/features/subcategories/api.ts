@@ -1,5 +1,5 @@
 import api from "@/lib/axios";
-import { categoryFormValues } from "@/lib/zod/categoriesSchema";
+import type { subcategoryFormValues } from "@/lib/zod/subcategoriesSchema";
 import type { apiPaginatedResponse, apiResponse, Subcategory } from "@/types";
 import type { AxiosResponse } from "axios";
 
@@ -10,7 +10,7 @@ export const fetchSubcategories = (query?: string) =>
 
 export const fetchSubcategory = (id: string) => api.get(`/subcategories/${id}`);
 
-export const createSubCategory = (data: categoryFormValues) =>
+export const createSubCategory = (data: subcategoryFormValues) =>
   api.post<null, AxiosResponse<apiResponse<Subcategory>>>(
     `/subcategories/`,
     data
@@ -20,7 +20,7 @@ export const updateSubcategory = ({
   data,
 }: {
   id: string;
-  data: categoryFormValues;
+  data: subcategoryFormValues;
 }) =>
   api.put<null, AxiosResponse<apiResponse<Subcategory>>>(
     `/subcategories/${id}`,

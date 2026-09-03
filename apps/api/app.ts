@@ -19,6 +19,7 @@ const port = getPort();
 
 export const app = express();
 app.use(cors());
+app.use(express.json());
 app.options("/{*splat}", cors());
 app.enable("trust proxy");
 
@@ -40,7 +41,6 @@ app.use(compression());
 mountRoutes(app);
 
 app.get("/", (_request, response) => {
-  console.log("Lag:", toobusy.lag());
   response.json({ message: `server is running in PORT: ${port}` });
 });
 

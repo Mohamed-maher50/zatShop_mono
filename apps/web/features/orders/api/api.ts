@@ -1,17 +1,17 @@
 import api from "@/lib/axios";
 import { CartItem } from "@/providers/BayProductProvider";
-import { addressFormValues } from "@/schema/AddressSchema";
 import { apiPaginatedResponse } from "@/types";
 import { Stripe } from "stripe";
 import { CartResponse } from "@/types/carts";
 import { Order } from "@/types/orders";
 import { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
+import type { CreateOrderInput } from "@repo/zod";
 export interface apiError extends AxiosError {
   message: string;
 }
 export const Orders = {
   createCashOrder: async <T>(
-    data: { cartId: string; shippingAddress: addressFormValues },
+    data: { cartId: string } & CreateOrderInput,
     axiosOptions?: AxiosRequestConfig
   ) => {
     const res = await api.post<
@@ -21,7 +21,7 @@ export const Orders = {
     return res;
   },
   createCardOrder: async (
-    data: { cartId: string; shippingAddress: addressFormValues },
+    data: { cartId: string } & CreateOrderInput,
     axiosOptions?: AxiosRequestConfig
   ) => {
     const res = await api.post<

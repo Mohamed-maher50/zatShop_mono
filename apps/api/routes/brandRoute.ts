@@ -8,14 +8,14 @@ import {
   uploadBrandImage,
   resizeImage,
   deleteAll,
+  setBrandSlug,
 } from "../controllers/brandController.js";
 
 import {
-  getBrandValidator,
-  updateBrandValidator,
-  deleteBrandValidator,
-} from "../utils/validators/brandValidator.js";
-import { createBrandRequestSchema } from "@repo/zod";
+  brandParamsRequestSchema,
+  createBrandRequestSchema,
+  updateBrandRequestSchema,
+} from "@repo/zod";
 import * as authController from "../controllers/authController.js";
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
 import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
@@ -32,6 +32,7 @@ router
     zodValidatorMiddleware(createBrandRequestSchema, {
       getAdditionalInput: ({ file }) => (file ? { file } : {}),
     }),
+    setBrandSlug,
     resizeImage,
     createBrand,
   )
@@ -39,19 +40,22 @@ router
 // router.use(idValidation);
 router
   .route("/:id")
-  .get(getBrandValidator, getBrand)
+  .get(zodValidatorMiddleware(brandParamsRequestSchema), getBrand)
   .put(
     authController.auth,
     authController.allowedTo("admin", "manager"),
     uploadBrandImage,
+    zodValidatorMiddleware(updateBrandRequestSchema, {
+      getAdditionalInput: ({ file }) => (file ? { file } : {}),
+    }),
+    setBrandSlug,
     resizeImage,
-    updateBrandValidator,
     updateBrand,
   )
   .delete(
     authController.auth,
     authController.allowedTo("admin"),
-    deleteBrandValidator,
+    zodValidatorMiddleware(brandParamsRequestSchema),
     deleteBrand,
   );
 
