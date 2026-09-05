@@ -36,6 +36,8 @@ tags:
     description: Shopping cart
   - name: Orders
     description: Order creation and management
+  - name: Contacts
+    description: Customer contact messages; staff can manage submissions
 
 components:
   securitySchemes:
@@ -45,7 +47,6 @@ components:
       bearerFormat: JWT
 
   schemas:
-
     ObjectId:
       type: string
       pattern: '^[a-f\d]{24}$'
@@ -126,7 +127,7 @@ components:
       required: [phone, city, governorate, firstName, lastName]
       properties:
         _id:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         address:
           type: string
           example: "123 Nile Street"
@@ -149,14 +150,41 @@ components:
           type: string
           example: "Hassan"
 
+    Contact:
+      allOf:
+        - $ref: "#/components/schemas/Timestamp"
+        - type: object
+          required: [name, email, subject, message, status]
+          properties:
+            _id:
+              $ref: "#/components/schemas/ObjectId"
+            name:
+              type: string
+              example: "Ahmed Hassan"
+            email:
+              type: string
+              format: email
+              example: "ahmed@example.com"
+            subject:
+              type: string
+              enum: [product, order, feedback, partnership, other]
+              example: order
+            message:
+              type: string
+              example: "I need help with my recent order."
+            status:
+              type: string
+              enum: [open, closed]
+              example: open
+
     User:
       allOf:
-        - $ref: '#/components/schemas/Timestamp'
+        - $ref: "#/components/schemas/Timestamp"
         - type: object
           required: [name, email, role]
           properties:
             _id:
-              $ref: '#/components/schemas/ObjectId'
+              $ref: "#/components/schemas/ObjectId"
             name:
               type: string
               example: "Ahmed Hassan"
@@ -182,20 +210,20 @@ components:
             wishlist:
               type: array
               items:
-                $ref: '#/components/schemas/ObjectId'
+                $ref: "#/components/schemas/ObjectId"
             addresses:
               type: array
               items:
-                $ref: '#/components/schemas/Address'
+                $ref: "#/components/schemas/Address"
 
     Category:
       allOf:
-        - $ref: '#/components/schemas/Timestamp'
+        - $ref: "#/components/schemas/Timestamp"
         - type: object
           required: [name]
           properties:
             _id:
-              $ref: '#/components/schemas/ObjectId'
+              $ref: "#/components/schemas/ObjectId"
             name:
               type: string
               minLength: 3
@@ -211,12 +239,12 @@ components:
 
     SubCategory:
       allOf:
-        - $ref: '#/components/schemas/Timestamp'
+        - $ref: "#/components/schemas/Timestamp"
         - type: object
           required: [name, category]
           properties:
             _id:
-              $ref: '#/components/schemas/ObjectId'
+              $ref: "#/components/schemas/ObjectId"
             name:
               type: string
               minLength: 2
@@ -227,17 +255,17 @@ components:
               example: "smartphones"
             category:
               oneOf:
-                - $ref: '#/components/schemas/ObjectId'
-                - $ref: '#/components/schemas/Category'
+                - $ref: "#/components/schemas/ObjectId"
+                - $ref: "#/components/schemas/Category"
 
     Brand:
       allOf:
-        - $ref: '#/components/schemas/Timestamp'
+        - $ref: "#/components/schemas/Timestamp"
         - type: object
           required: [name]
           properties:
             _id:
-              $ref: '#/components/schemas/ObjectId'
+              $ref: "#/components/schemas/ObjectId"
             name:
               type: string
               minLength: 3
@@ -318,16 +346,17 @@ components:
         images:
           type: array
           items:
-            $ref: '#/components/schemas/ProductImage'
+            $ref: "#/components/schemas/ProductImage"
 
     Product:
       allOf:
-        - $ref: '#/components/schemas/Timestamp'
+        - $ref: "#/components/schemas/Timestamp"
         - type: object
-          required: [title, slug, description, imageCover, category, options, variants]
+          required:
+            [title, slug, description, imageCover, category, options, variants]
           properties:
             _id:
-              $ref: '#/components/schemas/ObjectId'
+              $ref: "#/components/schemas/ObjectId"
             title:
               type: string
               minLength: 3
@@ -351,19 +380,19 @@ components:
                   nullable: true
             category:
               oneOf:
-                - $ref: '#/components/schemas/ObjectId'
-                - $ref: '#/components/schemas/Category'
+                - $ref: "#/components/schemas/ObjectId"
+                - $ref: "#/components/schemas/Category"
             subcategory:
               type: array
               items:
                 oneOf:
-                  - $ref: '#/components/schemas/ObjectId'
-                  - $ref: '#/components/schemas/SubCategory'
+                  - $ref: "#/components/schemas/ObjectId"
+                  - $ref: "#/components/schemas/SubCategory"
             brand:
               nullable: true
               oneOf:
-                - $ref: '#/components/schemas/ObjectId'
-                - $ref: '#/components/schemas/Brand'
+                - $ref: "#/components/schemas/ObjectId"
+                - $ref: "#/components/schemas/Brand"
             ratingsAverage:
               type: number
               minimum: 1
@@ -388,24 +417,24 @@ components:
             images:
               type: array
               items:
-                $ref: '#/components/schemas/ProductImage'
+                $ref: "#/components/schemas/ProductImage"
             options:
               type: array
               items:
-                $ref: '#/components/schemas/ProductOption'
+                $ref: "#/components/schemas/ProductOption"
             variants:
               type: array
               items:
-                $ref: '#/components/schemas/ProductVariant'
+                $ref: "#/components/schemas/ProductVariant"
 
     Review:
       allOf:
-        - $ref: '#/components/schemas/Timestamp'
+        - $ref: "#/components/schemas/Timestamp"
         - type: object
           required: [review, product, user]
           properties:
             _id:
-              $ref: '#/components/schemas/ObjectId'
+              $ref: "#/components/schemas/ObjectId"
             review:
               type: string
               example: "Absolutely love this phone. Battery life is incredible."
@@ -416,11 +445,11 @@ components:
               example: 5
             user:
               oneOf:
-                - $ref: '#/components/schemas/ObjectId'
+                - $ref: "#/components/schemas/ObjectId"
                 - type: object
                   properties:
                     _id:
-                      $ref: '#/components/schemas/ObjectId'
+                      $ref: "#/components/schemas/ObjectId"
                     name:
                       type: string
                       example: "Ahmed Hassan"
@@ -428,7 +457,7 @@ components:
                       type: string
                       nullable: true
             product:
-              $ref: '#/components/schemas/ObjectId'
+              $ref: "#/components/schemas/ObjectId"
 
     CartItemVariant:
       type: object
@@ -450,7 +479,7 @@ components:
       required: [product, variantSku, title, quantity, price, variant]
       properties:
         product:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         variantSku:
           type: string
           example: "PROD-A1B2C3D4"
@@ -462,7 +491,7 @@ components:
           nullable: true
           example: "https://cdn.example.com/products/s24ultra-cover.jpg"
         variant:
-          $ref: '#/components/schemas/CartItemVariant'
+          $ref: "#/components/schemas/CartItemVariant"
         quantity:
           type: integer
           minimum: 1
@@ -481,17 +510,17 @@ components:
 
     Cart:
       allOf:
-        - $ref: '#/components/schemas/Timestamp'
+        - $ref: "#/components/schemas/Timestamp"
         - type: object
           properties:
             _id:
-              $ref: '#/components/schemas/ObjectId'
+              $ref: "#/components/schemas/ObjectId"
             user:
-              $ref: '#/components/schemas/ObjectId'
+              $ref: "#/components/schemas/ObjectId"
             items:
               type: array
               items:
-                $ref: '#/components/schemas/CartItem'
+                $ref: "#/components/schemas/CartItem"
             subtotal:
               type: number
               example: 1999.98
@@ -512,12 +541,12 @@ components:
 
     Coupon:
       allOf:
-        - $ref: '#/components/schemas/Timestamp'
+        - $ref: "#/components/schemas/Timestamp"
         - type: object
           required: [name, expire, discount]
           properties:
             _id:
-              $ref: '#/components/schemas/ObjectId'
+              $ref: "#/components/schemas/ObjectId"
             name:
               type: string
               example: "SUMMER10"
@@ -565,22 +594,22 @@ components:
 
     Order:
       allOf:
-        - $ref: '#/components/schemas/Timestamp'
+        - $ref: "#/components/schemas/Timestamp"
         - type: object
           required: [user, cartItems, shippingAddress]
           properties:
             _id:
-              $ref: '#/components/schemas/ObjectId'
+              $ref: "#/components/schemas/ObjectId"
             publicId:
               type: string
               example: "A1B2C3D4E5"
             user:
               oneOf:
-                - $ref: '#/components/schemas/ObjectId'
+                - $ref: "#/components/schemas/ObjectId"
                 - type: object
                   properties:
                     _id:
-                      $ref: '#/components/schemas/ObjectId'
+                      $ref: "#/components/schemas/ObjectId"
                     name:
                       type: string
                     email:
@@ -591,9 +620,9 @@ components:
             cartItems:
               type: array
               items:
-                $ref: '#/components/schemas/CartItem'
+                $ref: "#/components/schemas/CartItem"
             shippingAddress:
-              $ref: '#/components/schemas/ShippingAddress'
+              $ref: "#/components/schemas/ShippingAddress"
             taxPrice:
               type: number
               default: 0
@@ -633,7 +662,7 @@ components:
       type: object
       properties:
         data:
-          $ref: '#/components/schemas/User'
+          $ref: "#/components/schemas/User"
         token:
           type: string
           example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
@@ -644,7 +673,7 @@ components:
       in: path
       required: true
       schema:
-        $ref: '#/components/schemas/ObjectId'
+        $ref: "#/components/schemas/ObjectId"
       description: MongoDB document ObjectId
     PageQuery:
       name: page
@@ -690,7 +719,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
+            $ref: "#/components/schemas/ErrorResponse"
           example:
             status: fail
             message: "You are not logged in. Please login to get access"
@@ -699,7 +728,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
+            $ref: "#/components/schemas/ErrorResponse"
           example:
             status: fail
             message: "You are not allowed to perform this action"
@@ -708,7 +737,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
+            $ref: "#/components/schemas/ErrorResponse"
           example:
             status: fail
             message: "No document found for this id: 64f1a2b3c4d5e6f7a8b9c0d1"
@@ -717,10 +746,9 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ValidationErrorResponse'
+            $ref: "#/components/schemas/ValidationErrorResponse"
 
 paths:
-
   /auth/signup:
     post:
       tags: [Auth]
@@ -753,12 +781,12 @@ paths:
                   type: string
                   example: "+201012345678"
       responses:
-        '201':
+        "201":
           description: Account created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthResponse'
+                $ref: "#/components/schemas/AuthResponse"
               example:
                 data:
                   _id: "64f1a2b3c4d5e6f7a8b9c0d1"
@@ -770,8 +798,8 @@ paths:
                   createdAt: "2024-01-15T10:30:00.000Z"
                   updatedAt: "2024-01-15T10:30:00.000Z"
                 token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
 
   /auth/login:
     post:
@@ -805,18 +833,18 @@ paths:
                   email: "ahmed@example.com"
                   password: "wrongpassword"
       responses:
-        '200':
+        "200":
           description: Successful login
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthResponse'
-        '401':
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
           description: Invalid credentials
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: fail
                 message: "Incorrect email or password"
@@ -837,12 +865,12 @@ paths:
                   type: string
                   example: "eyJhbGciOiJSUzI1NiIsImtpZCI6..."
       responses:
-        '201':
+        "201":
           description: Authenticated — user created if first login
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthResponse'
+                $ref: "#/components/schemas/AuthResponse"
 
   /auth/forgotPasswords:
     post:
@@ -861,15 +889,15 @@ paths:
                   format: email
                   example: "ahmed@example.com"
       responses:
-        '200':
+        "200":
           description: Reset code sent to email
           content:
             application/json:
               example:
                 status: Success
                 message: "Reset code sent to your email"
-        '404':
-          $ref: '#/components/responses/NotFound'
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /auth/verifyResetCode:
     post:
@@ -887,18 +915,18 @@ paths:
                   type: string
                   example: "482910"
       responses:
-        '200':
+        "200":
           description: Code verified
           content:
             application/json:
               example:
                 status: Success
-        '400':
+        "400":
           description: Invalid or expired code
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: fail
                 message: "Reset code is invalid or has expired"
@@ -924,7 +952,7 @@ paths:
                   format: password
                   example: "newSecret456"
       responses:
-        '200':
+        "200":
           description: Password updated — new JWT issued
           content:
             application/json:
@@ -938,28 +966,28 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/PageQuery'
-        - $ref: '#/components/parameters/LimitQuery'
-        - $ref: '#/components/parameters/SortQuery'
-        - $ref: '#/components/parameters/SearchQuery'
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/LimitQuery"
+        - $ref: "#/components/parameters/SortQuery"
+        - $ref: "#/components/parameters/SearchQuery"
       responses:
-        '200':
+        "200":
           description: Paginated user list
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/PaginationMeta'
+                  - $ref: "#/components/schemas/PaginationMeta"
                   - type: object
                     properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/User'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
+                          $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
     post:
       tags: [Users]
       summary: Create a user (admin only)
@@ -995,7 +1023,7 @@ paths:
                   enum: [user, manager, admin]
                   example: user
       responses:
-        '201':
+        "201":
           description: User created
           content:
             application/json:
@@ -1003,7 +1031,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/User'
+                    $ref: "#/components/schemas/User"
 
   /users/getMe:
     get:
@@ -1012,7 +1040,7 @@ paths:
       security:
         - bearerAuth: []
       responses:
-        '200':
+        "200":
           description: Current user document
           content:
             application/json:
@@ -1020,9 +1048,9 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/User'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+                    $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
 
   /users/updateMe:
     put:
@@ -1051,7 +1079,7 @@ paths:
                   type: string
                   example: "https://cdn.example.com/users/new-avatar.jpg"
       responses:
-        '200':
+        "200":
           description: Updated user
           content:
             application/json:
@@ -1065,7 +1093,7 @@ paths:
                     type: object
                     properties:
                       user:
-                        $ref: '#/components/schemas/User'
+                        $ref: "#/components/schemas/User"
 
   /users/changeMyPassword:
     put:
@@ -1093,7 +1121,7 @@ paths:
                   type: string
                   example: "newSecret456"
       responses:
-        '200':
+        "200":
           description: Password changed and new JWT issued
           content:
             application/json:
@@ -1101,7 +1129,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/User'
+                    $ref: "#/components/schemas/User"
                   token:
                     type: string
 
@@ -1112,7 +1140,7 @@ paths:
       security:
         - bearerAuth: []
       responses:
-        '204':
+        "204":
           description: User soft-deleted (isDeleted set to true)
 
   /users/{id}:
@@ -1122,9 +1150,9 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '200':
+        "200":
           description: User document
           content:
             application/json:
@@ -1132,16 +1160,16 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/User'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                    $ref: "#/components/schemas/User"
+        "404":
+          $ref: "#/components/responses/NotFound"
     put:
       tags: [Users]
       summary: Update a user by ID (admin only)
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       requestBody:
         required: true
         content:
@@ -1162,7 +1190,7 @@ paths:
                 isDeleted:
                   type: boolean
       responses:
-        '200':
+        "200":
           description: Updated user
           content:
             application/json:
@@ -1170,16 +1198,16 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/User'
+                    $ref: "#/components/schemas/User"
     delete:
       tags: [Users]
       summary: Delete a user by ID (admin only)
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '204':
+        "204":
           description: User deleted
 
   /users/change-password/{id}:
@@ -1187,7 +1215,7 @@ paths:
       tags: [Users]
       summary: Change a user password by ID (public admin route)
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       requestBody:
         required: true
         content:
@@ -1204,7 +1232,7 @@ paths:
                   type: string
                   example: "newAdminSet123"
       responses:
-        '200':
+        "200":
           description: Password updated
           content:
             application/json:
@@ -1212,32 +1240,32 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/User'
+                    $ref: "#/components/schemas/User"
 
   /categories:
     get:
       tags: [Categories]
       summary: List all categories
       parameters:
-        - $ref: '#/components/parameters/PageQuery'
-        - $ref: '#/components/parameters/LimitQuery'
-        - $ref: '#/components/parameters/SortQuery'
-        - $ref: '#/components/parameters/FieldsQuery'
-        - $ref: '#/components/parameters/SearchQuery'
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/LimitQuery"
+        - $ref: "#/components/parameters/SortQuery"
+        - $ref: "#/components/parameters/FieldsQuery"
+        - $ref: "#/components/parameters/SearchQuery"
       responses:
-        '200':
+        "200":
           description: Paginated category list
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/PaginationMeta'
+                  - $ref: "#/components/schemas/PaginationMeta"
                   - type: object
                     properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/Category'
+                          $ref: "#/components/schemas/Category"
               example:
                 results: 2
                 paginationResult:
@@ -1277,7 +1305,7 @@ paths:
                   type: string
                   format: binary
       responses:
-        '201':
+        "201":
           description: Category created
           content:
             application/json:
@@ -1285,20 +1313,20 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/Category'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
+                    $ref: "#/components/schemas/Category"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
 
   /categories/{id}:
     get:
       tags: [Categories]
       summary: Get a category by ID
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '200':
+        "200":
           description: Category document
           content:
             application/json:
@@ -1306,16 +1334,16 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/Category'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                    $ref: "#/components/schemas/Category"
+        "404":
+          $ref: "#/components/responses/NotFound"
     put:
       tags: [Categories]
       summary: Update a category (admin/manager)
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       requestBody:
         required: true
         content:
@@ -1329,7 +1357,7 @@ paths:
                   type: string
                   format: binary
       responses:
-        '200':
+        "200":
           description: Updated category
     delete:
       tags: [Categories]
@@ -1337,9 +1365,9 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '204':
+        "204":
           description: Category deleted
 
   /subcategories:
@@ -1347,24 +1375,24 @@ paths:
       tags: [SubCategories]
       summary: List all sub-categories
       parameters:
-        - $ref: '#/components/parameters/PageQuery'
-        - $ref: '#/components/parameters/LimitQuery'
-        - $ref: '#/components/parameters/SortQuery'
-        - $ref: '#/components/parameters/SearchQuery'
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/LimitQuery"
+        - $ref: "#/components/parameters/SortQuery"
+        - $ref: "#/components/parameters/SearchQuery"
       responses:
-        '200':
+        "200":
           description: Paginated sub-category list
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/PaginationMeta'
+                  - $ref: "#/components/schemas/PaginationMeta"
                   - type: object
                     properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/SubCategory'
+                          $ref: "#/components/schemas/SubCategory"
     post:
       tags: [SubCategories]
       summary: Create a sub-category (admin/manager)
@@ -1382,9 +1410,9 @@ paths:
                   type: string
                   example: "Smartphones"
                 category:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
       responses:
-        '201':
+        "201":
           description: Sub-category created
 
   /subcategories/{id}:
@@ -1392,19 +1420,19 @@ paths:
       tags: [SubCategories]
       summary: Get a sub-category by ID
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '200':
+        "200":
           description: Sub-category document
-        '404':
-          $ref: '#/components/responses/NotFound'
+        "404":
+          $ref: "#/components/responses/NotFound"
     put:
       tags: [SubCategories]
       summary: Update a sub-category (admin/manager)
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       requestBody:
         required: true
         content:
@@ -1415,9 +1443,9 @@ paths:
                 name:
                   type: string
                 category:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: Updated sub-category
     delete:
       tags: [SubCategories]
@@ -1425,9 +1453,9 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '204':
+        "204":
           description: Sub-category deleted
 
   /brands:
@@ -1435,24 +1463,24 @@ paths:
       tags: [Brands]
       summary: List all brands
       parameters:
-        - $ref: '#/components/parameters/PageQuery'
-        - $ref: '#/components/parameters/LimitQuery'
-        - $ref: '#/components/parameters/SortQuery'
-        - $ref: '#/components/parameters/SearchQuery'
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/LimitQuery"
+        - $ref: "#/components/parameters/SortQuery"
+        - $ref: "#/components/parameters/SearchQuery"
       responses:
-        '200':
+        "200":
           description: Paginated brand list
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/PaginationMeta'
+                  - $ref: "#/components/schemas/PaginationMeta"
                   - type: object
                     properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/Brand'
+                          $ref: "#/components/schemas/Brand"
     post:
       tags: [Brands]
       summary: Create a brand (admin/manager)
@@ -1473,7 +1501,7 @@ paths:
                   type: string
                   format: binary
       responses:
-        '201':
+        "201":
           description: Brand created
 
   /brands/{id}:
@@ -1481,9 +1509,9 @@ paths:
       tags: [Brands]
       summary: Get a brand by ID
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '200':
+        "200":
           description: Brand document
           content:
             application/json:
@@ -1491,16 +1519,16 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/Brand'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                    $ref: "#/components/schemas/Brand"
+        "404":
+          $ref: "#/components/responses/NotFound"
     put:
       tags: [Brands]
       summary: Update a brand (admin/manager)
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       requestBody:
         required: true
         content:
@@ -1514,7 +1542,7 @@ paths:
                   type: string
                   format: binary
       responses:
-        '200':
+        "200":
           description: Updated brand
     delete:
       tags: [Brands]
@@ -1522,9 +1550,9 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '204':
+        "204":
           description: Brand deleted
 
   /products:
@@ -1532,20 +1560,20 @@ paths:
       tags: [Products]
       summary: List products with filtering, sorting, and pagination
       parameters:
-        - $ref: '#/components/parameters/PageQuery'
-        - $ref: '#/components/parameters/LimitQuery'
-        - $ref: '#/components/parameters/SortQuery'
-        - $ref: '#/components/parameters/FieldsQuery'
-        - $ref: '#/components/parameters/SearchQuery'
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/LimitQuery"
+        - $ref: "#/components/parameters/SortQuery"
+        - $ref: "#/components/parameters/FieldsQuery"
+        - $ref: "#/components/parameters/SearchQuery"
         - name: category
           in: query
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
           description: Filter by category ID
         - name: brand
           in: query
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
           description: Filter by brand ID
         - name: ratingsAverage[gte]
           in: query
@@ -1559,19 +1587,19 @@ paths:
             type: boolean
           description: Filter by free shipping
       responses:
-        '200':
+        "200":
           description: Paginated product list
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/PaginationMeta'
+                  - $ref: "#/components/schemas/PaginationMeta"
                   - type: object
                     properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/Product'
+                          $ref: "#/components/schemas/Product"
     post:
       tags: [Products]
       summary: Create a product (admin/manager)
@@ -1617,7 +1645,7 @@ paths:
                   description: "JSON-stringified array of ProductVariant"
                   example: '[{"price":999,"stock":50,"attributes":{"Color":"Black"}}]'
       responses:
-        '201':
+        "201":
           description: Product created
           content:
             application/json:
@@ -1625,16 +1653,16 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/Product'
+                    $ref: "#/components/schemas/Product"
 
   /products/{id}:
     get:
       tags: [Products]
       summary: Get a product by ID
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '200':
+        "200":
           description: Product document
           content:
             application/json:
@@ -1642,16 +1670,16 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/Product'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                    $ref: "#/components/schemas/Product"
+        "404":
+          $ref: "#/components/responses/NotFound"
     put:
       tags: [Products]
       summary: Update a product (admin/manager)
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       requestBody:
         required: true
         content:
@@ -1669,7 +1697,7 @@ paths:
                   type: string
                   format: binary
       responses:
-        '200':
+        "200":
           description: Updated product
     delete:
       tags: [Products]
@@ -1677,9 +1705,9 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '204':
+        "204":
           description: Product deleted
 
   /reviews:
@@ -1687,27 +1715,27 @@ paths:
       tags: [Reviews]
       summary: List all reviews
       parameters:
-        - $ref: '#/components/parameters/PageQuery'
-        - $ref: '#/components/parameters/LimitQuery'
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/LimitQuery"
         - name: product
           in: query
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
           description: Filter by product ID
       responses:
-        '200':
+        "200":
           description: Paginated review list
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/PaginationMeta'
+                  - $ref: "#/components/schemas/PaginationMeta"
                   - type: object
                     properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/Review'
+                          $ref: "#/components/schemas/Review"
     post:
       tags: [Reviews]
       summary: Create a review (authenticated users)
@@ -1730,13 +1758,13 @@ paths:
                   maximum: 5
                   example: 5
                 product:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
             example:
               review: "Amazing phone, battery lasts 2 days!"
               rating: 5
               product: "64f1a2b3c4d5e6f7a8b9c0d1"
       responses:
-        '201':
+        "201":
           description: Review created
           content:
             application/json:
@@ -1744,16 +1772,16 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/Review'
+                    $ref: "#/components/schemas/Review"
 
   /reviews/{id}:
     get:
       tags: [Reviews]
       summary: Get a review by ID
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '200':
+        "200":
           description: Review document
           content:
             application/json:
@@ -1761,16 +1789,16 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/Review'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                    $ref: "#/components/schemas/Review"
+        "404":
+          $ref: "#/components/responses/NotFound"
     put:
       tags: [Reviews]
       summary: Update a review (owner only)
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       requestBody:
         required: true
         content:
@@ -1785,7 +1813,7 @@ paths:
                   minimum: 1
                   maximum: 5
       responses:
-        '200':
+        "200":
           description: Updated review
     delete:
       tags: [Reviews]
@@ -1793,9 +1821,9 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '204':
+        "204":
           description: Review deleted
 
   /wishlist:
@@ -1805,7 +1833,7 @@ paths:
       security:
         - bearerAuth: []
       responses:
-        '200':
+        "200":
           description: Wishlist with populated products
           content:
             application/json:
@@ -1829,11 +1857,11 @@ paths:
               required: [productId]
               properties:
                 productId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
             example:
               productId: "64f1a2b3c4d5e6f7a8b9c0d1"
       responses:
-        '200':
+        "200":
           description: Updated wishlist IDs
           content:
             application/json:
@@ -1853,9 +1881,9 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: Updated wishlist after removal
           content:
             application/json:
@@ -1871,7 +1899,7 @@ paths:
       security:
         - bearerAuth: []
       responses:
-        '200':
+        "200":
           description: User addresses
           content:
             application/json:
@@ -1887,7 +1915,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Address'
+                      $ref: "#/components/schemas/Address"
     post:
       tags: [Addresses]
       summary: Add a new saved address
@@ -1898,7 +1926,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Address'
+              $ref: "#/components/schemas/Address"
             example:
               phone: "+201012345678"
               city: "Cairo"
@@ -1908,7 +1936,7 @@ paths:
               address: "123 Nile Street"
               apartment: "Apt 4B"
       responses:
-        '200':
+        "200":
           description: Updated addresses list
           content:
             application/json:
@@ -1934,9 +1962,9 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: Address document
     put:
       tags: [Addresses]
@@ -1948,7 +1976,7 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       requestBody:
         required: true
         content:
@@ -1971,7 +1999,7 @@ paths:
                 lastName:
                   type: string
       responses:
-        '200':
+        "200":
           description: Updated address
           content:
             application/json:
@@ -1988,9 +2016,9 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: Updated addresses list after removal
           content:
             application/json:
@@ -1999,6 +2027,139 @@ paths:
                 message: "Address removed successfully"
                 data: []
 
+  /contacts:
+    post:
+      tags: [Contacts]
+      summary: Submit a contact message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, subject, message]
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                email:
+                  type: string
+                  format: email
+                subject:
+                  type: string
+                  enum: [product, order, feedback, partnership, other]
+                message:
+                  type: string
+                  minLength: 10
+      responses:
+        "201":
+          description: Contact message created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Contact"
+    get:
+      tags: [Contacts]
+      summary: List active contact messages (admin/manager)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Paginated contact messages
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PaginationMeta"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Contact"
+
+  /contacts/{id}:
+    get:
+      tags: [Contacts]
+      summary: Get a contact message by ID (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Contact message
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Contact"
+    put:
+      tags: [Contacts]
+      summary: Update a contact message (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                subject:
+                  type: string
+                  enum: [product, order, feedback, partnership, other]
+                message:
+                  type: string
+      responses:
+        "200":
+          description: Updated contact message
+    delete:
+      tags: [Contacts]
+      summary: Soft-delete a contact message (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Contact message soft-deleted
+
+  /contacts/{id}/toggle-status:
+    patch:
+      tags: [Contacts]
+      summary: Change a contact message status (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [open, closed]
+      responses:
+        "200":
+          description: Updated contact message status
+
   /coupons:
     get:
       tags: [Coupons]
@@ -2006,22 +2167,22 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/PageQuery'
-        - $ref: '#/components/parameters/LimitQuery'
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/LimitQuery"
       responses:
-        '200':
+        "200":
           description: Paginated coupon list
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/PaginationMeta'
+                  - $ref: "#/components/schemas/PaginationMeta"
                   - type: object
                     properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/Coupon'
+                          $ref: "#/components/schemas/Coupon"
     post:
       tags: [Coupons]
       summary: Create a coupon (admin/manager)
@@ -2051,7 +2212,7 @@ paths:
                   type: boolean
                   default: true
       responses:
-        '201':
+        "201":
           description: Coupon created
 
   /coupons/{id}:
@@ -2061,9 +2222,9 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '200':
+        "200":
           description: Coupon document
           content:
             application/json:
@@ -2071,16 +2232,16 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/Coupon'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                    $ref: "#/components/schemas/Coupon"
+        "404":
+          $ref: "#/components/responses/NotFound"
     put:
       tags: [Coupons]
       summary: Update a coupon (admin/manager)
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       requestBody:
         required: true
         content:
@@ -2098,7 +2259,7 @@ paths:
                 active:
                   type: boolean
       responses:
-        '200':
+        "200":
           description: Updated coupon
     delete:
       tags: [Coupons]
@@ -2106,9 +2267,9 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '204':
+        "204":
           description: Coupon deleted
 
   /cart:
@@ -2118,7 +2279,7 @@ paths:
       security:
         - bearerAuth: []
       responses:
-        '200':
+        "200":
           description: Cart document
           content:
             application/json:
@@ -2132,8 +2293,8 @@ paths:
                     type: integer
                     example: 2
                   data:
-                    $ref: '#/components/schemas/Cart'
-        '404':
+                    $ref: "#/components/schemas/Cart"
+        "404":
           description: No cart found for this user
     post:
       tags: [Cart]
@@ -2149,7 +2310,7 @@ paths:
               required: [productId, variantSku, quantity]
               properties:
                 productId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 variantSku:
                   type: string
                   example: "PROD-A1B2C3D4"
@@ -2171,7 +2332,7 @@ paths:
                   variantSku: "PROD-X9Y8Z7W6"
                   quantity: 1
       responses:
-        '200':
+        "200":
           description: Updated cart
           content:
             application/json:
@@ -2185,7 +2346,7 @@ paths:
       security:
         - bearerAuth: []
       responses:
-        '204':
+        "204":
           description: Cart cleared
 
   /cart/applyCoupon:
@@ -2215,7 +2376,7 @@ paths:
                 value:
                   couponName: "EXPIRED20"
       responses:
-        '200':
+        "200":
           description: Coupon applied
           content:
             application/json:
@@ -2223,12 +2384,12 @@ paths:
                 status: success
                 coupon: "SUMMER10"
                 numOfCartItems: 2
-        '400':
+        "400":
           description: Coupon invalid or expired
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
               example:
                 status: fail
                 message: "Coupon is invalid or has expired"
@@ -2259,10 +2420,10 @@ paths:
                   minimum: 1
                   example: 3
       responses:
-        '200':
+        "200":
           description: Updated cart
-        '404':
-          $ref: '#/components/responses/NotFound'
+        "404":
+          $ref: "#/components/responses/NotFound"
     delete:
       tags: [Cart]
       summary: Remove a cart item by variant SKU
@@ -2276,7 +2437,7 @@ paths:
             type: string
           example: "PROD-A1B2C3D4"
       responses:
-        '200':
+        "200":
           description: Updated cart after removal
 
   /orders:
@@ -2286,22 +2447,22 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/PageQuery'
-        - $ref: '#/components/parameters/LimitQuery'
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/LimitQuery"
       responses:
-        '200':
+        "200":
           description: Paginated order list
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/PaginationMeta'
+                  - $ref: "#/components/schemas/PaginationMeta"
                   - type: object
                     properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/Order'
+                          $ref: "#/components/schemas/Order"
 
   /orders/{cartId}:
     post:
@@ -2314,7 +2475,7 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
           description: The user active cart ID
       requestBody:
         required: true
@@ -2325,7 +2486,7 @@ paths:
               required: [shippingAddress]
               properties:
                 shippingAddress:
-                  $ref: '#/components/schemas/ShippingAddress'
+                  $ref: "#/components/schemas/ShippingAddress"
             example:
               shippingAddress:
                 phone: "+201012345678"
@@ -2335,7 +2496,7 @@ paths:
                 lastName: "Hassan"
                 address: "123 Nile Street"
       responses:
-        '201':
+        "201":
           description: Order created
           content:
             application/json:
@@ -2346,7 +2507,7 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: '#/components/schemas/Order'
+                    $ref: "#/components/schemas/Order"
 
   /orders/checkout-session/{cartId}:
     post:
@@ -2359,7 +2520,7 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       requestBody:
         required: true
         content:
@@ -2369,9 +2530,9 @@ paths:
               required: [shippingAddress]
               properties:
                 shippingAddress:
-                  $ref: '#/components/schemas/ShippingAddress'
+                  $ref: "#/components/schemas/ShippingAddress"
       responses:
-        '200':
+        "200":
           description: Stripe checkout session URL returned
           content:
             application/json:
@@ -2387,9 +2548,9 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '200':
+        "200":
           description: Order document
           content:
             application/json:
@@ -2397,9 +2558,9 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/Order'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                    $ref: "#/components/schemas/Order"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /orders/{id}/pay:
     patch:
@@ -2408,9 +2569,9 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '200':
+        "200":
           description: Order marked as paid with paidAt timestamp
           content:
             application/json:
@@ -2428,9 +2589,9 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/IdParam'
+        - $ref: "#/components/parameters/IdParam"
       responses:
-        '200':
+        "200":
           description: Order marked as delivered with deliveredAt timestamp
           content:
             application/json:

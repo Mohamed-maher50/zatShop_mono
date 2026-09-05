@@ -12,6 +12,7 @@ import reviewRouter from "./reviewRoute.js";
 import subCategoryRouter from "./subCategoryRoute.js";
 import userRouter from "./userRoute.js";
 import wishlistRouter from "./wishlistRoute.js";
+import contactRouter from "./ContactsRoute.js";
 
 export const mountRoutes = (app: Application): void => {
   app.use("/api/v1/categories", categoryRouter);
@@ -26,6 +27,7 @@ export const mountRoutes = (app: Application): void => {
   app.use("/api/v1/coupons", couponRouter);
   app.use("/api/v1/cart", cartRouter);
   app.use("/api/v1/orders", orderRouter);
+  app.use("/api/v1/contacts", contactRouter);
 };
 
 export default mountRoutes;

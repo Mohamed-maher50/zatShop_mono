@@ -15,6 +15,7 @@ import Brand from "../models/brandModel.js";
 import Cart from "../models/cartModel.js";
 import Category from "../models/categoryModel.js";
 import Coupon from "../models/couponModel.js";
+import { ContactModel } from "../models/ContactModel.js";
 import Order from "../models/orderModel.js";
 import Product from "../models/productModel.js";
 import User from "../models/userModel.js";
@@ -411,6 +412,51 @@ describe("reviews, carts, coupons, and orders", () => {
 
     expect(wishlistResponse.body.data).toHaveLength(1);
     expect(addressResponse.body.data).toHaveLength(1);
+  });
+});
+
+describe("contacts", () => {
+  test("accepts public messages and restricts contact management to staff", async () => {
+    const contactBody = {
+      email: "customer@example.com",
+      message: "I need help with my recent order.",
+      name: "Customer Name",
+      subject: "order",
+    };
+
+    const createResponse = await request(app)
+      .post("/api/v1/contacts")
+      .send(contactBody)
+      .expect(201);
+
+    await request(app).get("/api/v1/contacts").expect(401);
+
+    const { token } = await createUserAndToken("admin");
+    const listResponse = await request(app)
+      .get("/api/v1/contacts")
+      .set(authorizationHeader(token))
+      .expect(200);
+    const updateResponse = await request(app)
+      .patch(
+        "/api/v1/contacts/" + createResponse.body.data._id + "/toggle-status",
+      )
+      .set(authorizationHeader(token))
+      .send({ status: "closed" })
+      .expect(200);
+
+    await request(app)
+      .delete("/api/v1/contacts/" + createResponse.body.data._id)
+      .set(authorizationHeader(token))
+      .expect(204);
+
+    expect(createResponse.body.data).toMatchObject(contactBody);
+    expect(listResponse.body.data).toHaveLength(1);
+    expect(updateResponse.body.data.status).toBe("closed");
+    expect(
+      await ContactModel.findById(createResponse.body.data._id).select(
+        "+isDeleted",
+      ),
+    ).toMatchObject({ isDeleted: true });
   });
 });
 
