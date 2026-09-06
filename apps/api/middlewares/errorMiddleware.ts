@@ -1,4 +1,4 @@
-import type { ErrorRequestHandler, Response } from "express";
+import type { ErrorRequestHandler, Request, Response } from "express";
 
 import { isDevelopmentEnvironment } from "../config/env.js";
 import { ApiError } from "../utils/apiError.js";
@@ -24,19 +24,19 @@ const getStatusCode = (error: unknown): number => {
   return 500;
 };
 
-const getErrorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : "An unexpected error occurred";
+const getErrorMessage = (error: unknown, request: Request): string =>
+  error instanceof Error ? error.message : request.t("errors.unexpected");
 
-const handleDuplicateFieldsDatabaseError = (error: Error): ApiError => {
+const handleDuplicateFieldsDatabaseError = (
+  error: Error,
+  request: Request,
+): ApiError => {
   const value =
     error.message.match(/(["'])(?:(?=(\\?))\2.)*?\1/)?.[0] ?? "unknown";
-  return new ApiError(
-    `Duplicate field value: ${value}. Please use another value!`,
-    400,
-  );
+  return new ApiError(request.t("errors.duplicateField", { value }), 400);
 };
 
-const normalizeError = (error: unknown): ApiError => {
+const normalizeError = (error: unknown, request: Request): ApiError => {
   if (error instanceof ApiError) {
     return error;
   }
@@ -55,22 +55,22 @@ const normalizeError = (error: unknown): ApiError => {
     const { code } = error as ErrorMetadata;
     if (code === 11000) {
       console.log("Duplicate field error:", error.message);
-      return handleDuplicateFieldsDatabaseError(error);
+      return handleDuplicateFieldsDatabaseError(error, request);
     }
 
     if (error.name === "ValidationError") {
       return new ApiError(error.message, 400);
     }
     if (error.name === "JsonWebTokenError") {
-      return new ApiError("Invalid Token. please login again", 401);
+      return new ApiError(request.t("errors.invalidToken"), 401);
     }
 
     if (error.name === "TokenExpiredError") {
-      return new ApiError("Expired Token. please login again", 401);
+      return new ApiError(request.t("errors.expiredToken"), 401);
     }
   }
 
-  return new ApiError(getErrorMessage(error), getStatusCode(error));
+  return new ApiError(getErrorMessage(error, request), getStatusCode(error));
 };
 
 const sendErrorForDevelopment = (error: ApiError, response: Response): void => {
@@ -89,8 +89,8 @@ const sendErrorForProduction = (error: ApiError, response: Response): void => {
   });
 };
 
-const globalError: ErrorRequestHandler = (error, _request, response, _next) => {
-  const appError = normalizeError(error);
+const globalError: ErrorRequestHandler = (error, request, response, _next) => {
+  const appError = normalizeError(error, request);
 
   if (isDevelopmentEnvironment()) {
     sendErrorForDevelopment(appError, response);

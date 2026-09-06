@@ -10,6 +10,7 @@ import toobusy from "toobusy-js";
 import { getPort, isDevelopmentEnvironment } from "./config/env.js";
 import { webhookCheckout } from "./controllers/orderService.js";
 import { globalError } from "./middlewares/errorMiddleware.js";
+import { localizationMiddleware } from "./middlewares/localizationMiddleware.js";
 import { mountRoutes } from "./routes/index.js";
 import { ApiError } from "./utils/apiError.js";
 
@@ -19,6 +20,7 @@ const port = getPort();
 
 export const app = express();
 app.use(cors());
+app.use(localizationMiddleware);
 app.use(express.json());
 app.options("/{*splat}", cors());
 app.enable("trust proxy");
@@ -40,12 +42,17 @@ if (isDevelopmentEnvironment()) {
 app.use(compression());
 mountRoutes(app);
 
-app.get("/", (_request, response) => {
-  response.json({ message: `server is running in PORT: ${port}` });
+app.get("/", (request, response) => {
+  response.json({ message: request.t("server.running", { port }) });
 });
 
 app.all("/{*splat}", (request, _response, next) => {
-  next(new ApiError(`Can't find this route: ${request.originalUrl}`, 400));
+  next(
+    new ApiError(
+      request.t("errors.routeNotFound", { path: request.originalUrl }),
+      400,
+    ),
+  );
 });
 
 app.use(globalError);

@@ -132,6 +132,19 @@ describe("application boundaries", () => {
       status: "fail",
     });
   });
+
+  test("localizes shared responses from the Accept-Language header", async () => {
+    const response = await request(app)
+      .get("/api/v1/does-not-exist")
+      .set("Accept-Language", "ar-EG,ar;q=0.9,en;q=0.8")
+      .expect(400);
+
+    expect(response.headers["content-language"]).toBe("ar");
+    expect(response.body).toMatchObject({
+      message: "تعذر العثور على المسار: /api/v1/does-not-exist",
+      status: "fail",
+    });
+  });
 });
 
 describe("authentication", () => {
