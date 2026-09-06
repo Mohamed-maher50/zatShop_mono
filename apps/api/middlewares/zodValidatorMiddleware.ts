@@ -1,5 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import type { ZodType } from "zod";
+import { createZodErrorMap } from "@repo/i18n";
+
 import { formatZodError } from "../utils/zod/formatZodError.js";
 
 interface ZodValidatorOptions {
@@ -12,12 +14,17 @@ export const zodValidatorMiddleware = (
 ) => {
   return (req: Request, res: Response, next: NextFunction) => {
     const additionalInput = getAdditionalInput?.(req) ?? {};
-    const result = schema.safeParse({
-      body: req.body,
-      params: req.params,
-      query: req.query,
-      ...additionalInput,
-    });
+    const result = schema.safeParse(
+      {
+        body: req.body,
+        params: req.params,
+        query: req.query,
+        ...additionalInput,
+      },
+      {
+        error: createZodErrorMap((key, values) => String(req.t(key, values))),
+      },
+    );
 
     if (!result.success) {
       return res.status(400).json({

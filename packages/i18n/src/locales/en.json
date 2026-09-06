@@ -1,0 +1,43 @@
+{
+  "common": {
+    "add": "Add",
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "create": "Create",
+    "delete": "Delete",
+    "edit": "Edit",
+    "error": "Error",
+    "loading": "Loading...",
+    "next": "Next",
+    "no": "No",
+    "retry": "Try again",
+    "save": "Save",
+    "search": "Search",
+    "submit": "Submit",
+    "success": "Success",
+    "update": "Update",
+    "yes": "Yes"
+  },
+  "validation": {
+    "endsWith": "Must end with {suffix}.",
+    "exact": "Must contain exactly {size} {unit}.",
+    "greaterThan": "Must be greater than {minimum}.",
+    "includes": "Must include {includes}.",
+    "invalidElement": "Contains an invalid value.",
+    "invalidFormat": "Enter a valid {format}.",
+    "invalidInput": "Invalid input.",
+    "invalidKey": "Contains an invalid key.",
+    "invalidOption": "Select one of: {options}.",
+    "invalidType": "Expected {expected}, received {received}.",
+    "invalidValue": "Invalid value. Expected {expected}.",
+    "lessThan": "Must be less than {maximum}.",
+    "notMultipleOf": "Must be a multiple of {divisor}.",
+    "required": "This field is required.",
+    "startsWith": "Must start with {prefix}.",
+    "tooBig": "Must be at most {maximum} {unit}.",
+    "tooSmall": "Must be at least {minimum} {unit}.",
+    "unrecognizedKeys": "Contains unrecognized fields: {keys}."
+  }
+}

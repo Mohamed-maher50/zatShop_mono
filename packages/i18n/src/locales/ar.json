@@ -1,0 +1,43 @@
+{
+  "common": {
+    "add": "إضافة",
+    "back": "رجوع",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "confirm": "تأكيد",
+    "create": "إنشاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "error": "خطأ",
+    "loading": "جارٍ التحميل...",
+    "next": "التالي",
+    "no": "لا",
+    "retry": "حاول مرة أخرى",
+    "save": "حفظ",
+    "search": "البحث",
+    "submit": "إرسال",
+    "success": "تم بنجاح",
+    "update": "تحديث",
+    "yes": "نعم"
+  },
+  "validation": {
+    "endsWith": "يجب أن ينتهي بـ {suffix}.",
+    "exact": "يجب أن يحتوي على {size} {unit} بالضبط.",
+    "greaterThan": "يجب أن يكون أكبر من {minimum}.",
+    "includes": "يجب أن يتضمن {includes}.",
+    "invalidElement": "يحتوي على قيمة غير صالحة.",
+    "invalidFormat": "أدخل {format} صالحًا.",
+    "invalidInput": "البيانات المدخلة غير صالحة.",
+    "invalidKey": "يحتوي على مفتاح غير صالح.",
+    "invalidOption": "اختر أحد الخيارات التالية: {options}.",
+    "invalidType": "المتوقع {expected}، وتم إدخال {received}.",
+    "invalidValue": "قيمة غير صالحة. المتوقع {expected}.",
+    "lessThan": "يجب أن يكون أقل من {maximum}.",
+    "notMultipleOf": "يجب أن يكون من مضاعفات {divisor}.",
+    "required": "هذا الحقل مطلوب.",
+    "startsWith": "يجب أن يبدأ بـ {prefix}.",
+    "tooBig": "يجب ألا يزيد عن {maximum} {unit}.",
+    "tooSmall": "يجب ألا يقل عن {minimum} {unit}.",
+    "unrecognizedKeys": "يحتوي على حقول غير معروفة: {keys}."
+  }
+}
