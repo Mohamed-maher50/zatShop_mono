@@ -93,9 +93,9 @@
               },
               "example": {
                 "name": "Ahmed Hassan",
-                "email": "ahmed@example.com",
-                "password": "secret123",
-                "passwordConfirm": "secret123",
+                "email": "ahmded@example.com",
+                "password": "secret123#M",
+                "passwordConfirm": "secret123#M",
                 "phone": "+201012345678"
               }
             }
@@ -3835,6 +3835,344 @@
         ]
       }
     },
+    "/contacts": {
+      "post": {
+        "summary": "Create New Contacts",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "subject": {
+                    "$ref": "#/components/schemas/Subjects"
+                  },
+                  "phone": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "message",
+                  "email",
+                  "subject",
+                  "phone"
+                ]
+              },
+              "example": {
+                "name": "trick unimpressively ",
+                "message": "Sollicito tergiversatio ars denique utroque copiose timor tendo. Suspendo defungo venio aliquam laudantium demoror. Officia excepturi aetas toties vox auctor campana. Terga vel carmen cupressus corrigo. Cunctatio architecto acies suffoco rerum collum baiulus.",
+                "email": "Terrence31@gmail.com",
+                "subject": "order"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                },
+                "example": {
+                  "data": {
+                    "name": "trick unimpressively",
+                    "email": "terrence31@gmail.com",
+                    "subject": "order",
+                    "message": "Sollicito tergiversatio ars denique utroque copiose timor tendo. Suspendo defungo venio aliquam laudantium demoror. Officia excepturi aetas toties vox auctor campana. Terga vel carmen cupressus corrigo. Cunctatio architecto acies suffoco rerum collum baiulus.",
+                    "isDeleted": false,
+                    "status": "open",
+                    "_id": "6a9c31ea39520499a49924aa",
+                    "createdAt": "2026-09-05T15:14:50.545Z",
+                    "updatedAt": "2026-09-05T15:14:50.545Z",
+                    "__v": 0
+                  }
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/tickets": {
+      "get": {
+        "summary": "Get All Contacts",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/tickets/{id}": {
+      "put": {
+        "summary": "Update Contacts",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "6a9c2295648e4e661aa54b29",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id:",
+            "in": "query",
+            "description": "",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {
+                "title": "trick unimpressively justly unless",
+                "description": "Sollicito tergiversatio ars denique utroque copiose timor tendo. Suspendo defungo venio aliquam laudantium demoror. Officia excepturi aetas toties vox auctor campana. Terga vel carmen cupressus corrigo. Cunctatio architecto acies suffoco rerum collum baiulus.",
+                "email": "Terrence31@gmail.com",
+                "phone": "(462) 606-1292",
+                "status": "closed"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/contacts/{id}/toggle-status": {
+      "patch": {
+        "summary": "Toggle ContactsStatus",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "6a9c2295648e4e661aa54b29",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "example": {
+                "status": "closed"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "_id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "phone": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        },
+                        "__v": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "_id",
+                        "title",
+                        "description",
+                        "email",
+                        "phone",
+                        "status",
+                        "createdAt",
+                        "updatedAt",
+                        "__v"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "_id": "6a9c2295648e4e661aa54b29",
+                    "title": "maher",
+                    "description": "Sollicito tergiversatio ars denique utroque copiose timor tendo. Suspendo defungo venio aliquam laudantium demoror. Officia excepturi aetas toties vox auctor campana. Terga vel carmen cupressus corrigo. Cunctatio architecto acies suffoco rerum collum baiulus.",
+                    "email": "Terrence31@gmail.com",
+                    "phone": "(462) 606-1292",
+                    "status": "closed",
+                    "createdAt": "2026-09-05T14:09:25.119Z",
+                    "updatedAt": "2026-09-05T14:09:25.119Z",
+                    "__v": 0
+                  }
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/contacts/{id}": {
+      "get": {
+        "summary": "Get Contact By Id",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "6a9c32ed39520499a49924ab",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Contact"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "_id": "6a9c32ed39520499a49924ab",
+                    "name": "Dr. Darin Aufderhar",
+                    "email": "juwan_kuvalis53@yahoo.com",
+                    "subject": "product",
+                    "message": "Adduco atqui auctor tendo decerno comitatus esse ulterius. Suppono tener bestia adsuesco quaerat deduco volup voluptatum sumo esse. Tenax patruus spectaculum.",
+                    "status": "open",
+                    "createdAt": "2026-09-05T15:19:09.295Z",
+                    "updatedAt": "2026-09-05T15:19:09.295Z",
+                    "__v": 0
+                  }
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/": {
       "get": {
         "summary": "get products",
@@ -6082,6 +6420,58 @@
   },
   "components": {
     "schemas": {
+      "Subjects": {
+        "type": "string",
+        "enum": [
+          "order",
+          "product",
+          "feedback",
+          "partnership"
+        ]
+      },
+      "Contact": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/Subjects"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "__v": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "_id",
+          "name",
+          "email",
+          "subject",
+          "message",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "__v"
+        ]
+      },
       "ObjectId": {
         "type": "string",
         "pattern": "^[a-f\\d]{24}$",
