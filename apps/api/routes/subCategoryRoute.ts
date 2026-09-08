@@ -1,9 +1,9 @@
 import express from "express";
 import {
-  createSubcategoryRequestSchema,
-  subcategoryParamsRequestSchema,
-  subcategoryParentParamsRequestSchema,
-  updateSubcategoryRequestSchema,
+  createSubcategorySchema,
+  subcategoryParamsSchema,
+  subcategoryParentParamsSchema,
+  updateSubcategorySchema,
 } from "@repo/zod";
 
 import {
@@ -27,7 +27,7 @@ const router = express.Router({ mergeParams: true });
 router
   .route("/")
   .get(
-    zodValidatorMiddleware(subcategoryParentParamsRequestSchema),
+    zodValidatorMiddleware({ params: subcategoryParentParamsSchema }),
     createFilterObj,
     executeDeletedMiddleware,
     getSubCategories,
@@ -36,24 +36,33 @@ router
     authController.auth,
     authController.allowedTo("admin", "manager"),
     setCategoryIdBody,
-    zodValidatorMiddleware(createSubcategoryRequestSchema),
+    zodValidatorMiddleware({
+      body: createSubcategorySchema,
+      params: subcategoryParentParamsSchema,
+    }),
     setSubcategorySlug,
     createSubCategory,
   );
 router
   .route("/:id")
-  .get(zodValidatorMiddleware(subcategoryParamsRequestSchema), getSubCategory)
+  .get(
+    zodValidatorMiddleware({ params: subcategoryParamsSchema }),
+    getSubCategory,
+  )
   .put(
     authController.auth,
     authController.allowedTo("admin", "manager"),
-    zodValidatorMiddleware(updateSubcategoryRequestSchema),
+    zodValidatorMiddleware({
+      body: updateSubcategorySchema,
+      params: subcategoryParamsSchema,
+    }),
     setSubcategorySlug,
     updateSubCategory,
   )
   .delete(
     authController.auth,
     authController.allowedTo("admin"),
-    zodValidatorMiddleware(subcategoryParamsRequestSchema),
+    zodValidatorMiddleware({ params: subcategoryParamsSchema }),
     deleteSubCategory,
   );
 export default router;

@@ -12,15 +12,22 @@ import {
 } from "../controllers/brandController.js";
 
 import {
-  brandParamsRequestSchema,
-  createBrandRequestSchema,
-  updateBrandRequestSchema,
+  brandParamsSchema,
+  createBrandSchema,
+  updateBrandSchema,
 } from "@repo/zod";
 import * as authController from "../controllers/authController.js";
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
-import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
+import {
+  hasObjectFields,
+  zodValidatorMiddleware,
+} from "../middlewares/zodValidatorMiddleware.js";
+import { imageFileSchema } from "../schemas/uploads/imageUpload.schema.js";
 
 const router = express.Router();
+
+const hasImage = (body: unknown, file: unknown): boolean =>
+  (hasObjectFields(body) && Boolean(body.image)) || Boolean(file);
 
 router
   .route("/")
@@ -29,9 +36,18 @@ router
     authController.auth,
     authController.allowedTo("admin", "manager"),
     uploadBrandImage,
-    zodValidatorMiddleware(createBrandRequestSchema, {
-      getAdditionalInput: ({ file }) => (file ? { file } : {}),
-    }),
+    zodValidatorMiddleware(
+      {
+        body: createBrandSchema.partial({ image: true }),
+        file: imageFileSchema.optional(),
+      },
+      {
+        validate: ({ body, file }) =>
+          hasImage(body, file)
+            ? undefined
+            : { field: "image", message: "Brand image is required" },
+      },
+    ),
     setBrandSlug,
     resizeImage,
     createBrand,
@@ -40,14 +56,27 @@ router
 // router.use(idValidation);
 router
   .route("/:id")
-  .get(zodValidatorMiddleware(brandParamsRequestSchema), getBrand)
+  .get(zodValidatorMiddleware({ params: brandParamsSchema }), getBrand)
   .put(
     authController.auth,
     authController.allowedTo("admin", "manager"),
     uploadBrandImage,
-    zodValidatorMiddleware(updateBrandRequestSchema, {
-      getAdditionalInput: ({ file }) => (file ? { file } : {}),
-    }),
+    zodValidatorMiddleware(
+      {
+        body: updateBrandSchema,
+        file: imageFileSchema.optional(),
+        params: brandParamsSchema,
+      },
+      {
+        validate: ({ body, file }) =>
+          hasObjectFields(body) || file
+            ? undefined
+            : {
+                field: "_form",
+                message: "Provide a brand name or image to update",
+              },
+      },
+    ),
     setBrandSlug,
     resizeImage,
     updateBrand,
@@ -55,7 +84,7 @@ router
   .delete(
     authController.auth,
     authController.allowedTo("admin"),
-    zodValidatorMiddleware(brandParamsRequestSchema),
+    zodValidatorMiddleware({ params: brandParamsSchema }),
     deleteBrand,
   );
 

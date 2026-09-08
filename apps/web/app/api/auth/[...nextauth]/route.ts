@@ -1,7 +1,7 @@
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { Login } from "@/features/auth/api";
 import api from "@/lib/axios";
-import { loginSchema } from "@/lib/zod/authSchema";
+import { loginSchema } from "@repo/zod";
 import NextAuth, { AuthOptions } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
@@ -45,7 +45,7 @@ export const NextAuthOptions: AuthOptions = {
       const alreadyRedirected = url.includes("callbackUrl=");
       if (isSameOriginUrl && alreadyRedirected) {
         const originalCallbackUrl = decodeURIComponent(
-          url.split("callbackUrl=")[1]
+          url.split("callbackUrl=")[1],
         );
 
         return originalCallbackUrl;

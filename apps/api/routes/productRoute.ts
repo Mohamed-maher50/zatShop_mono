@@ -1,8 +1,8 @@
 import express from "express";
 import {
-  createProductRequestSchema,
-  productParamsRequestSchema,
-  updateProductRequestSchema,
+  createProductSchema,
+  productParamsSchema,
+  updateProductSchema,
 } from "@repo/zod";
 
 import * as authController from "../controllers/authController.js";
@@ -32,7 +32,7 @@ router
   .post(
     authController.auth,
     authController.allowedTo("admin", "manager"),
-    zodValidatorMiddleware(createProductRequestSchema),
+    zodValidatorMiddleware({ body: createProductSchema }),
     setProductSlug,
     validateProductRelations,
     createProduct,
@@ -41,18 +41,21 @@ router
 // router.use(idValidation);
 router
   .route("/:id")
-  .get(zodValidatorMiddleware(productParamsRequestSchema), getProduct)
+  .get(zodValidatorMiddleware({ params: productParamsSchema }), getProduct)
   .put(
     authController.auth,
     authController.allowedTo("admin", "manager"),
-    zodValidatorMiddleware(updateProductRequestSchema),
+    zodValidatorMiddleware({
+      body: updateProductSchema,
+      params: productParamsSchema,
+    }),
     setProductSlug,
     updateProduct,
   )
   .delete(
     authController.auth,
     authController.allowedTo("admin"),
-    zodValidatorMiddleware(productParamsRequestSchema),
+    zodValidatorMiddleware({ params: productParamsSchema }),
     deleteProduct,
   );
 

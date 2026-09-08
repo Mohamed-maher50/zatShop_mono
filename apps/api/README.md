@@ -55,16 +55,16 @@ or need to be reused. Do not create empty layers only to match the tree.
 
 ## File responsibilities
 
-| File | Responsibility |
-| --- | --- |
-| `*.types.ts` | Interfaces, unions, DTOs, request params, response shapes, and document types |
-| `*.model.ts` | Mongoose schemas, hooks, virtuals, and model creation |
-| `*.controller.ts` | Translate HTTP requests into service calls and return HTTP responses |
-| `*.service.ts` | Business rules and use cases; must not depend on Express request/response objects |
-| `*.repository.ts` | Database reads and writes only |
-| `*.validator.ts` | Runtime input validation with `express-validator`, Zod, or another validator |
-| `*.route.ts` | Express router definitions and middleware composition |
-| `index.ts` | The feature's small public API; no business logic |
+| File              | Responsibility                                                                    |
+| ----------------- | --------------------------------------------------------------------------------- |
+| `*.types.ts`      | Interfaces, unions, DTOs, request params, response shapes, and document types     |
+| `*.model.ts`      | Mongoose schemas, hooks, virtuals, and model creation                             |
+| `*.controller.ts` | Translate HTTP requests into service calls and return HTTP responses              |
+| `*.service.ts`    | Business rules and use cases; must not depend on Express request/response objects |
+| `*.repository.ts` | Database reads and writes only                                                    |
+| `*.schema.ts`     | Reusable Zod schemas for client-side form and API input validation                |
+| `*.route.ts`      | Express router definitions and middleware composition                             |
+| `index.ts`        | The feature's small public API; no business logic                                 |
 
 ## Type placement rules
 
@@ -131,10 +131,7 @@ The controller imports only the contracts it needs:
 // modules/cart/cart.controller.ts
 import type { RequestHandler } from "express";
 
-import type {
-  AddProductToCartBody,
-  CartSkuParams,
-} from "./cart.types.js";
+import type { AddProductToCartBody, CartSkuParams } from "./cart.types.js";
 import { addProductToCart } from "./cart.service.js";
 
 export const addCartItem: RequestHandler<

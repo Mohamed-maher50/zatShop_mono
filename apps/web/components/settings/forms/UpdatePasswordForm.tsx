@@ -5,7 +5,6 @@ import type { UserPasswordChangeInput } from "@repo/zod";
 import { Button } from "@/components/ui/button";
 import {
   Form,
-  FormControl,
   FormField,
   FormItem,
   FormLabel,
@@ -20,7 +19,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
-import { updatePasswordSchema } from "@/schema/UpdatePasswordSchema";
+import { userPasswordChangeSchema as updatePasswordSchema } from "@repo/zod";
 import { User } from "@/features/users/api";
 import { toast } from "sonner";
 import { signOut } from "next-auth/react";

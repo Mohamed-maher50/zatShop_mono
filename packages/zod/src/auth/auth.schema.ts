@@ -16,7 +16,7 @@ export const authPasswordSchema = z
   )
   .refine((value) => /[0-9]/.test(value), "Password must contain a number")
   .refine(
-    (value) => /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?]/.test(value),
+    (value) => /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(value),
     "Password must contain a special character",
   )
   .refine((value) => !/\s/.test(value), "Password cannot contain spaces");
@@ -116,19 +116,4 @@ export const resetPasswordFormSchema = z
 
 export const googleAuthenticationSchema = z.object({
   id_token: z.string().trim().min(1, "ID token is required"),
-});
-
-export const signupRequestSchema = z.object({ body: signupSchema });
-export const loginRequestSchema = z.object({ body: loginSchema });
-export const forgotPasswordRequestSchema = z.object({
-  body: forgotPasswordSchema,
-});
-export const verifyResetCodeRequestSchema = z.object({
-  body: verifyResetCodeSchema,
-});
-export const resetPasswordRequestSchema = z.object({
-  body: resetPasswordSchema,
-});
-export const googleAuthenticationRequestSchema = z.object({
-  body: googleAuthenticationSchema,
 });

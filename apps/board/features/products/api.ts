@@ -1,12 +1,11 @@
 import api from "@/lib/axios";
-import type { categoryFormValues } from "@/lib/zod/categoriesSchema";
-import type { ProductFormValues } from "@/lib/zod/ProductsSchema";
+import type { ProductFormValues } from "@repo/zod";
 import type { apiPaginatedResponse, apiResponse, Product } from "@/types";
 import type { AxiosResponse } from "axios";
 
 export const fetchProducts = (query?: string) =>
   api.get<null, AxiosResponse<apiPaginatedResponse<Product[]>>>(
-    `/products${query || ""}`
+    `/products${query || ""}`,
   );
 
 export const fetchProduct = (id: string) => api.get(`/products/${id}`);

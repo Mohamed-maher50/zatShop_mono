@@ -1,9 +1,6 @@
 import { z } from "zod";
 
-import {
-  entityIdParamsSchema,
-  entityIdRequestSchema,
-} from "../shared";
+import { entityIdParamsSchema } from "../shared";
 
 export const couponNameSchema = z
   .string()
@@ -33,21 +30,10 @@ export const couponSchema = z.object({
 });
 
 export const createCouponSchema = couponSchema.partial({ active: true });
-export const updateCouponSchema = couponSchema.partial();
+export const updateCouponSchema = couponSchema
+  .partial()
+  .refine((coupon) => Object.keys(coupon).length > 0, {
+    message: "Provide at least one coupon field to update",
+  });
 
 export const couponParamsSchema = entityIdParamsSchema;
-export const couponParamsRequestSchema = entityIdRequestSchema;
-
-export const createCouponRequestSchema = z.object({
-  body: createCouponSchema,
-});
-
-export const updateCouponRequestSchema = z
-  .object({
-    body: updateCouponSchema,
-    params: couponParamsSchema,
-  })
-  .refine(({ body }) => Object.keys(body).length > 0, {
-    message: "Provide at least one coupon field to update",
-    path: ["body"],
-  });

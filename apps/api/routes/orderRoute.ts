@@ -12,9 +12,9 @@ import {
 } from "../controllers/orderService.js";
 import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
 import {
-  createCardOrderRequestSchema,
-  createCashOrderRequestSchema,
-  orderParamsRequestSchema,
+  createOrderSchema,
+  orderCartParamsSchema,
+  orderParamsSchema,
 } from "@repo/zod";
 
 const router = express.Router();
@@ -22,17 +22,21 @@ router.use(authController.auth);
 
 router.post(
   "/checkout-session/:cartId",
-  zodValidatorMiddleware(createCardOrderRequestSchema),
+  zodValidatorMiddleware({
+    body: createOrderSchema,
+    params: orderCartParamsSchema,
+  }),
   checkoutSession,
 );
 
-router
-  .route("/:cartId")
-  .post(
-    authController.allowedTo("user", "admin"),
-    zodValidatorMiddleware(createCashOrderRequestSchema),
-    createCashOrder,
-  );
+router.route("/:cartId").post(
+  authController.allowedTo("user", "admin"),
+  zodValidatorMiddleware({
+    body: createOrderSchema,
+    params: orderCartParamsSchema,
+  }),
+  createCashOrder,
+);
 
 router
   .route("/")
@@ -46,18 +50,18 @@ router
   .route("/:id")
   .get(
     authController.allowedTo("user", "admin", "manager"),
-    zodValidatorMiddleware(orderParamsRequestSchema),
+    zodValidatorMiddleware({ params: orderParamsSchema }),
     getSpecificOrder,
   );
 
 router.patch(
   "/:id/pay",
-  zodValidatorMiddleware(orderParamsRequestSchema),
+  zodValidatorMiddleware({ params: orderParamsSchema }),
   updateOrderToPaid,
 );
 router.patch(
   "/:id/deliver",
-  zodValidatorMiddleware(orderParamsRequestSchema),
+  zodValidatorMiddleware({ params: orderParamsSchema }),
   updateOrderToDelivered,
 );
 

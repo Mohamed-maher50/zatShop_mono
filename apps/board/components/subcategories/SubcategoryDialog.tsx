@@ -26,10 +26,8 @@ import {
   FormMessage,
 } from "../ui/form";
 import { useForm } from "react-hook-form";
-import {
-  subcategoryFormValues,
-  subcategorySchema,
-} from "@/lib/zod/subcategoriesSchema";
+import type { SubcategoryFormValues as subcategoryFormValues } from "@repo/zod";
+import { subcategorySchema } from "@repo/zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
@@ -125,7 +123,7 @@ export function SubcategoryDialog({
               control={form.control}
               name="category"
               defaultValue={category?._id}
-              render={({ field }) => (
+              render={() => (
                 <FormItem className="flex flex-col">
                   <FormLabel>{t("parentCategory")}</FormLabel>
                   <Input disabled defaultValue={category?.name} />

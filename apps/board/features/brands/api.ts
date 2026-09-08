@@ -1,11 +1,11 @@
 import api from "@/lib/axios";
-import { brandFormValues } from "@/lib/zod/brandsSchema";
+import type { BrandFormValues as brandFormValues } from "@repo/zod";
 import type { apiPaginatedResponse, apiResponse, Brand } from "@/types";
 import type { AxiosResponse } from "axios";
 
 export const fetchBrands = (query?: string) =>
   api.get<null, AxiosResponse<apiPaginatedResponse<Brand[]>>>(
-    `/brands${query || ""}`
+    `/brands${query || ""}`,
   );
 
 export const fetchBrand = (id: string) => api.get(`/brands/${id}`);

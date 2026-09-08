@@ -1,4 +1,4 @@
-import z from "zod";
+import { z } from "zod";
 import { mongoObjectIdSchema } from "../shared";
 
 export const createContactSchema = z.object({
@@ -15,29 +15,14 @@ export const createContactSchema = z.object({
     .min(10, "Message must be at least 10 characters long")
     .max(1000, "Message must be at most 1000 characters long"),
 });
-export const updateContactSchema = createContactSchema.partial();
-
-export const createContactRequestSchema = z.object({
-  body: createContactSchema,
-});
-
-export const updateContactRequestSchema = z
-  .object({
-    params: z.object({ id: mongoObjectIdSchema }),
-    body: updateContactSchema,
-  })
-  .refine(({ body }) => Object.keys(body).length > 0, {
+export const updateContactSchema = createContactSchema
+  .partial()
+  .refine((contact) => Object.keys(contact).length > 0, {
     message: "Provide at least one contact field to update",
-    path: ["body"],
   });
 
-export const deleteContactRequestSchema = z.object({
-  params: z.object({ id: mongoObjectIdSchema }),
-});
+export const contactParamsSchema = z.object({ id: mongoObjectIdSchema });
 
-export const toggleContactStatusRequestSchema = z.object({
-  params: z.object({ id: mongoObjectIdSchema }),
-  body: z.object({
-    status: z.enum(["open", "closed"]),
-  }),
+export const contactStatusSchema = z.object({
+  status: z.enum(["open", "closed"]),
 });

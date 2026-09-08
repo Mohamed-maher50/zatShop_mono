@@ -19,10 +19,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  type categoryFormValues,
-  categorySchema,
-} from "@/lib/zod/categoriesSchema";
+import type { CategoryFormValues as categoryFormValues } from "@repo/zod";
+import { categorySchema } from "@repo/zod";
 import {
   useCreateCategory,
   useUpdateCategory,

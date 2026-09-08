@@ -1,12 +1,14 @@
 import api from "@/lib/axios";
-import type { CreateUserInput } from "@repo/zod";
-import type { userFormValues } from "@/lib/zod/usersSchema";
+import type {
+  CreateUserInput,
+  UserFormValues as userFormValues,
+} from "@repo/zod";
 import type { apiPaginatedResponse, apiResponse, User } from "@/types";
 import type { AxiosResponse } from "axios";
 
 export const fetchUsers = (query?: string) =>
   api.get<null, AxiosResponse<apiPaginatedResponse<User[]>>>(
-    `/users${query || ""}`
+    `/users${query || ""}`,
   );
 
 export const fetchUser = (id: string) =>

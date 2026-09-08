@@ -1,5 +1,7 @@
 import type { ErrorRequestHandler, Request, Response } from "express";
 
+import { MulterError } from "multer";
+
 import { isDevelopmentEnvironment } from "../config/env.js";
 import { ApiError } from "../utils/apiError.js";
 import mongoose, { MongooseError } from "mongoose";
@@ -39,6 +41,15 @@ const handleDuplicateFieldsDatabaseError = (
 const normalizeError = (error: unknown, request: Request): ApiError => {
   if (error instanceof ApiError) {
     return error;
+  }
+
+  if (error instanceof MulterError) {
+    const message =
+      error.code === "LIMIT_FILE_SIZE"
+        ? "Image must be 5 MB or smaller"
+        : error.message;
+
+    return new ApiError(message, 400);
   }
 
   if (error instanceof MongooseError) {

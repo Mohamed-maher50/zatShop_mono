@@ -14,13 +14,13 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import GeneralInfoTab from "./GeneralInfoTab";
-import { productSchema } from "@/lib/zod/ProductsSchema";
-import type { ProductFormValues } from "@/lib/zod/ProductsSchema";
+import type { ProductFormValues } from "@repo/zod";
+import { productFormSchema as productSchema } from "@repo/zod";
 import VariantsTab from "./variantsTab";
 import { Form } from "../ui/form";
 import { Button } from "../ui/button";
 import { Product } from "@/types";
-import { CloudinaryUploadResult, uploadToCloudinary } from "@/lib/cloudinary";
+import { uploadToCloudinary } from "@/lib/cloudinary";
 import { toast } from "sonner";
 import {
   useCreateProduct,

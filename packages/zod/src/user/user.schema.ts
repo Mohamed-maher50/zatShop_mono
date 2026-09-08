@@ -1,10 +1,6 @@
 import { z } from "zod";
 
-import {
-  entityIdParamsSchema,
-  entityIdRequestSchema,
-  imageUrlSchema,
-} from "../shared";
+import { entityIdParamsSchema, imageUrlSchema } from "../shared";
 
 export const userRoleSchema = z.enum(["user", "manager", "admin"], {
   message: "Invalid role option",
@@ -39,14 +35,11 @@ export const userPasswordSchema = z
   .min(6, "Password must be at least 6 characters")
   .max(128, "Password must be at most 128 characters");
 
-export const cloudinaryImageUrlSchema = imageUrlSchema.refine(
-  (value) => {
-    const url = new URL(value);
+export const cloudinaryImageUrlSchema = imageUrlSchema.refine((value) => {
+  const url = new URL(value);
 
-    return url.protocol === "https:" && url.hostname === "res.cloudinary.com";
-  },
-  "Image must be an HTTPS Cloudinary URL",
-);
+  return url.protocol === "https:" && url.hostname === "res.cloudinary.com";
+}, "Image must be an HTTPS Cloudinary URL");
 
 export const userSchema = z.object({
   email: userEmailSchema,
@@ -115,26 +108,3 @@ export const userProfileFormSchema = z
   });
 
 export const userParamsSchema = entityIdParamsSchema;
-export const userParamsRequestSchema = entityIdRequestSchema;
-
-export const createUserRequestSchema = z.object({
-  body: createUserSchema,
-});
-
-export const updateUserRequestSchema = z.object({
-  body: updateUserSchema,
-  params: userParamsSchema,
-});
-
-export const changeUserPasswordRequestSchema = z.object({
-  body: userPasswordChangeSchema,
-  params: userParamsSchema,
-});
-
-export const changeLoggedUserPasswordRequestSchema = z.object({
-  body: userPasswordChangeSchema,
-});
-
-export const updateLoggedUserRequestSchema = z.object({
-  body: updateLoggedUserSchema,
-});

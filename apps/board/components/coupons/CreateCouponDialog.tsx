@@ -31,7 +31,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
-import { type couponFormValues, couponsSchema } from "@/lib/zod/couponsSchema";
+import type { CouponFormValues as couponFormValues } from "@repo/zod";
+import { couponSchema as couponsSchema } from "@repo/zod";
 import { useCreateCoupon, useUpdateCoupon } from "@/features/coupons/mutations";
 import { toast } from "sonner";
 import { AxiosError, AxiosResponse } from "axios";

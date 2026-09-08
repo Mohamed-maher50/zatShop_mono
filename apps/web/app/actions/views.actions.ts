@@ -1,14 +1,14 @@
 "use server";
 import { Reviews } from "@/features/reviews/api/api";
-import {
-  reviewFormValues,
-  updateReviewFormValues,
-} from "@/schema/reviewSchema";
+import type {
+  ReviewFormValues as reviewFormValues,
+  UpdateReviewFormValues as updateReviewFormValues,
+} from "@repo/zod";
 import { apiError } from "@/types";
 import axios from "axios";
-import { revalidatePath, revalidateTag, updateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
-export const createReviewAction = async <T>(review: reviewFormValues) => {
+export const createReviewAction = async (review: reviewFormValues) => {
   try {
     const res = await Reviews.createReview(review);
     revalidatePath(`/products/${review.productId}`);
@@ -21,9 +21,9 @@ export const createReviewAction = async <T>(review: reviewFormValues) => {
     throw new Error(response.error);
   }
 };
-export const updateReviewAction = async <T>(
+export const updateReviewAction = async (
   reviewId: string,
-  review: updateReviewFormValues
+  review: updateReviewFormValues,
 ) => {
   try {
     const res = await Reviews.updateReview(reviewId, review);

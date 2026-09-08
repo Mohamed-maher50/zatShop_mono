@@ -33,17 +33,19 @@ const displayValue = (value: unknown): string => {
 
 const getUnit = (origin: string): string => {
   const units: Record<string, string> = {
-    array: "items",
-    file: "bytes",
-    set: "items",
-    string: "characters",
+    array: "validation.items",
+    file: "validation.bytes",
+    set: "validation.items",
+    string: "validation.characters",
   };
-
   return units[origin] ?? "";
 };
 
 export const createZodErrorMap =
-  (translate: ZodTranslator): ZodErrorMap =>
+  (
+    translate: ZodTranslator,
+    translator: (value: string) => string,
+  ): ZodErrorMap =>
   (issue) => {
     switch (issue.code) {
       case "invalid_type":
@@ -85,7 +87,7 @@ export const createZodErrorMap =
         if (issue.exact) {
           return translate("validation.exact", {
             size: issue.minimum,
-            unit: getUnit(issue.origin),
+            unit: translator(getUnit(issue.origin)),
           });
         }
 
@@ -97,7 +99,7 @@ export const createZodErrorMap =
 
         return translate("validation.tooSmall", {
           minimum: issue.minimum,
-          unit: getUnit(issue.origin),
+          unit: translator(getUnit(issue.origin)),
         });
       case "invalid_format":
         if (issue.format === "starts_with") {

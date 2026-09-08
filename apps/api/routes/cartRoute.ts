@@ -1,9 +1,9 @@
 import express from "express";
 import {
-  applyCartCouponRequestSchema,
-  cartSkuParamsRequestSchema,
-  createCartItemRequestSchema,
-  updateCartItemRequestSchema,
+  applyCartCouponSchema,
+  cartAddItemSchema,
+  cartSkuParamsSchema,
+  cartUpdateQuantitySchema,
 } from "@repo/zod";
 
 import * as authController from "../controllers/authController.js";
@@ -26,17 +26,29 @@ router.use(
 
 router
   .route("/applyCoupon")
-  .put(zodValidatorMiddleware(applyCartCouponRequestSchema), applyCouponToCart);
+  .put(
+    zodValidatorMiddleware({ body: applyCartCouponSchema }),
+    applyCouponToCart,
+  );
 
 router
   .route("/")
-  .post(zodValidatorMiddleware(createCartItemRequestSchema), addProductToCart)
+  .post(zodValidatorMiddleware({ body: cartAddItemSchema }), addProductToCart)
   .get(getLoggedUserCart)
   .delete(clearLoggedUserCart);
 
 router
   .route("/:sku")
-  .put(zodValidatorMiddleware(updateCartItemRequestSchema), updateCartProductCount)
-  .delete(zodValidatorMiddleware(cartSkuParamsRequestSchema), removeCartProduct);
+  .put(
+    zodValidatorMiddleware({
+      body: cartUpdateQuantitySchema,
+      params: cartSkuParamsSchema,
+    }),
+    updateCartProductCount,
+  )
+  .delete(
+    zodValidatorMiddleware({ params: cartSkuParamsSchema }),
+    removeCartProduct,
+  );
 
 export default router;

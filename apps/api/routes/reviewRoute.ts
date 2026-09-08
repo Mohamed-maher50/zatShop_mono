@@ -1,9 +1,9 @@
 import express from "express";
 import {
-  createReviewRequestSchema,
-  reviewParamsRequestSchema,
-  reviewProductParentParamsRequestSchema,
-  updateReviewRequestSchema,
+  createReviewSchema,
+  reviewParamsSchema,
+  reviewProductParentParamsSchema,
+  updateReviewSchema,
 } from "@repo/zod";
 
 import * as authController from "../controllers/authController.js";
@@ -27,7 +27,7 @@ const router = express.Router({ mergeParams: true });
 router
   .route("/")
   .get(
-    zodValidatorMiddleware(reviewProductParentParamsRequestSchema),
+    zodValidatorMiddleware({ params: reviewProductParentParamsSchema }),
     createFilterObj,
     executeDeletedMiddleware,
     getReviews,
@@ -36,7 +36,10 @@ router
     authController.auth,
     authController.allowedTo("user"),
     setProductAndUserIds,
-    zodValidatorMiddleware(createReviewRequestSchema),
+    zodValidatorMiddleware({
+      body: createReviewSchema,
+      params: reviewProductParentParamsSchema,
+    }),
     preventDuplicateReview,
     createReview,
   );
@@ -44,21 +47,24 @@ router
 router
   .route("/:id")
   .get(
-    zodValidatorMiddleware(reviewParamsRequestSchema),
+    zodValidatorMiddleware({ params: reviewParamsSchema }),
     executeDeletedMiddleware,
     getReview,
   )
   .put(
     authController.auth,
     authController.allowedTo("user"),
-    zodValidatorMiddleware(updateReviewRequestSchema),
+    zodValidatorMiddleware({
+      body: updateReviewSchema,
+      params: reviewParamsSchema,
+    }),
     ensureReviewOwner,
     updateReview,
   )
   .delete(
     authController.auth,
     authController.allowedTo("user", "manager", "admin"),
-    zodValidatorMiddleware(reviewParamsRequestSchema),
+    zodValidatorMiddleware({ params: reviewParamsSchema }),
     ensureReviewCanBeDeleted,
     deleteReview,
   );

@@ -1,8 +1,7 @@
 import type multer from "multer";
-import { z } from "zod";
-import ApiError from "../../utils/apiError.js";
 
-const imageMimeTypeSchema = z.string().startsWith("image/");
+import { imageMimeTypeSchema } from "../../schemas/uploads/imageUpload.schema.js";
+import ApiError from "../../utils/apiError.js";
 
 export const imageOnlyFilter = (
   _request: Express.Request,

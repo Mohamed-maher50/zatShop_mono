@@ -1,5 +1,5 @@
 import { Login } from "@/features/auth/api";
-import { loginSchema } from "@/lib/zod/authSchema";
+import { loginSchema } from "@repo/zod";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 const handler = NextAuth({
@@ -10,7 +10,7 @@ const handler = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials, req) {
+      async authorize(credentials) {
         const result = loginSchema.parse(credentials);
         const { data } = await Login(result);
         const user = data.data;

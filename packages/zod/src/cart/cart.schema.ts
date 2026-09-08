@@ -1,8 +1,7 @@
 import { z } from "zod";
 
 import { couponNameSchema } from "../coupon";
-import { productVariantSkuPattern } from "../shared";
-import { mongoObjectIdSchema } from "../shared";
+import { mongoObjectIdSchema, productVariantSkuPattern } from "../shared";
 
 export const cartVariantSkuSchema = z
   .string()
@@ -39,21 +38,4 @@ export const applyCartCouponSchema = z.object({
 
 export const cartSkuParamsSchema = z.object({
   sku: cartVariantSkuSchema,
-});
-
-export const cartSkuParamsRequestSchema = z.object({
-  params: cartSkuParamsSchema,
-});
-
-export const createCartItemRequestSchema = z.object({
-  body: cartAddItemSchema,
-});
-
-export const updateCartItemRequestSchema = z.object({
-  body: cartUpdateQuantitySchema,
-  params: cartSkuParamsSchema,
-});
-
-export const applyCartCouponRequestSchema = z.object({
-  body: applyCartCouponSchema,
 });

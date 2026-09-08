@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useFormContext, useWatch } from "react-hook-form";
-import * as z from "zod";
+import { useState } from "react";
+import { useFormContext } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import shallowequal from "shallowequal";
@@ -28,43 +27,35 @@ import { Spinner } from "@/components/ui/spinner";
 import { useParams, useRouter } from "next/navigation";
 import { User } from "@/features/users/api";
 import { toast } from "sonner";
-import { combineAddressOperationFormValues } from "@/schema/AddressSchema";
-
-const formSchema = z.object({
-  firstName: z.string().min(1, "الاسم الأول مطلوب"),
-  lastName: z.string().min(1, "اسم العائلة مطلوب"),
-  address: z.string().min(1, "العنوان مطلوب"),
-  apartment: z.string().optional(),
-  governorate: z.string().min(1, "المحافظة مطلوبة"),
-  city: z.string().min(1, "المدينة مطلوبة"),
-  phone: z.string().min(11, "رقم الهاتف مطلوب"),
-});
-export type ShippingValues = z.infer<typeof formSchema>;
+import type {
+  addressFormValues as ShippingValues,
+  combineAddressOperationFormValues,
+} from "@/schema/AddressSchema";
 
 export function ShippingForm() {
-  useState;
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSavingAddress, setIsSavingAddress] = useState(false);
 
   const form = useFormContext<combineAddressOperationFormValues>();
-  const isPaying = Boolean(true && form.formState.isSubmitting);
-  const isSavingAddress = Boolean(true && form.formState.isSubmitting);
+  const isSubmitting = form.formState.isSubmitting || isSavingAddress;
 
   const router = useRouter();
   const params = useParams();
   const isNewAddress = form.watch("isNewAddress");
 
   const onSubmit = async (data: ShippingValues) => {
-    setIsSubmitting(true);
+    setIsSavingAddress(true);
     if (!isNewAddress) {
       router.push(`/cart/${params.cartId}/checkout/method`);
-      setIsSubmitting(false);
+      setIsSavingAddress(false);
     } else {
       const newAddressRequest = User.newAddress(data);
       await new Promise((res) => {
         toast.promise(newAddressRequest, {
           success: (res) => {
             const address = res.data.data.find((address) => {
-              const { _id, ...otherFields } = address;
+              const otherFields = Object.fromEntries(
+                Object.entries(address).filter(([key]) => key !== "_id"),
+              );
               return shallowequal(data, otherFields);
             });
             if (address) {
@@ -77,7 +68,7 @@ export function ShippingForm() {
           loading: "جرى حفظ العنوان",
 
           finally() {
-            setIsSubmitting(false);
+            setIsSavingAddress(false);
             router.push(`/cart/${params.cartId}/checkout/method`);
             res(true);
           },
@@ -93,13 +84,13 @@ export function ShippingForm() {
   const availableCities = citiesByGovernorate[selectedGovernorate];
   const isInputDisabled = !isNewAddress;
 
-  const submitText = isPaying
-    ? "جاري الدفع..."
-    : isSavingAddress
-    ? "جاري حفظ العنوان..."
+  const submitText = isSubmitting
+    ? isNewAddress
+      ? "جاري حفظ العنوان..."
+      : "جاري الدفع..."
     : !isNewAddress
-    ? "دفع"
-    : "حفظ العنوان و متابعة الدفع";
+      ? "دفع"
+      : "حفظ العنوان و متابعة الدفع";
   return (
     <form
       dir="rtl"

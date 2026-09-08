@@ -26,7 +26,8 @@ import {
 
 import { CloudinaryUploadResult, uploadToCloudinary } from "@/lib/cloudinary";
 import { Upload, Loader2 } from "lucide-react";
-import { brandFormValues, brandSchema } from "@/lib/zod/brandsSchema";
+import type { BrandFormValues as brandFormValues } from "@repo/zod";
+import { brandSchema } from "@repo/zod";
 import { apiResponse, Brand } from "@/types";
 import { useCreateBrand, useUpdateBrand } from "@/features/brands/mutations";
 import { AxiosError, AxiosResponse } from "axios";
@@ -44,7 +45,7 @@ const defaultValues = {
 };
 export function BrandDialog({ brand, children }: BrandDialogProps) {
   const t = useTranslations("brands.dialog");
-  const [uploading, setUploading] = React.useState(false);
+  const [uploading] = React.useState(false);
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const [uploadFile, setUploadFile] = React.useState<File | null>(null);
   const [isUploadCompleted, setIsUploadCompleted] = React.useState(false);

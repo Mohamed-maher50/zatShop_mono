@@ -1,11 +1,6 @@
 import { z } from "zod";
 
-import { IMAGE_FIELD_NAME } from "./constants";
-import {
-  httpImageUrlPattern,
-  imageMimeTypePattern,
-  mongoObjectIdPattern,
-} from "./patterns";
+import { httpImageUrlPattern, mongoObjectIdPattern } from "./patterns";
 
 export const mongoObjectIdSchema = z
   .string()
@@ -15,19 +10,10 @@ export const imageUrlSchema = z.url("Must be a valid URL");
 
 export const httpImageUrlSchema = z
   .string()
-  .regex(httpImageUrlPattern, "Invalid image URL");
-
-export const imageUploadSchema = z
-  .object({
-    fieldname: z.literal(IMAGE_FIELD_NAME),
-    mimetype: z.string().regex(imageMimeTypePattern, "File must be an image"),
-  })
-  .passthrough();
+  .refine((value) => httpImageUrlPattern.test(value), {
+    message: "validation.invalidValue",
+  });
 
 export const entityIdParamsSchema = z.object({
   id: mongoObjectIdSchema,
-});
-
-export const entityIdRequestSchema = z.object({
-  params: entityIdParamsSchema,
 });

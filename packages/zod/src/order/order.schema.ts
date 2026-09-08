@@ -30,17 +30,3 @@ export const orderCartParamsSchema = z.object({
   cartId: mongoObjectIdSchema,
 });
 export const orderParamsSchema = entityIdParamsSchema;
-
-export const createCashOrderRequestSchema = z.object({
-  body: createOrderSchema,
-  params: orderCartParamsSchema,
-});
-
-export const createCardOrderRequestSchema = z.object({
-  body: createOrderSchema,
-  params: orderCartParamsSchema,
-});
-
-export const orderParamsRequestSchema = z.object({
-  params: orderParamsSchema,
-});

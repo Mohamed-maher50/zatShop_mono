@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import {
   entityIdParamsSchema,
-  entityIdRequestSchema,
   httpImageUrlSchema,
   mongoObjectIdSchema,
 } from "../shared";
@@ -218,21 +217,11 @@ export const productFormSchema = z
   });
 
 export const createProductSchema = productSchema;
-export const updateProductSchema = z.object(productShape).partial();
+export const updateProductSchema = z
+  .object(productShape)
+  .partial()
+  .refine((product) => Object.keys(product).length > 0, {
+    message: "Provide at least one product field to update",
+  });
 
 export const productParamsSchema = entityIdParamsSchema;
-export const productParamsRequestSchema = entityIdRequestSchema;
-
-export const createProductRequestSchema = z.object({
-  body: createProductSchema,
-});
-
-export const updateProductRequestSchema = z
-  .object({
-    body: updateProductSchema,
-    params: productParamsSchema,
-  })
-  .refine(({ body }) => Object.keys(body).length > 0, {
-    message: "Provide at least one product field to update",
-    path: ["body"],
-  });

@@ -1,10 +1,6 @@
 import { z } from "zod";
 
-import {
-  entityIdParamsSchema,
-  entityIdRequestSchema,
-  mongoObjectIdSchema,
-} from "../shared";
+import { entityIdParamsSchema, mongoObjectIdSchema } from "../shared";
 
 export const subcategoryNameSchema = z
   .string()
@@ -23,30 +19,14 @@ export const subcategorySchema = z.object({
 });
 
 export const createSubcategorySchema = subcategorySchema;
-export const updateSubcategorySchema = subcategorySchema.partial();
+export const updateSubcategorySchema = subcategorySchema
+  .partial()
+  .refine((subcategory) => Object.keys(subcategory).length > 0, {
+    message: "Provide a subcategory name or category to update",
+  });
 
 export const subcategoryParamsSchema = entityIdParamsSchema;
-export const subcategoryParamsRequestSchema = entityIdRequestSchema;
 
 export const subcategoryParentParamsSchema = z.object({
   categoryId: mongoObjectIdSchema.optional(),
 });
-
-export const subcategoryParentParamsRequestSchema = z.object({
-  params: subcategoryParentParamsSchema,
-});
-
-export const createSubcategoryRequestSchema = z.object({
-  body: createSubcategorySchema,
-  params: subcategoryParentParamsSchema,
-});
-
-export const updateSubcategoryRequestSchema = z
-  .object({
-    body: updateSubcategorySchema,
-    params: subcategoryParamsSchema,
-  })
-  .refine(({ body }) => Object.keys(body).length > 0, {
-    message: "Provide a subcategory name or category to update",
-    path: ["body"],
-  });

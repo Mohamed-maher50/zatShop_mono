@@ -2,12 +2,8 @@
 
 import type React from "react";
 
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import Image from "next/image";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,16 +11,14 @@ import { Label } from "@/components/ui/label";
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
-import {
-  resetPasswordFormValues,
-  resetPasswordSchema,
-} from "@/schema/resetPasswordSchema";
+import type { ResetPasswordFormValues as resetPasswordFormValues } from "@repo/zod";
+import { resetPasswordFormSchema as resetPasswordSchema } from "@repo/zod";
 import { resetPassword } from "@/features/api";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import WithAuthIllustration from "../WithAuthIllustration";
 
-interface ResetPasswordFormProps extends React.HTMLAttributes<HTMLDivElement> {}
+type ResetPasswordFormProps = React.HTMLAttributes<HTMLDivElement>;
 
 export function ResetPasswordForm({
   className,
@@ -54,7 +48,7 @@ export function ResetPasswordForm({
         router.replace(AUTH_LINKS_ENUM.SIGNIN_PAGE);
         return "تم تغيير كلمة المرور بنجاح";
       },
-      error: (e) => {
+      error: () => {
         return "حدث خطأ، حاول مرة أخرى";
       },
     });

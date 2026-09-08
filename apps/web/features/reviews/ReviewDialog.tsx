@@ -1,5 +1,6 @@
 "use client";
-import { reviewFormValues, reviewSchema } from "@/schema/reviewSchema";
+import type { ReviewFormValues as reviewFormValues } from "@repo/zod";
+import { reviewFormSchema as reviewSchema } from "@repo/zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
@@ -22,16 +23,8 @@ import {
   FormControl,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Reviews } from "./api/api";
 import { Rating, RatingButton } from "@/components/ui/shadcn-io/rating";
 import {
   createReviewAction,
@@ -118,7 +111,12 @@ export function ReviewDialog({
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form
+            onSubmit={(event) => {
+              void form.handleSubmit(onSubmit)(event);
+            }}
+            className="space-y-4"
+          >
             {/* Rating */}
             <FormField
               control={form.control}
