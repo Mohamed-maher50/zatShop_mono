@@ -18,7 +18,7 @@ import {
 } from "../controllers/subCategoryController.js";
 import * as authController from "../controllers/authController.js";
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
-import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
+import { validate } from "../middlewares/requestValidation.js";
 
 // mergeParams: allow us to access parameters on other routers
 // ex: we access categoryId from category router
@@ -27,7 +27,7 @@ const router = express.Router({ mergeParams: true });
 router
   .route("/")
   .get(
-    zodValidatorMiddleware({ params: subcategoryParentParamsSchema }),
+    validate({ params: subcategoryParentParamsSchema }),
     createFilterObj,
     executeDeletedMiddleware,
     getSubCategories,
@@ -36,7 +36,7 @@ router
     authController.auth,
     authController.allowedTo("admin", "manager"),
     setCategoryIdBody,
-    zodValidatorMiddleware({
+    validate({
       body: createSubcategorySchema,
       params: subcategoryParentParamsSchema,
     }),
@@ -45,14 +45,11 @@ router
   );
 router
   .route("/:id")
-  .get(
-    zodValidatorMiddleware({ params: subcategoryParamsSchema }),
-    getSubCategory,
-  )
+  .get(validate({ params: subcategoryParamsSchema }), getSubCategory)
   .put(
     authController.auth,
     authController.allowedTo("admin", "manager"),
-    zodValidatorMiddleware({
+    validate({
       body: updateSubcategorySchema,
       params: subcategoryParamsSchema,
     }),
@@ -62,7 +59,7 @@ router
   .delete(
     authController.auth,
     authController.allowedTo("admin"),
-    zodValidatorMiddleware({ params: subcategoryParamsSchema }),
+    validate({ params: subcategoryParamsSchema }),
     deleteSubCategory,
   );
 export default router;

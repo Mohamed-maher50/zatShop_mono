@@ -35,6 +35,7 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "express-async-handler": "^1.2.0",
+    "express-zod-safe": "^3.2.1",
     "google-auth-library": "^11.0.2",
     "i18next": "^25.10.10",
     "i18next-http-middleware": "^3.9.8",
@@ -49,8 +50,7 @@
     "stripe": "^22.5.0",
     "toobusy-js": "^0.5.1",
     "uuid": "^14.0.2",
-    "zod": "4.4.3",
-    "zod-i18n-map": "^2.27.0"
+    "zod": "4.4.3"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
@@ -69,6 +69,7 @@
     "@types/toobusy-js": "^0.5.4",
     "eslint": "^10.9.1",
     "jest": "30.2.0",
+    "mongodb": "^7.6.0",
     "mongodb-memory-server": "^11.2.0",
     "nodemon": "^3.1.14",
     "prettier": "^3.9.6",

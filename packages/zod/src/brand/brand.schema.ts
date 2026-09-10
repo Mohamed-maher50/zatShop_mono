@@ -11,11 +11,11 @@ export const brandNameSchema = z
   .trim()
   .min(
     ENTITY_NAME_LIMITS.minimum,
-    `Brand name must be at least ${ENTITY_NAME_LIMITS.minimum} characters`,
+    `يجب ألا يقل اسم العلامة التجارية عن ${ENTITY_NAME_LIMITS.minimum} أحرف.`,
   )
   .max(
     ENTITY_NAME_LIMITS.maximum,
-    `Brand name must be at most ${ENTITY_NAME_LIMITS.maximum} characters`,
+    `يجب ألا يزيد اسم العلامة التجارية عن ${ENTITY_NAME_LIMITS.maximum} حرفًا.`,
   );
 
 export const brandImageSchema = imageUrlSchema;

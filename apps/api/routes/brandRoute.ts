@@ -18,16 +18,38 @@ import {
 } from "@repo/zod";
 import * as authController from "../controllers/authController.js";
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
-import {
-  hasObjectFields,
-  zodValidatorMiddleware,
-} from "../middlewares/zodValidatorMiddleware.js";
+import { attachSingleUploadToBody } from "../middlewares/attachUploadToBody.js";
+import { validate } from "../middlewares/requestValidation.js";
 import { imageFileSchema } from "../schemas/uploads/imageUpload.schema.js";
 
 const router = express.Router();
 
-const hasImage = (body: unknown, file: unknown): boolean =>
-  (hasObjectFields(body) && Boolean(body.image)) || Boolean(file);
+const createBrandRequestSchema = createBrandSchema
+  .partial({ image: true })
+  .extend({ uploadedFile: imageFileSchema.optional() })
+  .superRefine(({ image, uploadedFile }, context) => {
+    if (!image && !uploadedFile) {
+      context.addIssue({
+        code: "custom",
+        message: "صورة العلامة التجارية مطلوبة.",
+        path: ["image"],
+      });
+    }
+  })
+  .transform(({ uploadedFile: _uploadedFile, ...body }) => body);
+
+const updateBrandRequestSchema = updateBrandSchema
+  .extend({ uploadedFile: imageFileSchema.optional() })
+  .superRefine((body, context) => {
+    if (!body.image && !body.name && !body.uploadedFile) {
+      context.addIssue({
+        code: "custom",
+        message: "أدخل اسم العلامة التجارية أو صورتها لتحديثها.",
+        path: ["_form"],
+      });
+    }
+  })
+  .transform(({ uploadedFile: _uploadedFile, ...body }) => body);
 
 router
   .route("/")
@@ -36,18 +58,8 @@ router
     authController.auth,
     authController.allowedTo("admin", "manager"),
     uploadBrandImage,
-    zodValidatorMiddleware(
-      {
-        body: createBrandSchema.partial({ image: true }),
-        file: imageFileSchema.optional(),
-      },
-      {
-        validate: ({ body, file }) =>
-          hasImage(body, file)
-            ? undefined
-            : { field: "image", message: "Brand image is required" },
-      },
-    ),
+    attachSingleUploadToBody,
+    validate({ body: createBrandRequestSchema }),
     setBrandSlug,
     resizeImage,
     createBrand,
@@ -56,27 +68,13 @@ router
 // router.use(idValidation);
 router
   .route("/:id")
-  .get(zodValidatorMiddleware({ params: brandParamsSchema }), getBrand)
+  .get(validate({ params: brandParamsSchema }), getBrand)
   .put(
     authController.auth,
     authController.allowedTo("admin", "manager"),
     uploadBrandImage,
-    zodValidatorMiddleware(
-      {
-        body: updateBrandSchema,
-        file: imageFileSchema.optional(),
-        params: brandParamsSchema,
-      },
-      {
-        validate: ({ body, file }) =>
-          hasObjectFields(body) || file
-            ? undefined
-            : {
-                field: "_form",
-                message: "Provide a brand name or image to update",
-              },
-      },
-    ),
+    attachSingleUploadToBody,
+    validate({ body: updateBrandRequestSchema, params: brandParamsSchema }),
     setBrandSlug,
     resizeImage,
     updateBrand,
@@ -84,7 +82,7 @@ router
   .delete(
     authController.auth,
     authController.allowedTo("admin"),
-    zodValidatorMiddleware({ params: brandParamsSchema }),
+    validate({ params: brandParamsSchema }),
     deleteBrand,
   );
 

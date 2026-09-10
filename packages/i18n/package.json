@@ -21,9 +21,6 @@
     "lint": "eslint \"src/**/*.ts\" --max-warnings 0",
     "test": "node --test dist/**/*.test.js"
   },
-  "dependencies": {
-    "zod": "4.4.3"
-  },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",

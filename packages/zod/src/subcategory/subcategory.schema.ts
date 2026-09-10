@@ -5,12 +5,12 @@ import { entityIdParamsSchema, mongoObjectIdSchema } from "../shared";
 export const subcategoryNameSchema = z
   .string()
   .trim()
-  .min(2, "Subcategory name is required")
-  .max(32, "Subcategory name must be at most 32 characters");
+  .min(2, "اسم الفئة الفرعية مطلوب.")
+  .max(32, "يجب ألا يزيد اسم الفئة الفرعية عن 32 حرفًا.");
 
 export const subcategoryCategorySchema = z
   .string()
-  .min(1, "Please select a category")
+  .min(1, "يرجى اختيار فئة.")
   .pipe(mongoObjectIdSchema);
 
 export const subcategorySchema = z.object({
@@ -22,7 +22,7 @@ export const createSubcategorySchema = subcategorySchema;
 export const updateSubcategorySchema = subcategorySchema
   .partial()
   .refine((subcategory) => Object.keys(subcategory).length > 0, {
-    message: "Provide a subcategory name or category to update",
+    message: "يجب إدخال اسم الفئة الفرعية أو الفئة لتحديثه.",
   });
 
 export const subcategoryParamsSchema = entityIdParamsSchema;

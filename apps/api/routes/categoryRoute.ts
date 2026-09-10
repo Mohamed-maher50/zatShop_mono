@@ -17,17 +17,39 @@ import {
   updateCategory,
   uploadCategoryImage,
 } from "../controllers/categoryController.js";
-import {
-  hasObjectFields,
-  zodValidatorMiddleware,
-} from "../middlewares/zodValidatorMiddleware.js";
+import { attachSingleUploadToBody } from "../middlewares/attachUploadToBody.js";
+import { validate } from "../middlewares/requestValidation.js";
 import { imageFileSchema } from "../schemas/uploads/imageUpload.schema.js";
 import subCategoryRoute from "./subCategoryRoute.js";
 
 const router = express.Router();
 
-const hasImage = (body: unknown, file: unknown): boolean =>
-  (hasObjectFields(body) && Boolean(body.image)) || Boolean(file);
+const createCategoryRequestSchema = createCategorySchema
+  .partial({ image: true })
+  .extend({ uploadedFile: imageFileSchema.optional() })
+  .superRefine(({ image, uploadedFile }, context) => {
+    if (!image && !uploadedFile) {
+      context.addIssue({
+        code: "custom",
+        message: "صورة الفئة مطلوبة.",
+        path: ["image"],
+      });
+    }
+  })
+  .transform(({ uploadedFile: _uploadedFile, ...body }) => body);
+
+const updateCategoryRequestSchema = updateCategorySchema
+  .extend({ uploadedFile: imageFileSchema.optional() })
+  .superRefine((body, context) => {
+    if (!body.image && !body.name && !body.uploadedFile) {
+      context.addIssue({
+        code: "custom",
+        message: "أدخل اسم الفئة أو صورتها لتحديثها.",
+        path: ["_form"],
+      });
+    }
+  })
+  .transform(({ uploadedFile: _uploadedFile, ...body }) => body);
 
 router.use("/:categoryId/subcategories", subCategoryRoute);
 
@@ -38,18 +60,8 @@ router
     authController.auth,
     authController.allowedTo("admin", "manager"),
     uploadCategoryImage,
-    zodValidatorMiddleware(
-      {
-        body: createCategorySchema.partial({ image: true }),
-        file: imageFileSchema.optional(),
-      },
-      {
-        validate: ({ body, file }) =>
-          hasImage(body, file)
-            ? undefined
-            : { field: "image", message: "Category image is required" },
-      },
-    ),
+    attachSingleUploadToBody,
+    validate({ body: createCategoryRequestSchema }),
     setCategorySlug,
     resizeImage,
     createCategory,
@@ -58,27 +70,16 @@ router
 
 router
   .route("/:id")
-  .get(zodValidatorMiddleware({ params: categoryParamsSchema }), getCategory)
+  .get(validate({ params: categoryParamsSchema }), getCategory)
   .put(
     authController.auth,
     authController.allowedTo("admin", "manager"),
     uploadCategoryImage,
-    zodValidatorMiddleware(
-      {
-        body: updateCategorySchema,
-        file: imageFileSchema.optional(),
-        params: categoryParamsSchema,
-      },
-      {
-        validate: ({ body, file }) =>
-          hasObjectFields(body) || file
-            ? undefined
-            : {
-                field: "_form",
-                message: "Provide a category name or image to update",
-              },
-      },
-    ),
+    attachSingleUploadToBody,
+    validate({
+      body: updateCategoryRequestSchema,
+      params: categoryParamsSchema,
+    }),
     setCategorySlug,
     resizeImage,
     updateCategory,
@@ -86,7 +87,7 @@ router
   .delete(
     authController.auth,
     authController.allowedTo("admin"),
-    zodValidatorMiddleware({ params: categoryParamsSchema }),
+    validate({ params: categoryParamsSchema }),
     deleteCategory,
   );
 

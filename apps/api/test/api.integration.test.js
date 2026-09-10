@@ -139,9 +139,9 @@ describe("application boundaries", () => {
       .get("/api/v1/does-not-exist")
       .expect(400);
 
-    expect(rootResponse.body.message).toMatch(/^server is running in PORT: /);
+    expect(rootResponse.body.message).toMatch(/^الخادم يعمل على المنفذ: /);
     expect(missingRouteResponse.body).toMatchObject({
-      message: "Can't find this route: /api/v1/does-not-exist",
+      message: "تعذر العثور على المسار: /api/v1/does-not-exist",
       status: "fail",
     });
   });

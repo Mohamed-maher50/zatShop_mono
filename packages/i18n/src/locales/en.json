@@ -38,6 +38,11 @@
     "startsWith": "Must start with {{prefix}}.",
     "tooBig": "Must be at most {{maximum}} {{unit}}.",
     "tooSmall": "Must be at least {{minimum}} {{unit}}.",
-    "unrecognizedKeys": "Contains unrecognized fields: {{keys}}."
+    "unrecognizedKeys": "Contains unrecognized fields: {{keys}}.",
+    "characters": "characters",
+    "bytes": "bytes",
+    "string": "text",
+    "number": "number",
+    "items": "items"
   }
 }

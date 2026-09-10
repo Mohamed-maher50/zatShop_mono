@@ -9,7 +9,7 @@ import {
   signup,
   verifyPasswordResetCode,
 } from "../controllers/authController.js";
-import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
+import { validate } from "../middlewares/requestValidation.js";
 import {
   forgotPasswordSchema,
   googleAuthenticationSchema,
@@ -21,32 +21,28 @@ import {
 
 const router = express.Router();
 
-router.post(
-  "/google",
-  zodValidatorMiddleware({ body: googleAuthenticationSchema }),
-  google,
-);
+router.post("/google", validate({ body: googleAuthenticationSchema }), google);
 router.post(
   "/signup",
-  zodValidatorMiddleware({ body: signupSchema }),
+  validate({ body: signupSchema }),
   setSignupSlug,
   ensureSignupEmailAvailable,
   signup,
 );
-router.post("/login", zodValidatorMiddleware({ body: loginSchema }), login);
+router.post("/login", validate({ body: loginSchema }), login);
 router.post(
   "/forgotPasswords",
-  zodValidatorMiddleware({ body: forgotPasswordSchema }),
+  validate({ body: forgotPasswordSchema }),
   forgotPassword,
 );
 router.post(
   "/verifyResetCode",
-  zodValidatorMiddleware({ body: verifyResetCodeSchema }),
+  validate({ body: verifyResetCodeSchema }),
   verifyPasswordResetCode,
 );
 router.put(
   "/resetPassword",
-  zodValidatorMiddleware({ body: resetPasswordSchema }),
+  validate({ body: resetPasswordSchema }),
   resetPassword,
 );
 

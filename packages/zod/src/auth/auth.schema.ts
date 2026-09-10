@@ -4,38 +4,41 @@ import { egyptianPhoneSchema, userEmailSchema, userNameSchema } from "../user";
 
 export const authPasswordSchema = z
   .string()
-  .min(8, "Password must be at least 8 characters")
-  .max(128, "Password must be at most 128 characters")
+  .min(8, "يجب ألا تقل كلمة المرور عن 8 أحرف.")
+  .max(128, "يجب ألا تزيد كلمة المرور عن 128 حرفًا.")
   .refine(
     (value) => /[a-z]/.test(value),
-    "Password must contain a lowercase letter",
+    "يجب أن تحتوي كلمة المرور على حرف إنجليزي صغير.",
   )
   .refine(
     (value) => /[A-Z]/.test(value),
-    "Password must contain an uppercase letter",
+    "يجب أن تحتوي كلمة المرور على حرف إنجليزي كبير.",
   )
-  .refine((value) => /[0-9]/.test(value), "Password must contain a number")
+  .refine((value) => /[0-9]/.test(value), "يجب أن تحتوي كلمة المرور على رقم.")
   .refine(
     (value) => /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(value),
-    "Password must contain a special character",
+    "يجب أن تحتوي كلمة المرور على رمز خاص.",
   )
-  .refine((value) => !/\s/.test(value), "Password cannot contain spaces");
+  .refine(
+    (value) => !/\s/.test(value),
+    "لا يمكن أن تحتوي كلمة المرور على مسافات.",
+  );
 
 export const loginPasswordSchema = z
   .string()
-  .min(6, "Password must be at least 6 characters")
-  .max(128, "Password must be at most 128 characters");
+  .min(6, "يجب ألا تقل كلمة المرور عن 6 أحرف.")
+  .max(128, "يجب ألا تزيد كلمة المرور عن 128 حرفًا.");
 
 export const authPhoneSchema = z.union([egyptianPhoneSchema, z.literal("")]);
 
 export const signupNameSchema = userNameSchema
   .refine(
     (value) => value.split(" ").filter(Boolean).length >= 2,
-    "Please enter your full name (first and last name)",
+    "يرجى إدخال الاسم الأول واسم العائلة.",
   )
   .refine(
     (value) => /^[a-zA-Z\u0600-\u06FF\s'-]+$/.test(value),
-    "Name can only contain letters, spaces, hyphens, and apostrophes",
+    "يجب أن يحتوي الاسم على أحرف ومسافات وشرطات وعلامة اقتباس مفردة فقط.",
   );
 
 export const signupSchema = z
@@ -47,8 +50,7 @@ export const signupSchema = z
     phone: authPhoneSchema.optional(),
   })
   .refine(({ password, passwordConfirm }) => password === passwordConfirm, {
-    message:
-      "Passwords don't match. Please make sure both passwords are identical",
+    message: "كلمتا المرور غير متطابقتين. يرجى التأكد من تطابقهما.",
     path: ["passwordConfirm"],
   })
   .refine(
@@ -64,7 +66,7 @@ export const signupSchema = z
       );
     },
     {
-      message: "Password should not contain your name or email",
+      message: "لا يجب أن تحتوي كلمة المرور على اسمك أو بريدك الإلكتروني.",
       path: ["password"],
     },
   );
@@ -81,7 +83,7 @@ export const forgotPasswordSchema = z.object({
 
 export const verificationCodeSchema = z
   .string()
-  .regex(/^\d{6}$/, "OTP must be exactly 6 digits");
+  .regex(/^\d{6}$/, "يجب أن يتكوّن رمز التحقق من 6 أرقام بالضبط.");
 
 export const verifyResetCodeSchema = z.object({
   resetCode: verificationCodeSchema,
@@ -96,7 +98,7 @@ export const resetPasswordSchema = z
   .refine(
     ({ newPassword, passwordConfirm }) => newPassword === passwordConfirm,
     {
-      message: "Password confirmation does not match",
+      message: "تأكيد كلمة المرور غير متطابق.",
       path: ["passwordConfirm"],
     },
   );
@@ -109,11 +111,11 @@ export const resetPasswordFormSchema = z
   .refine(
     ({ newPassword, passwordConfirm }) => newPassword === passwordConfirm,
     {
-      message: "Password confirmation does not match",
+      message: "تأكيد كلمة المرور غير متطابق.",
       path: ["passwordConfirm"],
     },
   );
 
 export const googleAuthenticationSchema = z.object({
-  id_token: z.string().trim().min(1, "ID token is required"),
+  id_token: z.string().trim().min(1, "رمز تعريف Google مطلوب."),
 });

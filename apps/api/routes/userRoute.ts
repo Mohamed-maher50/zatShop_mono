@@ -19,7 +19,7 @@ import {
 } from "../controllers/userController.js";
 import * as authController from "../controllers/authController.js";
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
-import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
+import { validate } from "../middlewares/requestValidation.js";
 import {
   createUserSchema,
   updateLoggedUserSchema,
@@ -33,7 +33,7 @@ const router = express.Router();
 router.put(
   "/changeMyPassword",
   authController.auth,
-  zodValidatorMiddleware({ body: userPasswordChangeSchema }),
+  validate({ body: userPasswordChangeSchema }),
   ensureLoggedUserCurrentPassword,
   updateLoggedUserPassword,
 );
@@ -41,7 +41,7 @@ router.put(
 router.put(
   "/updateMe",
   authController.auth,
-  zodValidatorMiddleware({ body: updateLoggedUserSchema }),
+  validate({ body: updateLoggedUserSchema }),
   setUserSlug,
   ensureLoggedUserEmailAvailable,
   updateLoggedUserData,
@@ -51,7 +51,7 @@ router.get(
   "/getMe",
   authController.auth,
   getLoggedUserData,
-  zodValidatorMiddleware({ params: userParamsSchema }),
+  validate({ params: userParamsSchema }),
   executeDeletedMiddleware,
   getUser,
 );
@@ -60,7 +60,7 @@ router.delete("/deleteMe", authController.auth, deleteLoggedUser);
 
 router.put(
   "/change-password/:id",
-  zodValidatorMiddleware({
+  validate({
     body: userPasswordChangeSchema,
     params: userParamsSchema,
   }),
@@ -74,7 +74,7 @@ router
   .post(
     authController.auth,
     authController.allowedTo("admin"),
-    zodValidatorMiddleware({ body: createUserSchema }),
+    validate({ body: createUserSchema }),
     setUserSlug,
     ensureNewUserEmailAvailable,
     createUser,
@@ -85,13 +85,13 @@ router
   .get(
     authController.auth,
     authController.allowedTo("admin"),
-    zodValidatorMiddleware({ params: userParamsSchema }),
+    validate({ params: userParamsSchema }),
     getUser,
   )
   .put(
     authController.auth,
     authController.allowedTo("admin"),
-    zodValidatorMiddleware({
+    validate({
       body: updateUserSchema,
       params: userParamsSchema,
     }),
@@ -102,7 +102,7 @@ router
   .delete(
     authController.auth,
     authController.allowedTo("admin"),
-    zodValidatorMiddleware({ params: userParamsSchema }),
+    validate({ params: userParamsSchema }),
     deleteUser,
   );
 

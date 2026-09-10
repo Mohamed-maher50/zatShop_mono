@@ -9,8 +9,8 @@ import {
 export const categoryNameSchema = z
   .string()
   .trim()
-  .min(ENTITY_NAME_LIMITS.minimum)
-  .max(ENTITY_NAME_LIMITS.maximum);
+  .min(ENTITY_NAME_LIMITS.minimum, "يجب ألا يقل اسم الفئة عن 3 أحرف.")
+  .max(ENTITY_NAME_LIMITS.maximum, "يجب ألا يزيد اسم الفئة عن 32 حرفًا.");
 
 export const categorySchema = z.object({
   name: categoryNameSchema,

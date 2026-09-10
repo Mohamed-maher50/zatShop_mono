@@ -8,18 +8,18 @@ export const cartVariantSkuSchema = z
   .trim()
   .regex(
     productVariantSkuPattern,
-    "Invalid SKU format. Expected format: PROD-XXXXXXXXXX (uppercase letters and numbers)",
+    "صيغة رمز SKU غير صالحة. الصيغة المتوقعة: PROD-XXXXXXXXXX (أحرف إنجليزية كبيرة وأرقام).",
   );
 
 export const cartQuantitySchema = z
   .number()
-  .int("Quantity must be a positive integer")
-  .min(1, "Quantity must be a positive integer");
+  .int("يجب أن تكون الكمية عددًا صحيحًا موجبًا.")
+  .min(1, "يجب أن تكون الكمية عددًا صحيحًا موجبًا.");
 
 export const cartProductIdSchema = mongoObjectIdSchema;
 export const cartCouponNameSchema = couponNameSchema.min(
   3,
-  "Coupon code must be at least 3 characters",
+  "يجب ألا يقل رمز الكوبون عن 3 أحرف.",
 );
 
 export const cartAddItemSchema = z.object({

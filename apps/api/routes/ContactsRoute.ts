@@ -1,7 +1,7 @@
 import express from "express";
 
 import * as authController from "../controllers/authController.js";
-import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
+import { validate } from "../middlewares/requestValidation.js";
 import {
   contactParamsSchema,
   contactStatusSchema,
@@ -18,9 +18,7 @@ import {
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
 const router = express.Router();
 
-router
-  .route("/")
-  .post(zodValidatorMiddleware({ body: createContactSchema }), createContact);
+router.route("/").post(validate({ body: createContactSchema }), createContact);
 
 router.use(authController.auth, authController.allowedTo("admin", "manager"));
 
@@ -28,23 +26,20 @@ router.route("/").get(executeDeletedMiddleware, getContacts);
 
 router
   .route("/:id")
-  .get(zodValidatorMiddleware({ params: contactParamsSchema }), getContact)
+  .get(validate({ params: contactParamsSchema }), getContact)
   .put(
-    zodValidatorMiddleware({
+    validate({
       body: updateContactSchema,
       params: contactParamsSchema,
     }),
     updateContact,
   )
-  .delete(
-    zodValidatorMiddleware({ params: contactParamsSchema }),
-    deleteContact,
-  );
+  .delete(validate({ params: contactParamsSchema }), deleteContact);
 
 router.patch(
   "/:id/toggle-status",
   authController.allowedTo("admin", "manager"),
-  zodValidatorMiddleware({
+  validate({
     body: contactStatusSchema,
     params: contactParamsSchema,
   }),

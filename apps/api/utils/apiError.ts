@@ -16,4 +16,13 @@ export class ApiError extends Error {
   }
 }
 
+export class ApiValidationError extends ApiError {
+  errors = [];
+  public constructor(message: string, statusCode: number) {
+    super(message, statusCode);
+    this.name = "ApiValidationError";
+    Object.setPrototypeOf(this, ApiError.prototype);
+  }
+}
+
 export default ApiError;

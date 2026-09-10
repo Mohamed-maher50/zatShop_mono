@@ -3,14 +3,47 @@ import type { ErrorRequestHandler, Request, Response } from "express";
 import { MulterError } from "multer";
 
 import { isDevelopmentEnvironment } from "../config/env.js";
-import { ApiError } from "../utils/apiError.js";
-import mongoose, { MongooseError } from "mongoose";
-
+import { ApiError, ApiValidationError } from "../utils/apiError.js";
+import mongoose from "mongoose";
+import type { TFunction } from "i18next";
+const { MongoServerError } = mongoose.mongo;
 interface ErrorMetadata extends Error {
   code?: unknown;
   statusCode?: unknown;
 }
+const ERRORS_MESSAGES_MAP: Record<
+  string,
+  {
+    i18n: boolean;
+    value: string;
+  }
+> = {
+  JsonWebTokenError: {
+    i18n: true,
+    value: "errors.invalidToken",
+  },
+  TokenExpiredError: {
+    value: "errors.expiredToken",
+    i18n: true,
+  },
+  ValidationError: {
+    value: "errors.validation",
+    i18n: true,
+  },
+};
 
+const getErrorMessageMap = <Err extends Error>(
+  err: Err,
+  i18n: TFunction,
+): string => {
+  const errorMessage = ERRORS_MESSAGES_MAP[err.name];
+
+  if (!errorMessage.i18n && errorMessage.value) return err.name || "حدث خطاء";
+
+  if (errorMessage.i18n) return i18n(errorMessage.value) || errorMessage.value;
+
+  return errorMessage.value;
+};
 const getStatusCode = (error: unknown): number => {
   if (error instanceof ApiError) {
     return error.statusCode;
@@ -38,10 +71,11 @@ const handleDuplicateFieldsDatabaseError = (
   return new ApiError(request.t("errors.duplicateField", { value }), 400);
 };
 
-const normalizeError = (error: unknown, request: Request): ApiError => {
-  if (error instanceof ApiError) {
-    return error;
-  }
+const normalizeError = (
+  error: unknown,
+  request: Request,
+): ApiError | ApiValidationError => {
+  if (error instanceof ApiError) return error;
 
   if (error instanceof MulterError) {
     const message =
@@ -52,33 +86,18 @@ const normalizeError = (error: unknown, request: Request): ApiError => {
     return new ApiError(message, 400);
   }
 
-  if (error instanceof MongooseError) {
-    console.log("Validation errors:", error);
-  }
-  // console.log(error);
-  // if (error instanceof MongooseError) {
-  //   console.log(error.message);
-  //   console.log(error.stack);
-  //   console.log(error.name);
-  // }
-
-  if (error instanceof Error) {
+  if (
+    error instanceof mongoose.Error &&
+    error.cause instanceof MongoServerError
+  ) {
     const { code } = error as ErrorMetadata;
     if (code === 11000) {
-      console.log("Duplicate field error:", error.message);
+      const path = Object.keys(error.cause.keyValue ?? {})[0];
+
       return handleDuplicateFieldsDatabaseError(error, request);
     }
-
-    if (error.name === "ValidationError") {
-      return new ApiError(error.message, 400);
-    }
-    if (error.name === "JsonWebTokenError") {
-      return new ApiError(request.t("errors.invalidToken"), 401);
-    }
-
-    if (error.name === "TokenExpiredError") {
-      return new ApiError(request.t("errors.expiredToken"), 401);
-    }
+    const responseApiErrorMessage = getErrorMessageMap(error, request.t);
+    return new ApiError(responseApiErrorMessage, 400);
   }
 
   return new ApiError(getErrorMessage(error, request), getStatusCode(error));

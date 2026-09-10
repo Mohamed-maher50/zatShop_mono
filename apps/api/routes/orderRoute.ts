@@ -10,7 +10,7 @@ import {
   updateOrderToDelivered,
   updateOrderToPaid,
 } from "../controllers/orderService.js";
-import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
+import { validate } from "../middlewares/requestValidation.js";
 import {
   createOrderSchema,
   orderCartParamsSchema,
@@ -22,7 +22,7 @@ router.use(authController.auth);
 
 router.post(
   "/checkout-session/:cartId",
-  zodValidatorMiddleware({
+  validate({
     body: createOrderSchema,
     params: orderCartParamsSchema,
   }),
@@ -31,7 +31,7 @@ router.post(
 
 router.route("/:cartId").post(
   authController.allowedTo("user", "admin"),
-  zodValidatorMiddleware({
+  validate({
     body: createOrderSchema,
     params: orderCartParamsSchema,
   }),
@@ -50,18 +50,18 @@ router
   .route("/:id")
   .get(
     authController.allowedTo("user", "admin", "manager"),
-    zodValidatorMiddleware({ params: orderParamsSchema }),
+    validate({ params: orderParamsSchema }),
     getSpecificOrder,
   );
 
 router.patch(
   "/:id/pay",
-  zodValidatorMiddleware({ params: orderParamsSchema }),
+  validate({ params: orderParamsSchema }),
   updateOrderToPaid,
 );
 router.patch(
   "/:id/deliver",
-  zodValidatorMiddleware({ params: orderParamsSchema }),
+  validate({ params: orderParamsSchema }),
   updateOrderToDelivered,
 );
 

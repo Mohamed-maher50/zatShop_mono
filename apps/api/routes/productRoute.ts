@@ -16,7 +16,7 @@ import {
   validateProductRelations,
 } from "../controllers/productController.js";
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
-import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
+import { validate } from "../middlewares/requestValidation.js";
 import reviewRoute from "./reviewRoute.js";
 
 const router = express.Router();
@@ -32,7 +32,7 @@ router
   .post(
     authController.auth,
     authController.allowedTo("admin", "manager"),
-    zodValidatorMiddleware({ body: createProductSchema }),
+    validate({ body: createProductSchema }),
     setProductSlug,
     validateProductRelations,
     createProduct,
@@ -41,11 +41,11 @@ router
 // router.use(idValidation);
 router
   .route("/:id")
-  .get(zodValidatorMiddleware({ params: productParamsSchema }), getProduct)
+  .get(validate({ params: productParamsSchema }), getProduct)
   .put(
     authController.auth,
     authController.allowedTo("admin", "manager"),
-    zodValidatorMiddleware({
+    validate({
       body: updateProductSchema,
       params: productParamsSchema,
     }),
@@ -55,7 +55,7 @@ router
   .delete(
     authController.auth,
     authController.allowedTo("admin"),
-    zodValidatorMiddleware({ params: productParamsSchema }),
+    validate({ params: productParamsSchema }),
     deleteProduct,
   );
 

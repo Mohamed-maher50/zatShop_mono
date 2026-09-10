@@ -4,14 +4,14 @@ import { httpImageUrlPattern, mongoObjectIdPattern } from "./patterns";
 
 export const mongoObjectIdSchema = z
   .string()
-  .regex(mongoObjectIdPattern, "Invalid ID format");
+  .regex(mongoObjectIdPattern, "صيغة المعرّف غير صالحة.");
 
-export const imageUrlSchema = z.url("Must be a valid URL");
+export const imageUrlSchema = z.url("يجب إدخال رابط صالح.");
 
 export const httpImageUrlSchema = z
   .string()
   .refine((value) => httpImageUrlPattern.test(value), {
-    message: "validation.invalidValue",
+    message: "يجب إدخال رابط صورة صالح.",
   });
 
 export const entityIdParamsSchema = z.object({

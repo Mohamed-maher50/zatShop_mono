@@ -4,7 +4,7 @@ export const MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 export const imageMimeTypeSchema = z
   .string()
-  .startsWith("image/", "File must be an image");
+  .startsWith("image/", "يجب أن يكون الملف صورة.");
 
 export const createImageFileSchema = (fieldName: string) =>
   z
@@ -13,12 +13,12 @@ export const createImageFileSchema = (fieldName: string) =>
       encoding: z.string(),
       fieldname: z.literal(fieldName),
       mimetype: imageMimeTypeSchema,
-      originalname: z.string().min(1, "File name is required"),
+      originalname: z.string().min(1, "اسم الملف مطلوب."),
       size: z
         .number()
         .int()
-        .positive("File cannot be empty")
-        .max(MAX_IMAGE_UPLOAD_BYTES, "Image must be 5 MB or smaller"),
+        .positive("لا يمكن أن يكون الملف فارغًا.")
+        .max(MAX_IMAGE_UPLOAD_BYTES, "يجب ألا يتجاوز حجم الصورة 5 ميجابايت."),
     })
     .passthrough();
 
