@@ -10,5 +10,150 @@
   },
   "server": {
     "running": "server is running in PORT: {{port}}"
+  },
+  "validation": {
+    "invalidValue": "Invalid value: {{value}}.",
+    "brand": {
+      "name": {
+        "minLength": "Brand name must be at least 3 characters.",
+        "maxLength": "Brand name must not exceed 32 characters."
+      }
+    },
+    "cart": {
+      "item": {
+        "product": { "required": "A product is required for each cart item." },
+        "variantSku": { "required": "A variant SKU is required." },
+        "title": { "required": "A cart item title is required." },
+        "variant": {
+          "sku": { "required": "A variant SKU is required." },
+          "attributes": { "required": "Variant attributes are required." }
+        },
+        "quantity": {
+          "required": "Cart item quantity is required.",
+          "min": "Cart item quantity must be at least 1."
+        },
+        "subtotal": { "required": "Cart item subtotal is required." },
+        "price": { "required": "Cart item price is required." }
+      }
+    },
+    "category": {
+      "name": {
+        "required": "Category name is required.",
+        "minLength": "Category name must be at least 3 characters.",
+        "maxLength": "Category name must not exceed 32 characters."
+      }
+    },
+    "contact": {
+      "name": { "required": "Name is required." },
+      "email": { "required": "Email is required." },
+      "subject": {
+        "required": "Contact subject is required.",
+        "invalid": "Contact subject is invalid."
+      },
+      "message": { "required": "Contact message is required." },
+      "status": { "invalid": "Contact status is invalid." }
+    },
+    "coupon": {
+      "name": { "required": "Coupon name is required." },
+      "expire": { "required": "Coupon expiration date is required." },
+      "discount": { "required": "Coupon discount is required." }
+    },
+    "order": {
+      "user": { "required": "An order must belong to a user." },
+      "shippingAddress": {
+        "phone": { "required": "Shipping phone number is required." },
+        "city": { "required": "Shipping city is required." },
+        "governorate": { "required": "Shipping governorate is required." },
+        "firstName": { "required": "Shipping first name is required." },
+        "lastName": { "required": "Shipping last name is required." }
+      },
+      "paymentMethodType": { "invalid": "Payment method must be cash or card." }
+    },
+    "pointsTransaction": {
+      "amount": { "min": "Points amount cannot be negative." },
+      "type": { "invalid": "Points transaction type is invalid." },
+      "status": { "invalid": "Points transaction status is invalid." }
+    },
+    "product": {
+      "title": {
+        "required": "Product title is required.",
+        "minLength": "Product title must be at least 3 characters.",
+        "maxLength": "Product title must not exceed 100 characters."
+      },
+      "slug": { "required": "Product slug is required." },
+      "description": {
+        "required": "Product description is required.",
+        "maxLength": "Product description must not exceed 2,000 characters."
+      },
+      "imageCover": {
+        "required": "Product cover image is required.",
+        "url": { "required": "Product cover image URL is required." }
+      },
+      "category": { "required": "Product category is required." },
+      "ratingsAverage": {
+        "min": "Average rating must be at least 1.",
+        "max": "Average rating must not exceed 5."
+      },
+      "images": { "url": { "required": "Product image URL is required." } },
+      "options": {
+        "required": "At least one product option is required.",
+        "namesInvalid": "Option names must be unique and cannot be empty.",
+        "valuesInvalid": "Each option must contain unique, non-empty values.",
+        "name": { "required": "Product option name is required." },
+        "type": { "invalid": "Product option type is invalid." },
+        "values": { "required": "Product option values are required." }
+      },
+      "variants": {
+        "attributesIncomplete": "Each variant must define one value for every option.",
+        "attributesInvalid": "Variant attributes must match the declared option values.",
+        "duplicateAttributes": "Duplicate variant attribute combination.",
+        "attributes": { "required": "Variant attributes are required." }
+      },
+      "variant": {
+        "sku": { "required": "Variant SKU is required." },
+        "attributes": { "required": "Variant attributes are required." },
+        "price": {
+          "required": "Variant price is required.",
+          "min": "Variant price cannot be negative."
+        },
+        "priceAfterDiscount": {
+          "min": "Discounted price cannot be negative.",
+          "lessThanPrice": "Discounted price must be less than the original price."
+        },
+        "stock": {
+          "required": "Variant stock is required.",
+          "min": "Variant stock cannot be negative."
+        },
+        "images": { "url": { "required": "Variant image URL is required." } }
+      }
+    },
+    "review": {
+      "review": { "required": "Review text is required." },
+      "rating": {
+        "min": "Rating must be at least 1.",
+        "max": "Rating must not exceed 5."
+      },
+      "user": { "required": "A review must belong to a user." },
+      "product": { "required": "A review must belong to a product." }
+    },
+    "subCategory": {
+      "name": {
+        "minLength": "Subcategory name must be at least 2 characters.",
+        "maxLength": "Subcategory name must not exceed 32 characters."
+      },
+      "category": { "required": "A subcategory must belong to a category." }
+    },
+    "user": {
+      "name": { "required": "Name is required." },
+      "email": { "required": "Email is required." },
+      "role": { "invalid": "User role is invalid." },
+      "address": {
+        "phone": { "required": "Address phone number is required." },
+        "city": { "required": "Address city is required." },
+        "governorate": { "required": "Address governorate is required." },
+        "firstName": { "required": "Address first name is required." },
+        "lastName": { "required": "Address last name is required." }
+      }
+    }
   }
 }

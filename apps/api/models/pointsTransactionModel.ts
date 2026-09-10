@@ -17,15 +17,21 @@ const PointsTransactionSchema = new mongoose.Schema<PointsTransactionEntity>(
     amount: {
       type: Number,
       default: 0,
-      min: 0,
+      min: [0, "validation.pointsTransaction.amount.min"],
     },
     type: {
       type: String,
-      enum: ["EARN", "REDEEM", "EXPIRE", "REVERSAL"],
+      enum: {
+        values: ["EARN", "REDEEM", "EXPIRE", "REVERSAL"],
+        message: "validation.pointsTransaction.type.invalid",
+      },
     },
     status: {
       type: String,
-      enum: ["PENDING", "CONFIRMED", "CANCELLED"],
+      enum: {
+        values: ["PENDING", "CONFIRMED", "CANCELLED"],
+        message: "validation.pointsTransaction.status.invalid",
+      },
       default: "PENDING",
     },
     expiresAt: {

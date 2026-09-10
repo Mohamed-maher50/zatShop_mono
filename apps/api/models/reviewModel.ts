@@ -27,23 +27,23 @@ type ReviewQuery = Query<unknown, ReviewDocument>;
 const reviewSchema = new mongoose.Schema<ReviewEntity, ReviewModelStatic>(
   {
     review: {
-      required: [true, "review title required"],
+      required: [true, "validation.review.review.required"],
       type: String,
     },
     rating: {
-      max: 5,
-      min: 1,
+      max: [5, "validation.review.rating.max"],
+      min: [1, "validation.review.rating.min"],
       type: Number,
     },
     // Parent reference
     user: {
       ref: "User",
-      required: [true, "review must belong to user"],
+      required: [true, "validation.review.user.required"],
       type: Schema.ObjectId,
     },
     product: {
       ref: "Product",
-      required: [true, "review must belong to product"],
+      required: [true, "validation.review.product.required"],
       type: Schema.ObjectId,
     },
     isDeleted: {

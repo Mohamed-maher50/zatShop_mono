@@ -35,40 +35,44 @@ const CartItemSchema = new mongoose.Schema<CartItem>(
   {
     product: {
       ref: "Product",
-      required: true,
+      required: [true, "validation.cart.item.product.required"],
       type: Schema.ObjectId,
     },
     variantSku: {
-      required: [true, "Variant SKU is required"],
+      required: [true, "validation.cart.item.variantSku.required"],
       type: String,
     },
     title: {
-      required: true,
+      required: [true, "validation.cart.item.title.required"],
       type: String,
     },
     image: String,
     variant: {
       sku: {
-        required: true,
+        required: [true, "validation.cart.item.variant.sku.required"],
         trim: true,
         type: String,
         uppercase: true,
       },
-      attributes: { of: String, required: true, type: Map },
+      attributes: {
+        of: String,
+        required: [true, "validation.cart.item.variant.attributes.required"],
+        type: Map,
+      },
     },
     quantity: {
       default: 1,
-      min: [1, "Quantity must be at least 1"],
-      required: true,
+      min: [1, "validation.cart.item.quantity.min"],
+      required: [true, "validation.cart.item.quantity.required"],
       type: Number,
     },
     subtotal: {
-      required: true,
+      required: [true, "validation.cart.item.subtotal.required"],
       type: Number,
     },
     // snapshot prices
     price: {
-      required: true,
+      required: [true, "validation.cart.item.price.required"],
       type: Number,
     },
     priceAfterDiscount: {

@@ -15,11 +15,11 @@ const categorySchema = new mongoose.Schema<Category>(
     image: String,
     name: {
       type: String,
-      maxlength: [32, "Too long category name"],
-      minlength: [3, "Too short category name"],
-      required: [true, "Category required"],
+      maxlength: [32, "validation.category.name.maxLength"],
+      minlength: [3, "validation.category.name.minLength"],
+      required: [true, "validation.category.name.required"],
       trim: true,
-      unique: [true, "Category must be unique"],
+      unique: true,
     },
     slug: {
       lowercase: true,

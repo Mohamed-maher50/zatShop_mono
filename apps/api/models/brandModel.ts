@@ -2,12 +2,15 @@ import mongoose from "mongoose";
 
 const brandSchema = new mongoose.Schema(
   {
+    _id: {
+      type: mongoose.Schema.Types.ObjectId,
+      cast: "validation.invalidValue",
+    },
     name: {
       type: String,
       trim: true,
-      unique: [true, "Brand must be unique"],
-      minlength: [3, "Too short brand name"],
-      maxlength: [32, "Too long brand name"],
+      minlength: [3, "validation.brand.name.minLength"],
+      maxlength: [32, "validation.brand.name.maxLength"],
     },
     slug: {
       type: String,
