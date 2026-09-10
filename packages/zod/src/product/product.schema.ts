@@ -181,7 +181,7 @@ const productShape = {
     .max(2000, "يجب ألا يزيد وصف المنتج عن 2000 حرف."),
   imageCover: productImageCoverSchema,
   images: z.array(productImageSchema).min(1, "يجب إدخال صورة واحدة على الأقل."),
-  isFreeShipping: z.boolean().optional(),
+  isFreeShipping: z.coerce.boolean().optional(),
   options: z
     .array(productOptionSchema)
     .min(1, "يجب إدخال خيار واحد على الأقل."),
