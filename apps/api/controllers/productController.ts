@@ -9,7 +9,7 @@ import * as factory from "./handlersFactory.js";
 import { ProductModel } from "../models/productModel.js";
 import { CategoryModel } from "../models/categoryModel.js";
 import SubCategory from "../models/subCategoryModel.js";
-import { ApiError } from "../utils/apiError.js";
+import { ApiError, ApiValidationError } from "../utils/apiError.js";
 
 interface ProductUploadFiles {
   imageCover?: Express.Multer.File[];
@@ -32,7 +32,7 @@ const multerStorage = multer.memoryStorage();
 
 // Filter to accept only images
 const multerFilter = (
-  _request: Request,
+  request: Request,
   file: Express.Multer.File,
   callback: multer.FileFilterCallback,
 ): void => {
@@ -41,7 +41,11 @@ const multerFilter = (
     return;
   }
 
-  callback(new ApiError("only images allowed", 400));
+  callback(
+    new ApiValidationError(request.t("errors.validation"), {
+      [file.fieldname]: ["Only image files are allowed"],
+    }),
+  );
 };
 
 const upload = multer({ fileFilter: multerFilter, storage: multerStorage });

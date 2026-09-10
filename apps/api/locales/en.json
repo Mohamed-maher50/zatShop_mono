@@ -2,9 +2,11 @@
   "errors": {
     "duplicateField": "Duplicate field value: {{value}}. Please use another value!",
     "expiredToken": "Expired Token. please login again",
+    "imageTooLarge": "Image must be 5 MB or smaller",
     "invalidToken": "Invalid Token. please login again",
     "routeNotFound": "Can't find this route: {{path}}",
-    "unexpected": "An unexpected error occurred"
+    "unexpected": "An unexpected error occurred",
+    "validation": "Request data is invalid."
   },
   "server": {
     "running": "server is running in PORT: {{port}}"
