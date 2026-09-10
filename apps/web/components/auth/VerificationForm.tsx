@@ -2,13 +2,11 @@
 
 import type React from "react";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 import {
   Form,
   FormField,
@@ -17,20 +15,18 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
-import {
-  verificationFormValues,
-  verificationSchema,
-} from "@/schema/verificationSchema";
+import type { VerificationFormValues as verificationFormValues } from "@repo/zod";
+import { verifyResetCodeSchema as verificationSchema } from "@repo/zod";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ForgotPassword, verifyResetCode } from "@/features/api";
 import { toast } from "sonner";
-import { forgetPasswordSchema, loginSchema } from "@/lib/zod/authSchema";
+import { forgotPasswordSchema as forgetPasswordSchema } from "@repo/zod";
 import WithAuthIllustration from "../WithAuthIllustration";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "../ui/input-otp";
 
-interface OTPFormProps extends React.HTMLAttributes<HTMLDivElement> {}
+type OTPFormProps = React.HTMLAttributes<HTMLDivElement>;
 const OTPInputSlots = () =>
   Array.from({ length: 6 }, (_, idx) => <InputOTPSlot key={idx} index={idx} />);
 
@@ -43,6 +39,7 @@ export function VerificationForm({ className, ...props }: OTPFormProps) {
     },
   });
   const params = useSearchParams();
+  const resetCode = useWatch({ control: form.control, name: "resetCode" });
   const email = params.get("email");
   if (!email)
     router.replace(`${AUTH_LINKS_ENUM.FORGOT_PASSWORD_PAGE}?email=${email}`);
@@ -73,7 +70,7 @@ export function VerificationForm({ className, ...props }: OTPFormProps) {
           return "البريد الإلكتروني غير مسجل";
         },
       });
-    } catch (error) {
+    } catch {
       toast.error("البريد غير صحيح");
     }
   };
@@ -125,7 +122,7 @@ export function VerificationForm({ className, ...props }: OTPFormProps) {
                       disabled={
                         form.formState.isSubmitting ||
                         !form.formState.isDirty ||
-                        form.watch("resetCode").length < 6
+                        resetCode.length < 6
                       }
                     >
                       {form.formState.isSubmitting ? "يتم التحقق " : "التحقق"}

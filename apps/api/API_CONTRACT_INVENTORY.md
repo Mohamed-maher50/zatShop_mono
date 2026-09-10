@@ -39,10 +39,17 @@ In addition, POST /webhook-checkout is mounted before JSON body parsing and rece
 | Authenticated          | Authorization header must be Bearer followed by a JWT. The token must identify an existing user and must not predate that user's passwordChangedAt value. |
 | User / Manager / Admin | Authenticated, then authController.allowedTo checks the listed roles.                                                                                     |
 
-All validation failures emitted by validatorMiddleware return:
+Zod validation failures return field-keyed errors without transport-source
+prefixes such as `body` or `params`:
 
 ```json
-{ "errors": [/* express-validator errors */] }
+{
+  "status": "fail",
+  "errors": {
+    "email": "Invalid email format",
+    "variants.0.price": "Price must be >= 0"
+  }
+}
 ```
 
 with status 400.
@@ -228,7 +235,7 @@ The following entries are intentionally documented because changing them during 
 2. PUT /api/v1/users/change-password/:id has no authentication or role middleware.
 3. PATCH /api/v1/orders/:id/pay and PATCH /api/v1/orders/:id/deliver require authentication but have no role restriction.
 4. POST /api/v1/wishlist and all address routes require authentication but do not restrict the caller to the user role.
-5. Several endpoints intentionally rely on Mongoose validation only and have no express-validator route middleware.
+5. Several endpoints intentionally rely on Mongoose validation only and have no Zod route middleware.
 6. The checkout session route is POST even though its controller comment says GET.
 7. The deleteMe handler updates isDeleted to false, then responds 204. This source behavior must remain unchanged until separately approved.
 

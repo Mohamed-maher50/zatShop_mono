@@ -15,7 +15,8 @@ import {
   addressSchema,
   combineAddressOperationFormValues,
 } from "@/schema/AddressSchema";
-import { createOrderFormValues, orderSchema } from "@/schema/OrderSchema";
+import type { CheckoutOrderFormValues as createOrderFormValues } from "@repo/zod";
+import { checkoutOrderFormSchema as orderSchema } from "@repo/zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -32,6 +33,8 @@ const ChooseMethodsPage = () => {
       cartId: cartId,
     },
   });
+  const router = useRouter();
+
   useEffect(() => {
     (async () => {
       const isValidAddress = await form.trigger();
@@ -40,8 +43,7 @@ const ChooseMethodsPage = () => {
         form.clearErrors();
       }
     })();
-  }, []);
-  const router = useRouter();
+  }, [cartId, form, router]);
   if (!cartId) {
     notFound();
   }
@@ -50,7 +52,7 @@ const ChooseMethodsPage = () => {
     try {
       const shippingAddress = addressSchema.parse(form.getValues());
       if (data.method === "cash") {
-        const res = await Orders.createCashOrder({
+        await Orders.createCashOrder({
           cartId: cartId as string,
           shippingAddress,
         });

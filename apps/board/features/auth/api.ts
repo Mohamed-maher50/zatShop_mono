@@ -1,6 +1,6 @@
 import api from "@/lib/axios";
-import { LoginFormValues } from "@/lib/zod/authSchema";
-import { apiPaginatedResponse, apiResponse, User } from "@/types";
+import type { LoginFormValues } from "@repo/zod";
+import { apiResponse, User } from "@/types";
 import { AxiosResponse } from "axios";
 
 interface LoginResponse extends apiResponse<User> {

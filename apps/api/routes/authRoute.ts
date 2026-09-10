@@ -9,44 +9,40 @@ import {
   signup,
   verifyPasswordResetCode,
 } from "../controllers/authController.js";
-import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
+import { validate } from "../middlewares/requestValidation.js";
 import {
-  forgotPasswordRequestSchema,
-  googleAuthenticationRequestSchema,
-  loginRequestSchema,
-  resetPasswordRequestSchema,
-  signupRequestSchema,
-  verifyResetCodeRequestSchema,
+  forgotPasswordSchema,
+  googleAuthenticationSchema,
+  loginSchema,
+  resetPasswordSchema,
+  signupSchema,
+  verifyResetCodeSchema,
 } from "@repo/zod";
 
 const router = express.Router();
 
-router.post(
-  "/google",
-  zodValidatorMiddleware(googleAuthenticationRequestSchema),
-  google,
-);
+router.post("/google", validate({ body: googleAuthenticationSchema }), google);
 router.post(
   "/signup",
-  zodValidatorMiddleware(signupRequestSchema),
+  validate({ body: signupSchema }),
   setSignupSlug,
   ensureSignupEmailAvailable,
   signup,
 );
-router.post("/login", zodValidatorMiddleware(loginRequestSchema), login);
+router.post("/login", validate({ body: loginSchema }), login);
 router.post(
   "/forgotPasswords",
-  zodValidatorMiddleware(forgotPasswordRequestSchema),
+  validate({ body: forgotPasswordSchema }),
   forgotPassword,
 );
 router.post(
   "/verifyResetCode",
-  zodValidatorMiddleware(verifyResetCodeRequestSchema),
+  validate({ body: verifyResetCodeSchema }),
   verifyPasswordResetCode,
 );
 router.put(
   "/resetPassword",
-  zodValidatorMiddleware(resetPasswordRequestSchema),
+  validate({ body: resetPasswordSchema }),
   resetPassword,
 );
 

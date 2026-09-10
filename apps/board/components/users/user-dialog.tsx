@@ -32,7 +32,8 @@ import {
 } from "@/components/ui/form";
 import { User } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { userFormValues, userSchema } from "@/lib/zod/usersSchema";
+import type { UserFormValues as userFormValues } from "@repo/zod";
+import { userSchema } from "@repo/zod";
 import { useUpdateUser } from "@/features/users/mutations";
 import { toast } from "sonner";
 

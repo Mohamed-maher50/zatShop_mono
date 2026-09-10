@@ -6,6 +6,9 @@ import {
   expect,
   test,
 } from "@jest/globals";
+import { rm } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import request from "supertest";
@@ -41,6 +44,16 @@ const address = {
 const image = {
   url: "https://res.cloudinary.com/demo/image/upload/sample.jpg",
 };
+const pngImage = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADUlEQVQImWNgYGD4DwABBAEAfbLI3wAAAABJRU5ErkJggg==",
+  "base64",
+);
+const uploadsDirectory = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "uploads",
+  "brands",
+);
 
 let app;
 let mongoServer;
@@ -121,14 +134,27 @@ afterAll(async () => {
 
 describe("application boundaries", () => {
   test("serves the root health response and the documented 404 envelope", async () => {
-    const rootResponse = await request(app).get("/").expect(200);
+    const rootResponse = await request(app).get("/api/v1").expect(200);
     const missingRouteResponse = await request(app)
       .get("/api/v1/does-not-exist")
       .expect(400);
 
-    expect(rootResponse.body.message).toMatch(/^server is running in PORT: /);
+    expect(rootResponse.body.message).toMatch(/^الخادم يعمل على المنفذ: /);
     expect(missingRouteResponse.body).toMatchObject({
-      message: "Can't find this route: /api/v1/does-not-exist",
+      message: "تعذر العثور على المسار: /api/v1/does-not-exist",
+      status: "fail",
+    });
+  });
+
+  test("localizes shared responses from the Accept-Language header", async () => {
+    const response = await request(app)
+      .get("/api/v1/does-not-exist")
+      .set("Accept-Language", "ar-EG,ar;q=0.9,en;q=0.8")
+      .expect(400);
+
+    expect(response.headers["content-language"]).toBe("ar-EG");
+    expect(response.body).toMatchObject({
+      message: "تعذر العثور على المسار: /api/v1/does-not-exist",
       status: "fail",
     });
   });
@@ -141,8 +167,8 @@ describe("authentication", () => {
       .send({})
       .expect(400);
 
-    expect(response.body.errors).toEqual(expect.any(Array));
-    expect(response.body.errors.length).toBeGreaterThan(0);
+    expect(response.body.errors).toEqual(expect.any(Object));
+    expect(Object.keys(response.body.errors).length).toBeGreaterThan(0);
   });
 
   test("signs up and logs in a user with a JWT", async () => {
@@ -152,13 +178,13 @@ describe("authentication", () => {
       .send({
         email,
         name: "New User",
-        password: "Password123",
-        passwordConfirm: "Password123",
+        password: "Password123!",
+        passwordConfirm: "Password123!",
       })
       .expect(201);
     const loginResponse = await request(app)
       .post("/api/v1/auth/login")
-      .send({ email, password: "Password123" })
+      .send({ email, password: "Password123!" })
       .expect(200);
 
     expect(signupResponse.body.data.email).toBe(email);
@@ -282,13 +308,16 @@ describe("catalog, pagination, and multipart upload", () => {
     const response = await request(app)
       .put("/api/v1/brands/" + brand.id)
       .set(authorizationHeader(token))
-      .attach("image", Buffer.from("brand-image"), {
+      .attach("image", pngImage, {
         contentType: "image/png",
         filename: "brand.png",
       })
       .expect(200);
 
     expect(response.body.data.image).toMatch(/^brand-/);
+    await rm(path.join(uploadsDirectory, response.body.data.image), {
+      force: true,
+    });
   });
 });
 

@@ -1,14 +1,11 @@
 import type { z } from "zod";
 
 import type {
-  createReviewRequestSchema,
   createReviewSchema,
   reviewFormSchema,
   reviewParamsSchema,
   reviewProductParentParamsSchema,
-  reviewSchema,
   updateReviewFormSchema,
-  updateReviewRequestSchema,
   updateReviewSchema,
 } from "./review.schema";
 
@@ -20,5 +17,3 @@ export type ReviewParams = z.infer<typeof reviewParamsSchema>;
 export type ReviewProductParentParams = z.infer<
   typeof reviewProductParentParamsSchema
 >;
-export type CreateReviewRequest = z.infer<typeof createReviewRequestSchema>;
-export type UpdateReviewRequest = z.infer<typeof updateReviewRequestSchema>;

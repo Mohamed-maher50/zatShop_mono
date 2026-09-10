@@ -1,7 +1,7 @@
 import {
-  couponParamsRequestSchema,
-  createCouponRequestSchema,
-  updateCouponRequestSchema,
+  couponParamsSchema,
+  createCouponSchema,
+  updateCouponSchema,
 } from "@repo/zod";
 import express from "express";
 
@@ -13,7 +13,7 @@ import {
   getCoupons,
   updateCoupon,
 } from "../controllers/couponController.js";
-import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
+import { validate } from "../middlewares/requestValidation.js";
 
 const router = express.Router();
 
@@ -22,12 +22,18 @@ router.use(authController.auth, authController.allowedTo("admin", "manager"));
 router
   .route("/")
   .get(getCoupons)
-  .post(zodValidatorMiddleware(createCouponRequestSchema), createCoupon);
+  .post(validate({ body: createCouponSchema }), createCoupon);
 
 router
   .route("/:id")
-  .get(zodValidatorMiddleware(couponParamsRequestSchema), getCoupon)
-  .put(zodValidatorMiddleware(updateCouponRequestSchema), updateCoupon)
-  .delete(zodValidatorMiddleware(couponParamsRequestSchema), deleteCoupon);
+  .get(validate({ params: couponParamsSchema }), getCoupon)
+  .put(
+    validate({
+      body: updateCouponSchema,
+      params: couponParamsSchema,
+    }),
+    updateCoupon,
+  )
+  .delete(validate({ params: couponParamsSchema }), deleteCoupon);
 
 export default router;

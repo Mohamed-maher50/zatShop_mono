@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import {
   entityIdParamsSchema,
-  entityIdRequestSchema,
   httpImageUrlSchema,
   mongoObjectIdSchema,
 } from "../shared";
@@ -11,12 +10,12 @@ const productNumericFormSchema = z
   .union([z.number(), z.string().trim()])
   .refine(
     (value) => Number.isFinite(Number(value)) && Number(value) >= 0,
-    "Value must be a non-negative number",
+    "يجب أن تكون القيمة رقمًا غير سالب.",
   );
 
 const productStockFormSchema = productNumericFormSchema.refine(
   (value) => Number.isInteger(Number(value)),
-  "Stock must be a non-negative integer",
+  "يجب أن يكون المخزون عددًا صحيحًا غير سالب.",
 );
 
 export const productImageSchema = z.object({
@@ -34,17 +33,17 @@ export const productImageCoverSchema = productImageSchema.pick({
 
 export const productOptionSchema = z
   .object({
-    name: z.string().trim().min(1, "Option name is required"),
+    name: z.string().trim().min(1, "اسم الخيار مطلوب."),
     type: z.enum(["color", "image", "size", "text"]).optional(),
     values: z
-      .array(z.string().trim().min(1, "Option value is required"))
-      .min(1, "Option values are required"),
+      .array(z.string().trim().min(1, "قيمة الخيار مطلوبة."))
+      .min(1, "يجب إدخال قيمة واحدة على الأقل للخيار."),
   })
   .superRefine(({ values }, context) => {
     if (new Set(values).size !== values.length) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Option values must be unique",
+        message: "يجب أن تكون قيم الخيار فريدة.",
         path: ["values"],
       });
     }
@@ -53,19 +52,19 @@ export const productOptionSchema = z
 export const productVariantSchema = z
   .object({
     attributes: z.record(z.string(), z.string().trim().min(1)),
-    images: z.array(productImageSchema).min(1, "Variant images are required"),
-    price: z.coerce.number().finite().min(0, "Price must be >= 0"),
+    images: z.array(productImageSchema).min(1, "صور المتغير مطلوبة."),
+    price: z.coerce.number().finite().min(0, "يجب ألا يقل السعر عن صفر."),
     priceAfterDiscount: z.coerce.number().finite().min(0).optional(),
     stock: z.coerce
       .number()
-      .int("Stock must be a non-negative integer")
-      .min(0, "Stock must be >= 0"),
+      .int("يجب أن يكون المخزون عددًا صحيحًا غير سالب.")
+      .min(0, "يجب ألا يقل المخزون عن صفر."),
   })
   .superRefine(({ attributes, price, priceAfterDiscount }, context) => {
     if (Object.keys(attributes).length === 0) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Variant attributes are required",
+        message: "سمات المتغير مطلوبة.",
         path: ["attributes"],
       });
     }
@@ -73,7 +72,7 @@ export const productVariantSchema = z
     if (priceAfterDiscount !== undefined && priceAfterDiscount >= price) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Discounted price must be less than original price",
+        message: "يجب أن يكون السعر بعد الخصم أقل من السعر الأصلي.",
         path: ["priceAfterDiscount"],
       });
     }
@@ -82,7 +81,7 @@ export const productVariantSchema = z
 export const productFormVariantSchema = z
   .object({
     attributes: z.record(z.string(), z.string().trim().min(1)),
-    images: z.array(productImageSchema).min(1, "Variant images are required"),
+    images: z.array(productImageSchema).min(1, "صور المتغير مطلوبة."),
     price: productNumericFormSchema,
     priceAfterDiscount: productNumericFormSchema.optional(),
     stock: productStockFormSchema,
@@ -91,7 +90,7 @@ export const productFormVariantSchema = z
     if (Object.keys(attributes).length === 0) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Variant attributes are required",
+        message: "سمات المتغير مطلوبة.",
         path: ["attributes"],
       });
     }
@@ -102,7 +101,7 @@ export const productFormVariantSchema = z
     ) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Discounted price must be less than original price",
+        message: "يجب أن يكون السعر بعد الخصم أقل من السعر الأصلي.",
         path: ["priceAfterDiscount"],
       });
     }
@@ -118,7 +117,7 @@ const validateVariantConfiguration = (
   if (new Set(optionNames).size !== optionNames.length) {
     context.addIssue({
       code: z.ZodIssueCode.custom,
-      message: "Option names must be unique and non-empty",
+      message: "يجب أن تكون أسماء الخيارات فريدة وغير فارغة.",
       path: ["options"],
     });
     return;
@@ -137,7 +136,7 @@ const validateVariantConfiguration = (
     ) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Each variant must define exactly one value for every option",
+        message: "يجب أن يحدد كل متغير قيمة واحدة لكل خيار.",
         path: ["variants", index, "attributes"],
       });
       return;
@@ -150,7 +149,7 @@ const validateVariantConfiguration = (
     if (hasInvalidValue) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Variant attributes must match the declared option values",
+        message: "يجب أن تطابق سمات المتغير قيم الخيارات المعلنة.",
         path: ["variants", index, "attributes"],
       });
       return;
@@ -162,7 +161,7 @@ const validateVariantConfiguration = (
     if (combinations.has(combination)) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Duplicate variant attribute combination",
+        message: "تركيبة سمات المتغير مكررة.",
         path: ["variants", index, "attributes"],
       });
       return;
@@ -178,25 +177,25 @@ const productShape = {
   description: z
     .string()
     .trim()
-    .min(1, "Product description is required")
-    .max(2000, "Product description must be at most 2000 characters"),
+    .min(1, "وصف المنتج مطلوب.")
+    .max(2000, "يجب ألا يزيد وصف المنتج عن 2000 حرف."),
   imageCover: productImageCoverSchema,
-  images: z.array(productImageSchema).min(1, "At least one image is required"),
+  images: z.array(productImageSchema).min(1, "يجب إدخال صورة واحدة على الأقل."),
   isFreeShipping: z.boolean().optional(),
   options: z
     .array(productOptionSchema)
-    .min(1, "At least one option is required"),
+    .min(1, "يجب إدخال خيار واحد على الأقل."),
   ratingsAverage: z.number().min(1).max(5).optional(),
   ratingsQuantity: z.number().int().min(0).optional(),
   subcategory: z.array(mongoObjectIdSchema).min(1).optional(),
   title: z
     .string()
     .trim()
-    .min(3, "Product title must be between 3 and 100 characters")
-    .max(100, "Product title must be between 3 and 100 characters"),
+    .min(3, "يجب ألا يقل عنوان المنتج عن 3 أحرف.")
+    .max(100, "يجب ألا يزيد عنوان المنتج عن 100 حرف."),
   variants: z
     .array(productVariantSchema)
-    .min(1, "At least one variant is required"),
+    .min(1, "يجب إدخال متغير واحد على الأقل للمنتج."),
 };
 
 export const productSchema = z
@@ -211,28 +210,18 @@ export const productFormSchema = z
     brand: mongoObjectIdSchema,
     variants: z
       .array(productFormVariantSchema)
-      .min(1, "At least one variant is required"),
+      .min(1, "يجب إدخال متغير واحد على الأقل للمنتج."),
   })
   .superRefine(({ options, variants }, context) => {
     validateVariantConfiguration(options, variants, context);
   });
 
 export const createProductSchema = productSchema;
-export const updateProductSchema = z.object(productShape).partial();
+export const updateProductSchema = z
+  .object(productShape)
+  .partial()
+  .refine((product) => Object.keys(product).length > 0, {
+    message: "يجب إدخال حقل واحد على الأقل لتحديث المنتج.",
+  });
 
 export const productParamsSchema = entityIdParamsSchema;
-export const productParamsRequestSchema = entityIdRequestSchema;
-
-export const createProductRequestSchema = z.object({
-  body: createProductSchema,
-});
-
-export const updateProductRequestSchema = z
-  .object({
-    body: updateProductSchema,
-    params: productParamsSchema,
-  })
-  .refine(({ body }) => Object.keys(body).length > 0, {
-    message: "Provide at least one product field to update",
-    path: ["body"],
-  });

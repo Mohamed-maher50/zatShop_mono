@@ -1,5 +1,5 @@
 "use client";
-import { HTMLAttributes, useState } from "react";
+import type { HTMLAttributes } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,8 @@ import {
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
-import { LoginFormValues, loginSchema } from "@/lib/zod/authSchema";
+import type { LoginFormValues } from "@repo/zod";
+import { loginSchema } from "@repo/zod";
 import { signIn, useSession } from "next-auth/react";
 import { toast } from "sonner";
 import WithAuthIllustration from "../WithAuthIllustration";
@@ -45,16 +46,16 @@ export function SigninForm({
       password: values.password,
     });
 
-    await new Promise((res) => {
+    await new Promise<void>((resolve) => {
       toast.promise(loginReq, {
         loading: "برجاء الانتظار",
-        success: (s) => {
+        success: () => {
           return "تم التسجيل";
         },
-        error: (err) => {
+        error: () => {
           return "خطاء تاكد من كلمة السر او البريد";
         },
-        finally: res.bind(null, true),
+        finally: resolve,
       });
     });
   }

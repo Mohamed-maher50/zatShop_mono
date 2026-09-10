@@ -1,17 +1,20 @@
 import type multer from "multer";
-import { z } from "zod";
-import ApiError from "../../utils/apiError.js";
 
-const imageMimeTypeSchema = z.string().startsWith("image/");
+import { imageMimeTypeSchema } from "../../schemas/uploads/imageUpload.schema.js";
+import { ApiValidationError } from "../../utils/apiError.js";
 
 export const imageOnlyFilter = (
-  _request: Express.Request,
+  request: Express.Request,
   file: Express.Multer.File,
   callback: multer.FileFilterCallback,
 ): void => {
   const validation = imageMimeTypeSchema.safeParse(file.mimetype);
   if (!validation.success)
-    return callback(new ApiError("Only image files are allowed", 400));
+    return callback(
+      new ApiValidationError(request.t("errors.validation"), {
+        [file.fieldname]: validation.error.issues.map((issue) => issue.message),
+      }),
+    );
 
   callback(null, true);
 };

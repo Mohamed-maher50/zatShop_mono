@@ -5,23 +5,23 @@ import express from "express";
 import morgan from "morgan";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import toobusy from "toobusy-js";
 
 import { getPort, isDevelopmentEnvironment } from "./config/env.js";
 import { webhookCheckout } from "./controllers/orderService.js";
+import { i18n } from "./lib/i18n.js";
 import { globalError } from "./middlewares/errorMiddleware.js";
 import { mountRoutes } from "./routes/index.js";
 import { ApiError } from "./utils/apiError.js";
-
+import * as i18nMiddleware from "i18next-http-middleware";
 const filename = fileURLToPath(import.meta.url);
 const directory = path.dirname(filename);
 const port = getPort();
-
 export const app = express();
 app.use(cors());
 app.use(express.json());
 app.options("/{*splat}", cors());
 app.enable("trust proxy");
+app.use(i18nMiddleware.handle(i18n, { ignoreRoutes: ["/uploads"] }));
 
 app.post(
   "/webhook-checkout",
@@ -40,12 +40,17 @@ if (isDevelopmentEnvironment()) {
 app.use(compression());
 mountRoutes(app);
 
-app.get("/", (_request, response) => {
-  response.json({ message: `server is running in PORT: ${port}` });
+app.get("/api/v1", (request, response) => {
+  response.json({ message: request.t("server.running", { port }) });
 });
 
 app.all("/{*splat}", (request, _response, next) => {
-  next(new ApiError(`Can't find this route: ${request.originalUrl}`, 400));
+  next(
+    new ApiError(
+      request.t("errors.routeNotFound", { path: request.originalUrl }),
+      400,
+    ),
+  );
 });
 
 app.use(globalError);

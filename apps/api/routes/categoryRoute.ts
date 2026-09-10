@@ -1,7 +1,7 @@
 import {
-  categoryParamsRequestSchema,
-  createCategoryRequestSchema,
-  updateCategoryRequestSchema,
+  categoryParamsSchema,
+  createCategorySchema,
+  updateCategorySchema,
 } from "@repo/zod";
 import express from "express";
 
@@ -17,10 +17,39 @@ import {
   updateCategory,
   uploadCategoryImage,
 } from "../controllers/categoryController.js";
-import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
+import { attachSingleUploadToBody } from "../middlewares/attachUploadToBody.js";
+import { validate } from "../middlewares/requestValidation.js";
+import { imageFileSchema } from "../schemas/uploads/imageUpload.schema.js";
 import subCategoryRoute from "./subCategoryRoute.js";
 
 const router = express.Router();
+
+const createCategoryRequestSchema = createCategorySchema
+  .partial({ image: true })
+  .extend({ uploadedFile: imageFileSchema.optional() })
+  .superRefine(({ image, uploadedFile }, context) => {
+    if (!image && !uploadedFile) {
+      context.addIssue({
+        code: "custom",
+        message: "صورة الفئة مطلوبة.",
+        path: ["image"],
+      });
+    }
+  })
+  .transform(({ uploadedFile: _uploadedFile, ...body }) => body);
+
+const updateCategoryRequestSchema = updateCategorySchema
+  .extend({ uploadedFile: imageFileSchema.optional() })
+  .superRefine((body, context) => {
+    if (!body.image && !body.name && !body.uploadedFile) {
+      context.addIssue({
+        code: "custom",
+        message: "أدخل اسم الفئة أو صورتها لتحديثها.",
+        path: ["_form"],
+      });
+    }
+  })
+  .transform(({ uploadedFile: _uploadedFile, ...body }) => body);
 
 router.use("/:categoryId/subcategories", subCategoryRoute);
 
@@ -31,9 +60,8 @@ router
     authController.auth,
     authController.allowedTo("admin", "manager"),
     uploadCategoryImage,
-    zodValidatorMiddleware(createCategoryRequestSchema, {
-      getAdditionalInput: ({ file }) => (file ? { file } : {}),
-    }),
+    attachSingleUploadToBody,
+    validate({ body: createCategoryRequestSchema }),
     setCategorySlug,
     resizeImage,
     createCategory,
@@ -42,13 +70,15 @@ router
 
 router
   .route("/:id")
-  .get(zodValidatorMiddleware(categoryParamsRequestSchema), getCategory)
+  .get(validate({ params: categoryParamsSchema }), getCategory)
   .put(
     authController.auth,
     authController.allowedTo("admin", "manager"),
     uploadCategoryImage,
-    zodValidatorMiddleware(updateCategoryRequestSchema, {
-      getAdditionalInput: ({ file }) => (file ? { file } : {}),
+    attachSingleUploadToBody,
+    validate({
+      body: updateCategoryRequestSchema,
+      params: categoryParamsSchema,
     }),
     setCategorySlug,
     resizeImage,
@@ -57,7 +87,7 @@ router
   .delete(
     authController.auth,
     authController.allowedTo("admin"),
-    zodValidatorMiddleware(categoryParamsRequestSchema),
+    validate({ params: categoryParamsSchema }),
     deleteCategory,
   );
 

@@ -1,9 +1,9 @@
 import express from "express";
 import {
-  createReviewRequestSchema,
-  reviewParamsRequestSchema,
-  reviewProductParentParamsRequestSchema,
-  updateReviewRequestSchema,
+  createReviewSchema,
+  reviewParamsSchema,
+  reviewProductParentParamsSchema,
+  updateReviewSchema,
 } from "@repo/zod";
 
 import * as authController from "../controllers/authController.js";
@@ -20,14 +20,14 @@ import {
   updateReview,
 } from "../controllers/reviewController.js";
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
-import { zodValidatorMiddleware } from "../middlewares/zodValidatorMiddleware.js";
+import { validate } from "../middlewares/requestValidation.js";
 
 const router = express.Router({ mergeParams: true });
 
 router
   .route("/")
   .get(
-    zodValidatorMiddleware(reviewProductParentParamsRequestSchema),
+    validate({ params: reviewProductParentParamsSchema }),
     createFilterObj,
     executeDeletedMiddleware,
     getReviews,
@@ -36,7 +36,10 @@ router
     authController.auth,
     authController.allowedTo("user"),
     setProductAndUserIds,
-    zodValidatorMiddleware(createReviewRequestSchema),
+    validate({
+      body: createReviewSchema,
+      params: reviewProductParentParamsSchema,
+    }),
     preventDuplicateReview,
     createReview,
   );
@@ -44,21 +47,24 @@ router
 router
   .route("/:id")
   .get(
-    zodValidatorMiddleware(reviewParamsRequestSchema),
+    validate({ params: reviewParamsSchema }),
     executeDeletedMiddleware,
     getReview,
   )
   .put(
     authController.auth,
     authController.allowedTo("user"),
-    zodValidatorMiddleware(updateReviewRequestSchema),
+    validate({
+      body: updateReviewSchema,
+      params: reviewParamsSchema,
+    }),
     ensureReviewOwner,
     updateReview,
   )
   .delete(
     authController.auth,
     authController.allowedTo("user", "manager", "admin"),
-    zodValidatorMiddleware(reviewParamsRequestSchema),
+    validate({ params: reviewParamsSchema }),
     ensureReviewCanBeDeleted,
     deleteReview,
   );

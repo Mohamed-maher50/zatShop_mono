@@ -1,6 +1,6 @@
 "use client";
 
-import { HTMLAttributes, useState } from "react";
+import type { HTMLAttributes } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -17,7 +17,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
-import { SignupFormValues, signupSchema } from "@/schema/signupSchema";
+import type { SignupFormValues } from "@repo/zod";
+import { signupSchema } from "@repo/zod";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import WithAuthIllustration from "../WithAuthIllustration";
 import { Spinner } from "../ui/spinner";
@@ -25,7 +26,7 @@ import { toast } from "sonner";
 import { User } from "@/features/users/api";
 import { useRouter } from "next/navigation";
 
-interface SignupFormProps extends HTMLAttributes<HTMLDivElement> {}
+type SignupFormProps = HTMLAttributes<HTMLDivElement>;
 
 export function SignupForm({ className, ...props }: SignupFormProps) {
   const form = useForm<SignupFormValues>({
@@ -43,17 +44,17 @@ export function SignupForm({ className, ...props }: SignupFormProps) {
   const handleSubmit = async (data: SignupFormValues) => {
     try {
       const signupRequest = User.signup(data);
-      await new Promise((res) => {
+      await new Promise<void>((resolve) => {
         toast.promise(signupRequest, {
           loading: "برجاء الانتظار",
-          success: (s) => {
+          success: () => {
             router.replace(AUTH_LINKS_ENUM.SIGNIN_PAGE);
             return "تم انشاء الحساب";
           },
-          error: (err) => {
+          error: () => {
             return "خطاء تاكد من كلمة السر او البريد";
           },
-          finally: res.bind(null, true),
+          finally: resolve,
         });
       });
 

@@ -1,26 +1,25 @@
 import { z } from "zod";
 
 import { couponNameSchema } from "../coupon";
-import { productVariantSkuPattern } from "../shared";
-import { mongoObjectIdSchema } from "../shared";
+import { mongoObjectIdSchema, productVariantSkuPattern } from "../shared";
 
 export const cartVariantSkuSchema = z
   .string()
   .trim()
   .regex(
     productVariantSkuPattern,
-    "Invalid SKU format. Expected format: PROD-XXXXXXXXXX (uppercase letters and numbers)",
+    "صيغة رمز SKU غير صالحة. الصيغة المتوقعة: PROD-XXXXXXXXXX (أحرف إنجليزية كبيرة وأرقام).",
   );
 
 export const cartQuantitySchema = z
   .number()
-  .int("Quantity must be a positive integer")
-  .min(1, "Quantity must be a positive integer");
+  .int("يجب أن تكون الكمية عددًا صحيحًا موجبًا.")
+  .min(1, "يجب أن تكون الكمية عددًا صحيحًا موجبًا.");
 
 export const cartProductIdSchema = mongoObjectIdSchema;
 export const cartCouponNameSchema = couponNameSchema.min(
   3,
-  "Coupon code must be at least 3 characters",
+  "يجب ألا يقل رمز الكوبون عن 3 أحرف.",
 );
 
 export const cartAddItemSchema = z.object({
@@ -39,21 +38,4 @@ export const applyCartCouponSchema = z.object({
 
 export const cartSkuParamsSchema = z.object({
   sku: cartVariantSkuSchema,
-});
-
-export const cartSkuParamsRequestSchema = z.object({
-  params: cartSkuParamsSchema,
-});
-
-export const createCartItemRequestSchema = z.object({
-  body: cartAddItemSchema,
-});
-
-export const updateCartItemRequestSchema = z.object({
-  body: cartUpdateQuantitySchema,
-  params: cartSkuParamsSchema,
-});
-
-export const applyCartCouponRequestSchema = z.object({
-  body: applyCartCouponSchema,
 });

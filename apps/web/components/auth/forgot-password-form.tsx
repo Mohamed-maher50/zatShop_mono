@@ -9,23 +9,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
-import {
-  forgotPasswordFormValues,
-  forgotPasswordSchema,
-} from "@/schema/forgotPasswordSchema";
+import type { ForgotPasswordFormValues as forgotPasswordFormValues } from "@repo/zod";
+import { forgotPasswordSchema } from "@repo/zod";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { toast } from "sonner";
 import { ForgotPassword } from "@/features/api";
-import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import WithAuthIllustration from "../WithAuthIllustration";
 
-interface ForgotPasswordFormProps
-  extends React.HTMLAttributes<HTMLDivElement> {}
+type ForgotPasswordFormProps = React.HTMLAttributes<HTMLDivElement>;
 
 export function ForgotPasswordForm({
   className,
-  onSubmit,
   ...props
 }: ForgotPasswordFormProps) {
   const form = useForm<forgotPasswordFormValues>({
@@ -43,7 +38,7 @@ export function ForgotPasswordForm({
         form.control._disableForm(true);
         setTimeout(() => {
           router.replace(
-            `${AUTH_LINKS_ENUM.FORGOT_VERIFICATION_PAGE}?email=${data.email}`
+            `${AUTH_LINKS_ENUM.FORGOT_VERIFICATION_PAGE}?email=${data.email}`,
           );
         }, 500);
         return "تم إرسال رابط إعادة تعيين كلمة المرور";

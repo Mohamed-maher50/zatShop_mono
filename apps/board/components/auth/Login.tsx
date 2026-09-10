@@ -15,7 +15,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
-import { LoginFormValues, loginSchema } from "@/lib/zod/authSchema";
+import type { LoginFormValues } from "@repo/zod";
+import { loginSchema } from "@repo/zod";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
@@ -50,10 +51,10 @@ export function LoginPage({
       });
       toast.promise(loginReq, {
         loading: t("messages.loading"),
-        success: (s) => {
+        success: () => {
           return t("messages.success");
         },
-        error: (err) => {
+        error: () => {
           return t("messages.error");
         },
       });
@@ -238,8 +239,8 @@ export function LoginPage({
       </Card>
 
       <div className="text-balance text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-primary">
-        {t("agreeTerms")} <a href="#">{t("termsOfService")}</a>{" "}
-        {t("and")} <a href="#">{t("privacyPolicy")}</a>.
+        {t("agreeTerms")} <a href="#">{t("termsOfService")}</a> {t("and")}{" "}
+        <a href="#">{t("privacyPolicy")}</a>.
       </div>
     </div>
   );

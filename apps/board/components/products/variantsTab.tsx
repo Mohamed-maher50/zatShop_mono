@@ -3,7 +3,11 @@ import { Plus, RefreshCcw, Trash2, X } from "lucide-react";
 import { TabsContent } from "../ui/tabs";
 import { Input } from "../ui/input";
 import { useFieldArray, useFormContext } from "react-hook-form";
-import type { Option, ProductFormValues, ProductVariants } from "@/lib/zod/ProductsSchema";
+import type {
+  ProductFormValues,
+  ProductFormVariant as ProductVariants,
+  ProductOption as Option,
+} from "@repo/zod";
 import {
   Select,
   SelectContent,
@@ -29,16 +33,9 @@ import {
 } from "../ui/tags-input";
 import { TagsInputItem, TagsInputLabel } from "@diceui/tags-input";
 import { UploadedImage } from "./product-dialog";
-const defaultOption = { name: "", values: [] };
 // Constants
 const DEFAULT_OPTION: Option = { name: "", values: [] } as const;
 const DEFAULT_VARIANT: ProductVariants = {
-  attributes: {},
-  price: "0",
-  stock: "0",
-  images: [],
-};
-const defaultVariant: ProductVariants = {
   attributes: {},
   price: "0",
   stock: "0",
@@ -232,7 +229,7 @@ const VariantsTab = ({ uploadedImages }: VariantsTabProps) => {
                     }}
                     select={(selectImage) => {
                       const isSelected = variant?.images?.findIndex(
-                        (img) => img.url === (selectImage as UploadedImage).url
+                        (img) => img.url === (selectImage as UploadedImage).url,
                       );
                       return Number(isSelected) > -1;
                     }}

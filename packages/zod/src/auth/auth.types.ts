@@ -2,20 +2,14 @@ import type { z } from "zod";
 
 import type {
   authPasswordSchema,
-  forgotPasswordRequestSchema,
   forgotPasswordSchema,
-  googleAuthenticationRequestSchema,
   googleAuthenticationSchema,
   loginPasswordSchema,
-  loginRequestSchema,
   loginSchema,
   resetPasswordFormSchema,
-  resetPasswordRequestSchema,
   resetPasswordSchema,
-  signupRequestSchema,
   signupSchema,
   verificationCodeSchema,
-  verifyResetCodeRequestSchema,
   verifyResetCodeSchema,
 } from "./auth.schema";
 
@@ -34,14 +28,4 @@ export type ResetPasswordFormValues = z.input<typeof resetPasswordFormSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type GoogleAuthenticationInput = z.infer<
   typeof googleAuthenticationSchema
->;
-export type SignupRequest = z.infer<typeof signupRequestSchema>;
-export type LoginRequest = z.infer<typeof loginRequestSchema>;
-export type ForgotPasswordRequest = z.infer<typeof forgotPasswordRequestSchema>;
-export type VerifyResetCodeRequest = z.infer<
-  typeof verifyResetCodeRequestSchema
->;
-export type ResetPasswordRequest = z.infer<typeof resetPasswordRequestSchema>;
-export type GoogleAuthenticationRequest = z.infer<
-  typeof googleAuthenticationRequestSchema
 >;

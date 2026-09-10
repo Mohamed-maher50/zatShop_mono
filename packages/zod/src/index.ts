@@ -1,3 +1,7 @@
+import { z } from "zod";
+
+z.config(z.locales.ar());
+
 export * from "./brand";
 export * from "./category";
 export * from "./coupon";
