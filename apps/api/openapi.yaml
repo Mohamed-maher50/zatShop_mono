@@ -1608,10 +1608,19 @@ paths:
       requestBody:
         required: true
         content:
-          multipart/form-data:
+          application/json:
             schema:
               type: object
-              required: [title, description, category, imageCover]
+              required:
+                [
+                  title,
+                  description,
+                  category,
+                  imageCover,
+                  images,
+                  options,
+                  variants,
+                ]
               properties:
                 title:
                   type: string
@@ -1629,21 +1638,19 @@ paths:
                   type: boolean
                   default: false
                 imageCover:
-                  type: string
-                  format: binary
+                  $ref: "#/components/schemas/ProductImage"
                 images:
                   type: array
                   items:
-                    type: string
-                    format: binary
+                    $ref: "#/components/schemas/ProductImage"
                 options:
-                  type: string
-                  description: "JSON-stringified array of ProductOption"
-                  example: '[{"name":"Color","type":"color","values":["Black","White"]}]'
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/ProductOption"
                 variants:
-                  type: string
-                  description: "JSON-stringified array of ProductVariant"
-                  example: '[{"price":999,"stock":50,"attributes":{"Color":"Black"}}]'
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/ProductVariant"
       responses:
         "201":
           description: Product created
@@ -1654,6 +1661,51 @@ paths:
                 properties:
                   data:
                     $ref: "#/components/schemas/Product"
+
+  /products/images:
+    post:
+      tags: [Products]
+      summary: Upload and optimize product images (admin/manager)
+      description: |
+        Upload a cover image and up to five gallery images. Use the returned image objects
+        in the JSON body of POST /products or PUT /products/{id}.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                imageCover:
+                  type: string
+                  format: binary
+                images:
+                  type: array
+                  maxItems: 5
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        "201":
+          description: Uploaded product image metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      imageCover:
+                        $ref: "#/components/schemas/ProductImage"
+                      images:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/ProductImage"
+        "400":
+          $ref: "#/components/responses/ValidationError"
 
   /products/{id}:
     get:
@@ -1683,7 +1735,7 @@ paths:
       requestBody:
         required: true
         content:
-          multipart/form-data:
+          application/json:
             schema:
               type: object
               properties:
@@ -1694,8 +1746,19 @@ paths:
                 isFreeShipping:
                   type: boolean
                 imageCover:
-                  type: string
-                  format: binary
+                  $ref: "#/components/schemas/ProductImage"
+                images:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/ProductImage"
+                options:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/ProductOption"
+                variants:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/ProductVariant"
       responses:
         "200":
           description: Updated product

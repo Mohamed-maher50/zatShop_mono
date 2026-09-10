@@ -54,6 +54,12 @@ const uploadsDirectory = path.join(
   "uploads",
   "brands",
 );
+const productUploadsDirectory = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "uploads",
+  "products",
+);
 
 let app;
 let mongoServer;
@@ -318,6 +324,45 @@ describe("catalog, pagination, and multipart upload", () => {
     await rm(path.join(uploadsDirectory, response.body.data.image), {
       force: true,
     });
+  });
+
+  test("uploads and optimizes product cover and gallery images", async () => {
+    const { token } = await createUserAndToken("admin");
+
+    const response = await request(app)
+      .post("/api/v1/products/images")
+      .set(authorizationHeader(token))
+      .attach("imageCover", pngImage, {
+        contentType: "image/png",
+        filename: "cover.png",
+      })
+      .attach("images", pngImage, {
+        contentType: "image/png",
+        filename: "gallery.png",
+      })
+      .expect(201);
+
+    expect(response.body.data).toMatchObject({
+      imageCover: {
+        id: expect.stringMatching(/^product-.*-cover\.jpeg$/),
+        url: expect.stringMatching(/\/products\/product-.*-cover\.jpeg$/),
+      },
+      images: [
+        {
+          id: expect.stringMatching(/^product-.*-1\.jpeg$/),
+          url: expect.stringMatching(/\/products\/product-.*-1\.jpeg$/),
+        },
+      ],
+    });
+
+    await Promise.all([
+      rm(path.join(productUploadsDirectory, response.body.data.imageCover.id), {
+        force: true,
+      }),
+      ...response.body.data.images.map((image) =>
+        rm(path.join(productUploadsDirectory, image.id), { force: true }),
+      ),
+    ]);
   });
 });
 

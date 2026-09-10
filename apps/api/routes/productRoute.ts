@@ -11,8 +11,10 @@ import {
   deleteProduct,
   getProduct,
   getProducts,
+  saveUploadedProductImages,
   updateProduct,
   setProductSlug,
+  uploadProductImages,
   validateProductRelations,
 } from "../controllers/productController.js";
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
@@ -20,7 +22,6 @@ import { validate } from "../middlewares/requestValidation.js";
 import reviewRoute from "./reviewRoute.js";
 
 const router = express.Router();
-
 // POST  /products/n1b1213ga2/reviews
 // GET   /products/n1b1213ga2/reviews
 // GET   /products/n1b1213ga2/reviews/jjh132hh4
@@ -37,6 +38,14 @@ router
     validateProductRelations,
     createProduct,
   );
+
+router.post(
+  "/images",
+  authController.auth,
+  authController.allowedTo("admin", "manager"),
+  uploadProductImages,
+  saveUploadedProductImages,
+);
 
 // router.use(idValidation);
 router
