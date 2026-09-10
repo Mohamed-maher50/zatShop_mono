@@ -174,8 +174,8 @@ export const seedDatabase = async ({ reset = false } = {}): Promise<void> => {
 
   const [iphone, headphones, runningShoes] = await Promise.all([
     getProduct({
-      brand: apple._id,
-      category: electronics._id,
+      brand: apple._id!,
+      category: electronics._id!,
       description:
         "Apple's flagship phone with titanium construction and a pro camera system.",
       imageCover: seedImage("photo-1511707171634-5f897ff02aa9"),
@@ -199,8 +199,8 @@ export const seedDatabase = async ({ reset = false } = {}): Promise<void> => {
       ],
     }),
     getProduct({
-      brand: sony._id,
-      category: electronics._id,
+      brand: sony._id!,
+      category: electronics._id!,
       description:
         "Wireless noise-cancelling headphones designed for focused listening.",
       imageCover: seedImage("photo-1505740420928-5e560c06d30e"),
@@ -218,8 +218,8 @@ export const seedDatabase = async ({ reset = false } = {}): Promise<void> => {
       ],
     }),
     getProduct({
-      brand: nike._id,
-      category: fashion._id,
+      brand: nike._id!,
+      category: fashion._id!,
       description:
         "A lightweight running shoe with responsive cushioning for everyday miles.",
       imageCover: seedImage("photo-1542291026-7eec264c27ff"),
