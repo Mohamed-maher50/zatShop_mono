@@ -10,16 +10,39 @@ interface Contact {
 
 const contactSchema = new Schema<Contact>(
   {
-    name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, trim: true, lowercase: true },
+    name: {
+      type: String,
+      required: [true, "validation.contact.name.required"],
+      trim: true,
+    },
+    email: {
+      type: String,
+      required: [true, "validation.contact.email.required"],
+      trim: true,
+      lowercase: true,
+    },
     subject: {
       type: String,
-      enum: ["product", "order", "feedback", "partnership", "other"],
-      required: true,
+      enum: {
+        values: ["product", "order", "feedback", "partnership", "other"],
+        message: "validation.contact.subject.invalid",
+      },
+      required: [true, "validation.contact.subject.required"],
     },
-    message: { type: String, required: true, trim: true },
+    message: {
+      type: String,
+      required: [true, "validation.contact.message.required"],
+      trim: true,
+    },
     isDeleted: { type: Boolean, default: false, select: false },
-    status: { type: String, enum: ["open", "closed"], default: "open" },
+    status: {
+      type: String,
+      enum: {
+        values: ["open", "closed"],
+        message: "validation.contact.status.invalid",
+      },
+      default: "open",
+    },
   },
   { timestamps: true },
 );

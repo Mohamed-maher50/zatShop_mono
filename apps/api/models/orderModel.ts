@@ -47,22 +47,34 @@ const orderSchema = new mongoose.Schema<OrderEntity>(
     },
     user: {
       ref: "User",
-      required: [true, "order must belong to user"],
+      required: [true, "validation.order.user.required"],
       type: Schema.ObjectId,
     },
     cartItems: [CartItemSchema],
     shippingAddress: {
       address: String,
-      phone: { required: true, type: String },
-      city: { required: true, type: String },
-      governorate: { required: true, type: String },
+      phone: {
+        required: [true, "validation.order.shippingAddress.phone.required"],
+        type: String,
+      },
+      city: {
+        required: [true, "validation.order.shippingAddress.city.required"],
+        type: String,
+      },
+      governorate: {
+        required: [
+          true,
+          "validation.order.shippingAddress.governorate.required",
+        ],
+        type: String,
+      },
       apartment: String,
       firstName: {
-        required: true,
+        required: [true, "validation.order.shippingAddress.firstName.required"],
         type: String,
       },
       lastName: {
-        required: true,
+        required: [true, "validation.order.shippingAddress.lastName.required"],
         type: String,
       },
     },
@@ -89,7 +101,10 @@ const orderSchema = new mongoose.Schema<OrderEntity>(
     },
     paymentMethodType: {
       default: "cash",
-      enum: ["card", "cash"],
+      enum: {
+        values: ["card", "cash"],
+        message: "validation.order.paymentMethodType.invalid",
+      },
       type: String,
     },
     isPaid: {

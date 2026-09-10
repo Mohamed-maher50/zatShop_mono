@@ -32,7 +32,6 @@ export const setBrandSlug: RequestHandler = (req, _res, next) => {
 // Resize image
 export const resizeImage = asyncHandler(async (req, res, next) => {
   if (!req.file) return next();
-
   // req.file.filename = `category-${uuidv4()}-${Date.now()}.jpeg`;
   const ext = req.file.mimetype.split("/")[1];
   const filename = `brand-${uuidv4()}-${Date.now()}.${ext}`;

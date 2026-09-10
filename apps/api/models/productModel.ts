@@ -58,23 +58,27 @@ type ProductQuery = Query<unknown, ProductDocument>;
 const VariantSchema = new mongoose.Schema<ProductVariant>(
   {
     sku: {
-      required: true,
+      required: [true, "validation.product.variant.sku.required"],
       trim: true,
       type: String,
       unique: true,
       uppercase: true,
     },
-    attributes: { of: String, required: true, type: Map },
+    attributes: {
+      of: String,
+      required: [true, "validation.product.variant.attributes.required"],
+      type: Map,
+    },
     price: {
-      min: [0, "Price cannot be negative"],
-      required: true,
+      min: [0, "validation.product.variant.price.min"],
+      required: [true, "validation.product.variant.price.required"],
       type: Number,
     },
     priceAfterDiscount: {
-      min: 0,
+      min: [0, "validation.product.variant.priceAfterDiscount.min"],
       type: Number,
       validate: {
-        message: "Discounted price must be less than original price",
+        message: "validation.product.variant.priceAfterDiscount.lessThanPrice",
         validator(value?: number): boolean {
           const validatorContext = this as unknown as Record<
             PropertyKey,
@@ -86,11 +90,16 @@ const VariantSchema = new mongoose.Schema<ProductVariant>(
         },
       },
     },
-    stock: { default: 0, min: 0, required: true, type: Number },
+    stock: {
+      default: 0,
+      min: [0, "validation.product.variant.stock.min"],
+      required: [true, "validation.product.variant.stock.required"],
+      type: Number,
+    },
     images: [
       {
         url: {
-          required: true,
+          required: [true, "validation.product.variant.images.url.required"],
           trim: true,
           type: String,
         },
@@ -109,29 +118,29 @@ const VariantSchema = new mongoose.Schema<ProductVariant>(
 const productSchema = new mongoose.Schema<ProductEntity>(
   {
     title: {
-      maxlength: [100, "Too long product title"],
-      minlength: [3, "Too short product title"],
-      required: [true, "Product title is required"],
+      maxlength: [100, "validation.product.title.maxLength"],
+      minlength: [3, "validation.product.title.minLength"],
+      required: [true, "validation.product.title.required"],
       trim: true,
       type: String,
     },
     slug: {
       lowercase: true,
-      required: true,
+      required: [true, "validation.product.slug.required"],
       type: String,
       unique: true,
     },
     description: {
-      maxlength: [2000, "Too long description"],
-      required: [true, "Product description is required"],
+      maxlength: [2000, "validation.product.description.maxLength"],
+      required: [true, "validation.product.description.required"],
       type: String,
     },
 
     imageCover: {
-      required: [true, "Product Image cover is required"],
+      required: [true, "validation.product.imageCover.required"],
       type: {
         url: {
-          required: true,
+          required: [true, "validation.product.imageCover.url.required"],
           type: String,
         },
         id: String,
@@ -139,7 +148,7 @@ const productSchema = new mongoose.Schema<ProductEntity>(
     },
     category: {
       ref: "Category",
-      required: [true, "Product must be belong to a category"],
+      required: [true, "validation.product.category.required"],
       type: Schema.ObjectId,
     },
     subcategory: [
@@ -153,8 +162,8 @@ const productSchema = new mongoose.Schema<ProductEntity>(
       type: Schema.ObjectId,
     },
     ratingsAverage: {
-      max: [5, "Rating must be below or equal 5.0"],
-      min: [1, "Rating must be above or equal 1.0"],
+      max: [5, "validation.product.ratingsAverage.max"],
+      min: [1, "validation.product.ratingsAverage.min"],
       set: (value: number) => Math.round(value * 10) / 10,
       type: Number,
     },
@@ -165,7 +174,7 @@ const productSchema = new mongoose.Schema<ProductEntity>(
     images: [
       {
         url: {
-          required: true,
+          required: [true, "validation.product.images.url.required"],
           trim: true,
           type: String,
         },
@@ -176,16 +185,19 @@ const productSchema = new mongoose.Schema<ProductEntity>(
     options: [
       {
         name: {
-          required: true,
+          required: [true, "validation.product.options.name.required"],
           type: String,
         },
         type: {
           default: "text",
-          enum: ["color", "text", "image", "size"],
+          enum: {
+            values: ["color", "text", "image", "size"],
+            message: "validation.product.options.type.invalid",
+          },
           type: String,
         },
         values: {
-          required: true,
+          required: [true, "validation.product.options.values.required"],
           type: [String],
         },
       },

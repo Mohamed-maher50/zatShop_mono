@@ -10,17 +10,17 @@ interface CouponEntity {
 const couponSchema = new mongoose.Schema<CouponEntity>(
   {
     name: {
-      required: [true, "coupon name required"],
+      required: [true, "validation.coupon.name.required"],
       trim: true,
       type: String,
       unique: true,
     },
     expire: {
-      required: [true, "coupon expire time required"],
+      required: [true, "validation.coupon.expire.required"],
       type: Date,
     },
     discount: {
-      required: [true, "coupon discount required"],
+      required: [true, "validation.coupon.discount.required"],
       type: Number,
     },
     active: {

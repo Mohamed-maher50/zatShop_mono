@@ -37,7 +37,7 @@ const userSchema = new Schema<UserDocument>(
     name: {
       type: String,
       trim: true,
-      required: [true, "Please set your name"],
+      required: [true, "validation.user.name.required"],
     },
     slug: {
       type: String,
@@ -45,7 +45,7 @@ const userSchema = new Schema<UserDocument>(
     },
     email: {
       type: String,
-      required: [true, "Please set your email"],
+      required: [true, "validation.user.email.required"],
       unique: true,
       lowercase: true,
     },
@@ -73,7 +73,10 @@ const userSchema = new Schema<UserDocument>(
     },
     role: {
       type: String,
-      enum: ["user", "manager", "admin"],
+      enum: {
+        values: ["user", "manager", "admin"],
+        message: "validation.user.role.invalid",
+      },
       default: "user",
     },
     isDeleted: {
@@ -92,17 +95,26 @@ const userSchema = new Schema<UserDocument>(
       {
         id: { type: Schema.Types.ObjectId },
         address: String,
-        phone: { type: String, required: true },
-        city: { type: String, required: true },
-        governorate: { type: String, required: true },
+        phone: {
+          type: String,
+          required: [true, "validation.user.address.phone.required"],
+        },
+        city: {
+          type: String,
+          required: [true, "validation.user.address.city.required"],
+        },
+        governorate: {
+          type: String,
+          required: [true, "validation.user.address.governorate.required"],
+        },
         apartment: String,
         firstName: {
           type: String,
-          required: true,
+          required: [true, "validation.user.address.firstName.required"],
         },
         lastName: {
           type: String,
-          required: true,
+          required: [true, "validation.user.address.lastName.required"],
         },
       },
     ],
