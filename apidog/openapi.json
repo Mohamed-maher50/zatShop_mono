@@ -149,37 +149,27 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "email",
-                  "password"
-                ],
                 "properties": {
                   "email": {
                     "type": "string",
-                    "format": "email",
-                    "example": "ahmed@example.com"
+                    "example": "ahmded@example.com"
                   },
                   "password": {
-                    "type": "string",
-                    "format": "password",
-                    "example": "secret123"
+                    "type": "string"
                   }
-                }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ]
               },
               "examples": {
                 "valid_credentials": {
                   "value": {
-                    "email": "ahmed@example.com",
-                    "password": "secret123"
+                    "email": "ahmded@example.com",
+                    "password": "secret123#M"
                   },
                   "summary": "Valid credentials"
-                },
-                "wrong_password": {
-                  "value": {
-                    "email": "ahmed@example.com",
-                    "password": "wrongpassword"
-                  },
-                  "summary": "Wrong password — receives 401"
                 }
               }
             }
@@ -2024,7 +2014,7 @@
                   "imageCover": {
                     "type": "string",
                     "format": "binary",
-                    "example": ""
+                    "example": "file://C:\\Users\\NV\\OneDrive\\Desktop\\ChatGPT Image Jul 18, 2026, 10_43_55.png"
                   },
                   "images": {
                     "type": "array",
@@ -2032,36 +2022,55 @@
                       "type": "string",
                       "format": "binary"
                     },
-                    "example": ""
+                    "example": [
+                      "[\"https://kommodo.ai/i/YltH8Jx5hNtLUxjDYeDr\"]"
+                    ]
                   },
                   "options": {
-                    "type": "string",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
                     "description": "JSON-stringified array of ProductOption",
-                    "example": "[{\"name\":\"Color\",\"type\":\"color\",\"values\":[\"Black\",\"White\"]}]"
+                    "example": [
+                      "[{\"name\":\"Color\",\"type\":\"color\",\"values\":[\"Black\",\"White\"]}]"
+                    ]
                   },
                   "variants": {
-                    "type": "string",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
                     "description": "JSON-stringified array of ProductVariant",
-                    "example": "[{\"price\":999,\"stock\":50,\"attributes\":{\"Color\":\"Black\"}}]"
+                    "example": [
+                      "[{\"price\":999,\"stock\":50,\"attributes\":{\"Color\":\"Black\"}}]"
+                    ]
                   }
                 },
                 "required": [
                   "title",
                   "description",
                   "category",
+                  "brand",
                   "imageCover"
                 ]
               },
               "example": {
                 "title": "Samsung Galaxy S24 Ultra",
                 "description": "Flagship phone with 200MP camera.",
-                "category": "64f1a2b3c4d5e6f7a8b9c0d1",
-                "brand": "64f1a2b3c4d5e6f7a8b9c0d2",
+                "category": "6aa31226b76547c9e5f192ce",
+                "brand": "6aa2f651f06cc4a3bf146e1a",
                 "isFreeShipping": "false",
-                "imageCover": "",
-                "images": "",
-                "options": "[{\"name\":\"Color\",\"type\":\"color\",\"values\":[\"Black\",\"White\"]}]",
-                "variants": "[{\"price\":999,\"stock\":50,\"attributes\":{\"Color\":\"Black\"}}]"
+                "imageCover": "file://C:\\Users\\NV\\OneDrive\\Desktop\\ChatGPT Image Jul 18, 2026, 10_43_55.png",
+                "images": [
+                  "[\"https://kommodo.ai/i/YltH8Jx5hNtLUxjDYeDr\"]"
+                ],
+                "options": [
+                  "[{\"name\":\"Color\",\"type\":\"color\",\"values\":[\"Black\",\"White\"]}]"
+                ],
+                "variants": [
+                  "[{\"price\":999,\"stock\":50,\"attributes\":{\"Color\":\"Black\"}}]"
+                ]
               }
             }
           },
