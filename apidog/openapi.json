@@ -1986,90 +1986,26 @@
         "parameters": [],
         "requestBody": {
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {
-                  "title": {
-                    "type": "string",
-                    "example": "Samsung Galaxy S24 Ultra"
-                  },
-                  "description": {
-                    "type": "string",
-                    "example": "Flagship phone with 200MP camera."
-                  },
-                  "category": {
-                    "type": "string",
-                    "example": "64f1a2b3c4d5e6f7a8b9c0d1"
-                  },
-                  "brand": {
-                    "type": "string",
-                    "example": "64f1a2b3c4d5e6f7a8b9c0d2"
-                  },
-                  "isFreeShipping": {
-                    "type": "boolean",
-                    "default": false,
-                    "example": "false"
-                  },
-                  "imageCover": {
-                    "type": "string",
-                    "format": "binary",
-                    "example": "file://C:\\Users\\NV\\OneDrive\\Desktop\\ChatGPT Image Jul 18, 2026, 10_43_55.png"
-                  },
-                  "images": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    },
-                    "example": [
-                      "[\"https://kommodo.ai/i/YltH8Jx5hNtLUxjDYeDr\"]"
-                    ]
-                  },
-                  "options": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "JSON-stringified array of ProductOption",
-                    "example": [
-                      "[{\"name\":\"Color\",\"type\":\"color\",\"values\":[\"Black\",\"White\"]}]"
-                    ]
-                  },
-                  "variants": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "JSON-stringified array of ProductVariant",
-                    "example": [
-                      "[{\"price\":999,\"stock\":50,\"attributes\":{\"Color\":\"Black\"}}]"
-                    ]
-                  }
-                },
-                "required": [
-                  "title",
-                  "description",
-                  "category",
-                  "brand",
-                  "imageCover"
-                ]
+                "properties": {}
               },
               "example": {
-                "title": "Samsung Galaxy S24 Ultra",
-                "description": "Flagship phone with 200MP camera.",
+                "title": "mohamedc mahedfsd",
+                "description": "sdfsdfsdf",
                 "category": "6aa31226b76547c9e5f192ce",
                 "brand": "6aa2f651f06cc4a3bf146e1a",
-                "isFreeShipping": "false",
-                "imageCover": "file://C:\\Users\\NV\\OneDrive\\Desktop\\ChatGPT Image Jul 18, 2026, 10_43_55.png",
-                "images": [
-                  "[\"https://kommodo.ai/i/YltH8Jx5hNtLUxjDYeDr\"]"
-                ],
+                "isFreeShipping": false,
                 "options": [
-                  "[{\"name\":\"Color\",\"type\":\"color\",\"values\":[\"Black\",\"White\"]}]"
-                ],
-                "variants": [
-                  "[{\"price\":999,\"stock\":50,\"attributes\":{\"Color\":\"Black\"}}]"
+                  {
+                    "name": "Color",
+                    "type": "color",
+                    "values": [
+                      "Black",
+                      "White"
+                    ]
+                  }
                 ]
               }
             }
