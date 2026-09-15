@@ -1686,7 +1686,7 @@
                   "image": {
                     "type": "string",
                     "format": "binary",
-                    "example": ""
+                    "example": "file://C:\\Users\\zikola\\Pictures\\WhatsApp Image 2026-09-09 at 3.29.48 PM.jpeg"
                   }
                 },
                 "required": [
@@ -1694,8 +1694,8 @@
                 ]
               },
               "example": {
-                "name": "Samsung",
-                "image": ""
+                "name": "Samsungبسييبس",
+                "image": "file://C:\\Users\\zikola\\Pictures\\WhatsApp Image 2026-09-09 at 3.29.48 PM.jpeg"
               }
             }
           },
@@ -1836,6 +1836,185 @@
         "responses": {
           "204": {
             "description": "Brand deleted",
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/products/6aa7f0d5fa5ea1622a67f17c/images": {
+      "patch": {
+        "summary": "upload product images (admin , manager)",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "images": {
+                    "format": "binary",
+                    "type": "string",
+                    "example": [
+                      "file://C:\\Users\\zikola\\Pictures\\WhatsApp Image 2026-09-09 at 3.29.49 PM.jpeg",
+                      "file://C:\\Users\\zikola\\Pictures\\Screenshots\\Screenshot 2026-06-14 094529.png"
+                    ]
+                  },
+                  "metadata[0][type]": {
+                    "type": "string",
+                    "example": "cover"
+                  },
+                  "metadata[1][type]": {
+                    "example": "images",
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "images": [
+                  "file://C:\\Users\\zikola\\Pictures\\WhatsApp Image 2026-09-09 at 3.29.49 PM.jpeg",
+                  "file://C:\\Users\\zikola\\Pictures\\Screenshots\\Screenshot 2026-06-14 094529.png"
+                ],
+                "metadata[0][type]": "cover",
+                "metadata[1][type]": "images"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                },
+                "example": {
+                  "message": "تعذر العثور على المسار: /api/v1/products/6aa7a33b66343e6b40cb8a6e/images",
+                  "status": "fail"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/products/6aa7f0d5fa5ea1622a67f17c": {
+      "patch": {
+        "summary": "ToggleStatus (admin, manager)",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "published"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "example": {
+                "status": "published"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                },
+                "example": {
+                  "data": {
+                    "status": "published",
+                    "title": "mohamedc شسيب",
+                    "slug": "mohamedc-shsyb",
+                    "description": "sdfsdfsdf",
+                    "imageCover": {
+                      "url": "/products/product-11613a11-2bfd-481c-923a-da353e4a8211-1789391139065-1.webp",
+                      "id": "product-11613a11-2bfd-481c-923a-da353e4a8211-1789391139065-1.webp",
+                      "_id": "6aa7f123fa5ea1622a67f17f"
+                    },
+                    "category": "6a9fdc8e251e6617c5a9dbe8",
+                    "subcategory": [],
+                    "brand": "6aa7f0c6fa5ea1622a67f17b",
+                    "ratingsQuantity": 0,
+                    "images": [
+                      {
+                        "url": "/products/product-c1be619b-ca44-4866-83e5-549fb94df7d8-1789391139065-2.webp",
+                        "id": "product-c1be619b-ca44-4866-83e5-549fb94df7d8-1789391139065-2.webp",
+                        "_id": "6aa7f123fa5ea1622a67f180"
+                      }
+                    ],
+                    "options": [
+                      {
+                        "name": "Color",
+                        "type": "color",
+                        "values": [
+                          "Black",
+                          "White"
+                        ],
+                        "_id": "6aa7f0d5fa5ea1622a67f17d",
+                        "id": "6aa7f0d5fa5ea1622a67f17d"
+                      }
+                    ],
+                    "variants": [
+                      {
+                        "attributes": {
+                          "Color": "Black"
+                        },
+                        "price": 999,
+                        "stock": 50,
+                        "sold": 0,
+                        "images": [],
+                        "sku": "PROD-MC9M66VTM5",
+                        "createdAt": "2026-09-14T13:04:21.479Z",
+                        "updatedAt": "2026-09-14T13:04:21.479Z"
+                      }
+                    ],
+                    "isFreeShipping": false,
+                    "_id": "6aa7f0d5fa5ea1622a67f17c",
+                    "createdAt": "2026-09-14T13:04:21.480Z",
+                    "updatedAt": "2026-09-14T13:16:28.789Z",
+                    "__v": 1,
+                    "TotalSold": 0,
+                    "TotalStock": 50,
+                    "id": "6aa7f0d5fa5ea1622a67f17c"
+                  }
+                }
+              }
+            },
             "headers": {}
           }
         },
@@ -1989,13 +2168,57 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {}
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "brand": {
+                    "type": "string"
+                  },
+                  "isFreeShipping": {
+                    "type": "boolean"
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "values": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "title",
+                  "description",
+                  "category",
+                  "brand",
+                  "isFreeShipping",
+                  "options"
+                ]
               },
               "example": {
-                "title": "mohamedc mahedfsd",
+                "title": "mohamedc شسيب",
                 "description": "sdfsdfsdf",
-                "category": "6aa31226b76547c9e5f192ce",
-                "brand": "6aa2f651f06cc4a3bf146e1a",
+                "category": "6a9fdc8e251e6617c5a9dbe8",
+                "brand": "6aa7f0c6fa5ea1622a67f17b",
                 "isFreeShipping": false,
                 "options": [
                   {
@@ -2005,6 +2228,15 @@
                       "Black",
                       "White"
                     ]
+                  }
+                ],
+                "variants": [
+                  {
+                    "price": 999,
+                    "stock": 50,
+                    "attributes": {
+                      "Color": "Black"
+                    }
                   }
                 ]
               }
