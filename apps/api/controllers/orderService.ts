@@ -26,7 +26,6 @@ interface CartIdParams {
   cartId: string;
 }
 
-
 interface IdParams {
   [key: string]: string;
   id: string;
@@ -98,11 +97,11 @@ const restoreReservedInventory = async (items: CartItem[]): Promise<void> => {
   await Promise.all(
     items.map((item) =>
       Product.updateOne(
-        { "variants.sku": item.variantSku },
+        { _id: item.product },
         {
           $inc: {
-            "variants.$.sold": -Number(item.quantity),
-            "variants.$.stock": Number(item.quantity),
+            sold: -Number(item.quantity),
+            stock: Number(item.quantity),
           },
         },
       ),
@@ -117,24 +116,20 @@ const reserveCartInventory = async (items: CartItem[]): Promise<CartItem[]> => {
     for (const item of items) {
       const result = await Product.updateOne(
         {
-          variants: {
-            $elemMatch: {
-              sku: item.variantSku,
-              stock: { $gte: Number(item.quantity) },
-            },
-          },
+          _id: item.product,
+          stock: { $gte: Number(item.quantity) },
         },
         {
           $inc: {
-            "variants.$.sold": Number(item.quantity),
-            "variants.$.stock": -Number(item.quantity),
+            sold: Number(item.quantity),
+            stock: -Number(item.quantity),
           },
         },
       );
 
       if (result.modifiedCount !== 1) {
         throw new ApiError(
-          `Insufficient stock for product variant: ${item.variantSku}`,
+          `Insufficient stock for product: ${item.product}`,
           409,
         );
       }

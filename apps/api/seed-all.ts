@@ -91,22 +91,14 @@ interface SeedProduct {
   category: mongoose.Types.ObjectId;
   description: string;
   imageCover: string;
-  options: {
-    name: string;
-    type: "color" | "size" | "text";
-    values: string[];
-  }[];
+  price: number;
+  priceAfterDiscount?: number;
+  stock: number;
   subcategory: mongoose.Types.ObjectId;
   title: string;
-  variants: {
-    attributes: Record<string, string>;
-    price: number;
-    priceAfterDiscount?: number;
-    stock: number;
-  }[];
 }
 
-const getProduct = ({ imageCover, title, variants, ...product }: SeedProduct) =>
+const getProduct = ({ imageCover, title, ...product }: SeedProduct) =>
   findOrCreate(
     () => Product.findOne({ title }),
     () =>
@@ -118,10 +110,6 @@ const getProduct = ({ imageCover, title, variants, ...product }: SeedProduct) =>
         subcategory: [product.subcategory],
         slug: slugify(title, { lower: true, strict: true }),
         title,
-        variants: variants.map((variant) => ({
-          ...variant,
-          images: [{ alt: title, url: imageCover }],
-        })),
       }),
   );
 
@@ -179,24 +167,10 @@ export const seedDatabase = async ({ reset = false } = {}): Promise<void> => {
       description:
         "Apple's flagship phone with titanium construction and a pro camera system.",
       imageCover: seedImage("photo-1511707171634-5f897ff02aa9"),
-      options: [
-        { name: "Color", type: "color", values: ["Black", "Blue"] },
-        { name: "Storage", type: "text", values: ["256GB", "512GB"] },
-      ],
+      price: 1399,
       subcategory: mobiles._id,
+      stock: 55,
       title: "iPhone 15 Pro Max",
-      variants: [
-        {
-          attributes: { Color: "Black", Storage: "256GB" },
-          price: 1399,
-          stock: 35,
-        },
-        {
-          attributes: { Color: "Blue", Storage: "512GB" },
-          price: 1599,
-          stock: 20,
-        },
-      ],
     }),
     getProduct({
       brand: sony._id!,
@@ -204,18 +178,11 @@ export const seedDatabase = async ({ reset = false } = {}): Promise<void> => {
       description:
         "Wireless noise-cancelling headphones designed for focused listening.",
       imageCover: seedImage("photo-1505740420928-5e560c06d30e"),
-      options: [{ name: "Color", type: "color", values: ["Black", "Silver"] }],
+      price: 399,
+      priceAfterDiscount: 349,
       subcategory: headphonesSubcategory._id,
+      stock: 75,
       title: "Sony WH-1000XM5",
-      variants: [
-        {
-          attributes: { Color: "Black" },
-          price: 399,
-          priceAfterDiscount: 349,
-          stock: 45,
-        },
-        { attributes: { Color: "Silver" }, price: 399, stock: 30 },
-      ],
     }),
     getProduct({
       brand: nike._id!,
@@ -223,13 +190,10 @@ export const seedDatabase = async ({ reset = false } = {}): Promise<void> => {
       description:
         "A lightweight running shoe with responsive cushioning for everyday miles.",
       imageCover: seedImage("photo-1542291026-7eec264c27ff"),
-      options: [{ name: "Size", type: "size", values: ["41", "42", "43"] }],
+      price: 145,
       subcategory: shoes._id,
+      stock: 42,
       title: "Nike Air Zoom Pegasus",
-      variants: [
-        { attributes: { Size: "41" }, price: 145, stock: 18 },
-        { attributes: { Size: "42" }, price: 145, stock: 24 },
-      ],
     }),
   ]);
 
@@ -253,15 +217,6 @@ export const seedDatabase = async ({ reset = false } = {}): Promise<void> => {
     await customer.save();
   }
 
-  const [iphoneVariant, headphoneVariant, shoeVariant] = [
-    iphone.variants[0],
-    headphones.variants[0],
-    runningShoes.variants[0],
-  ];
-  if (!iphoneVariant || !headphoneVariant || !shoeVariant) {
-    throw new Error("Seed products must include purchasable variants");
-  }
-
   if (!(await Cart.findOne({ user: customer._id }))) {
     await Cart.create({
       coupon: coupon.name,
@@ -269,29 +224,19 @@ export const seedDatabase = async ({ reset = false } = {}): Promise<void> => {
       items: [
         {
           image: iphone.imageCover.url,
-          price: iphoneVariant.price,
-          priceAfterDiscount: iphoneVariant.priceAfterDiscount,
+          price: iphone.price,
+          priceAfterDiscount: iphone.priceAfterDiscount,
           product: iphone._id,
           quantity: 1,
           title: iphone.title,
-          variant: {
-            attributes: iphoneVariant.attributes,
-            sku: iphoneVariant.sku,
-          },
-          variantSku: iphoneVariant.sku,
         },
         {
           image: headphones.imageCover.url,
-          price: headphoneVariant.price,
-          priceAfterDiscount: headphoneVariant.priceAfterDiscount,
+          price: headphones.price,
+          priceAfterDiscount: headphones.priceAfterDiscount,
           product: headphones._id,
           quantity: 2,
           title: headphones.title,
-          variant: {
-            attributes: headphoneVariant.attributes,
-            sku: headphoneVariant.sku,
-          },
-          variantSku: headphoneVariant.sku,
         },
       ],
       user: customer._id,
@@ -308,13 +253,11 @@ export const seedDatabase = async ({ reset = false } = {}): Promise<void> => {
       cartItems: [
         {
           image: runningShoes.imageCover.url,
-          price: shoeVariant.price,
+          price: runningShoes.price,
           product: runningShoes._id,
           quantity: 1,
-          subtotal: shoeVariant.price,
+          subtotal: runningShoes.price,
           title: runningShoes.title,
-          variant: { attributes: shoeVariant.attributes, sku: shoeVariant.sku },
-          variantSku: shoeVariant.sku,
         },
       ],
       deliveredAt: new Date("2026-01-18T10:00:00.000Z"),
@@ -324,9 +267,9 @@ export const seedDatabase = async ({ reset = false } = {}): Promise<void> => {
       paymentMethodType: "card",
       shippingAddress: seedAddress,
       shippingPrice: 0,
-      subtotal: shoeVariant.price,
+      subtotal: runningShoes.price,
       taxPrice: 0,
-      totalOrderPrice: shoeVariant.price,
+      totalOrderPrice: runningShoes.price,
       user: customer._id,
     });
   }

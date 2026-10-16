@@ -48,12 +48,14 @@ const setImageUrl = (document: unknown): void => {
 
   const mutableDocument: ImageFields = document;
 
-  if (mutableDocument.imageCover) {
-    mutableDocument.imageCover = `${mutableDocument.imageCover}`;
+  if (typeof mutableDocument.imageCover === "string") {
+    mutableDocument.imageCover = { url: mutableDocument.imageCover };
   }
 
   if (Array.isArray(mutableDocument.images)) {
-    mutableDocument.images = mutableDocument.images.map((image) => `${image}`);
+    mutableDocument.images = mutableDocument.images.map((image) =>
+      typeof image === "string" ? { url: image } : image,
+    );
   }
 };
 

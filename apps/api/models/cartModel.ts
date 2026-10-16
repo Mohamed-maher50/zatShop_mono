@@ -2,11 +2,6 @@ import type { HydratedDocument, Types } from "mongoose";
 
 import mongoose, { Schema } from "mongoose";
 
-interface CartItemVariant {
-  attributes: Map<string, string>;
-  sku: string;
-}
-
 export interface CartItem {
   image?: string;
   price: number;
@@ -15,8 +10,6 @@ export interface CartItem {
   quantity: number;
   subtotal?: number;
   title: string;
-  variant: CartItemVariant;
-  variantSku: string;
 }
 
 interface CartEntity {
@@ -38,28 +31,11 @@ const CartItemSchema = new mongoose.Schema<CartItem>(
       required: [true, "validation.cart.item.product.required"],
       type: Schema.ObjectId,
     },
-    variantSku: {
-      required: [true, "validation.cart.item.variantSku.required"],
-      type: String,
-    },
     title: {
       required: [true, "validation.cart.item.title.required"],
       type: String,
     },
     image: String,
-    variant: {
-      sku: {
-        required: [true, "validation.cart.item.variant.sku.required"],
-        trim: true,
-        type: String,
-        uppercase: true,
-      },
-      attributes: {
-        of: String,
-        required: [true, "validation.cart.item.variant.attributes.required"],
-        type: Map,
-      },
-    },
     quantity: {
       default: 1,
       min: [1, "validation.cart.item.quantity.min"],
@@ -70,42 +46,30 @@ const CartItemSchema = new mongoose.Schema<CartItem>(
       required: [true, "validation.cart.item.subtotal.required"],
       type: Number,
     },
-    // snapshot prices
     price: {
       required: [true, "validation.cart.item.price.required"],
       type: Number,
     },
-    priceAfterDiscount: {
-      type: Number,
-    },
+    priceAfterDiscount: Number,
   },
   { _id: false, timestamps: true },
 );
 
 const cartSchema = new mongoose.Schema<CartEntity>(
   {
-    // cartItems
     items: [CartItemSchema],
-    user: {
-      ref: "User",
-      type: Schema.ObjectId,
-    },
-    subtotal: {
-      default: 0,
-      type: Number,
-    },
+    user: { ref: "User", type: Schema.ObjectId },
+    subtotal: { default: 0, type: Number },
     coupon: String,
     couponValue: Number,
-    totalPriceAfterDiscount: {
-      type: Number,
-    },
+    totalPriceAfterDiscount: Number,
   },
   { timestamps: true },
 );
 
 cartSchema.pre("validate", function (this: CartDocument) {
   this.items.forEach((item) => {
-    item.subtotal = item.price * item.quantity;
+    item.subtotal = (item.priceAfterDiscount ?? item.price) * item.quantity;
   });
 });
 
@@ -114,7 +78,6 @@ cartSchema.pre("save", function (this: CartDocument) {
     (total, item) => total + (item.subtotal || 0),
     0,
   );
-
   const couponValue = this.couponValue ?? 0;
   const discount =
     this.coupon && couponValue > 0 ? (this.subtotal * couponValue) / 100 : 0;
@@ -128,16 +91,6 @@ cartSchema.pre("save", function (this: CartDocument) {
   );
 });
 
-// cartSchema.pre(/^find/, function (next) {
-// this.populate({
-//   path: 'products.product',
-//   populate: { path: 'category', select: 'name', model: 'Category' },
-// }).populate({
-//     path: 'products.product',
-//     populate: { path: 'brand', select: 'name', model: 'Brand' },
-//   });
-//   next();
-// });
 const CartModel = mongoose.model<CartEntity>("Cart", cartSchema);
 
 export { CartItemSchema, CartModel };

@@ -127,7 +127,7 @@ orderSchema.pre(/^find/, function (this: OrderQuery) {
     select: "name profileImg email phone",
   }).populate({
     path: "cartItems.product",
-    select: "title imageCover ratingsAverage ratingsQuantity variants",
+    select: "title imageCover ratingsAverage ratingsQuantity price stock",
   });
 });
 

@@ -1,20 +1,38 @@
-import type { NextFunction, Request, RequestHandler, Response } from "express";
+import type { Request, RequestHandler, Response } from "express";
 
 import asyncHandler from "express-async-handler";
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import slugify from "slugify";
 import multer from "multer";
+import sharp from "sharp";
 import { v4 as uuidv4 } from "uuid";
 
 import * as factory from "./handlersFactory.js";
 import { ProductModel } from "../models/productModel.js";
 import { CategoryModel } from "../models/categoryModel.js";
 import SubCategory from "../models/subCategoryModel.js";
+import { imageOnlyFilter } from "../lib/multer/checkUploadedImageType.js";
+import { MAX_IMAGE_UPLOAD_BYTES } from "../schemas/uploads/imageUpload.schema.js";
 import { ApiError, ApiValidationError } from "../utils/apiError.js";
 
 interface ProductUploadFiles {
   imageCover?: Express.Multer.File[];
   images?: Express.Multer.File[];
 }
+
+interface UploadedProductImage {
+  id: string;
+  url: string;
+}
+
+const productsUploadDirectory = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "uploads",
+  "products",
+);
 
 const productFilesFromRequest = (request: Request): ProductUploadFiles => {
   if (!request.files || Array.isArray(request.files)) {
@@ -24,31 +42,11 @@ const productFilesFromRequest = (request: Request): ProductUploadFiles => {
   return request.files;
 };
 
-const imageExtension = (file: Express.Multer.File): string =>
-  file.mimetype.split("/")[1] ?? "jpeg";
-
-// Storage configuration
-const multerStorage = multer.memoryStorage();
-
-// Filter to accept only images
-const multerFilter = (
-  request: Request,
-  file: Express.Multer.File,
-  callback: multer.FileFilterCallback,
-): void => {
-  if (file.mimetype.startsWith("image")) {
-    callback(null, true);
-    return;
-  }
-
-  callback(
-    new ApiValidationError(request.t("errors.validation"), {
-      [file.fieldname]: ["Only image files are allowed"],
-    }),
-  );
-};
-
-const upload = multer({ fileFilter: multerFilter, storage: multerStorage });
+const upload = multer({
+  fileFilter: imageOnlyFilter,
+  limits: { fileSize: MAX_IMAGE_UPLOAD_BYTES },
+  storage: multer.memoryStorage(),
+});
 
 // @desc    Upload product images (imageCover and images)
 export const uploadProductImages: RequestHandler = upload.fields([
@@ -56,53 +54,70 @@ export const uploadProductImages: RequestHandler = upload.fields([
   { maxCount: 5, name: "images" },
 ]);
 
-// @desc    Resize and process product images
-export const resizeProductImages: RequestHandler = asyncHandler(
-  async (
-    request: Request,
-    _response: Response,
-    next: NextFunction,
-  ): Promise<void> => {
+const toUploadedImage = (
+  request: Request,
+  filename: string,
+): UploadedProductImage => ({
+  id: filename,
+  url: `${request.protocol}://${request.get("host")}/products/${filename}`,
+});
+
+const saveProductImage = async (
+  file: Express.Multer.File,
+  filename: string,
+  width: number,
+  height: number,
+): Promise<void> => {
+  await sharp(file.buffer)
+    .resize(width, height, { fit: "cover", withoutEnlargement: true })
+    .jpeg({ quality: 90 })
+    .toFile(path.join(productsUploadDirectory, filename));
+};
+
+// @desc    Upload and optimize product images
+// @route   POST /api/v1/products/images
+// @access  Private/Admin-Manager
+export const saveUploadedProductImages: RequestHandler = asyncHandler(
+  async (request: Request, response: Response): Promise<void> => {
     const files = productFilesFromRequest(request);
+    const coverFile = files.imageCover?.[0];
+    const productImageFiles = files.images ?? [];
 
-    // Process imageCover
-    if (files.imageCover?.[0]) {
-      const extension = imageExtension(files.imageCover[0]);
-      const imageCoverFilename = `products-${uuidv4()}-${Date.now()}-cover.${extension}`;
-
-      // await sharp(files.imageCover[0].buffer)
-      //   .resize(2000, 1333)
-      //   .toFormat('jpeg')
-      //   .jpeg({ quality: 90 })
-      //   .toFile(`uploads/products/${imageCoverFilename}`);
-
-      request.body.imageCover = imageCoverFilename;
+    if (!coverFile && productImageFiles.length === 0) {
+      throw new ApiValidationError(request.t("errors.validation"), {
+        imageCover: ["أرسل صورة غلاف واحدة أو صورة منتج واحدة على الأقل."],
+      });
     }
 
-    const productImages: string[] = [];
-    request.body.images = productImages;
+    await mkdir(productsUploadDirectory, { recursive: true });
 
-    // Process images array
-    if (files.images) {
-      await Promise.all(
-        files.images.map(async (image, index) => {
-          const extension = imageExtension(image);
-          const filename = `products-${uuidv4()}-${Date.now()}-${
-            index + 1
-          }.${extension}`;
+    const timestamp = Date.now();
+    const coverFilename = coverFile
+      ? `product-${uuidv4()}-${timestamp}-cover.jpeg`
+      : undefined;
+    const imageFilenames = productImageFiles.map(
+      (_file, index) => `product-${uuidv4()}-${timestamp}-${index + 1}.jpeg`,
+    );
 
-          // await sharp(image.buffer)
-          //   .resize(800, 800)
-          //   .toFormat('jpeg')
-          //   .jpeg({ quality: 90 })
-          //   .toFile(`uploads/products/${filename}`);
+    await Promise.all([
+      ...(coverFile && coverFilename
+        ? [saveProductImage(coverFile, coverFilename, 2000, 1333)]
+        : []),
+      ...productImageFiles.map((file, index) =>
+        saveProductImage(file, imageFilenames[index], 800, 800),
+      ),
+    ]);
 
-          productImages.push(filename);
-        }),
-      );
-    }
-
-    next();
+    response.status(201).json({
+      data: {
+        ...(coverFilename
+          ? { imageCover: toUploadedImage(request, coverFilename) }
+          : {}),
+        images: imageFilenames.map((filename) =>
+          toUploadedImage(request, filename),
+        ),
+      },
+    });
   },
 );
 

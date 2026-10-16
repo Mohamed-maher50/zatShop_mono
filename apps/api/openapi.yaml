@@ -23,7 +23,7 @@ tags:
   - name: Brands
     description: Product brands
   - name: Products
-    description: Products with variants
+    description: Products
   - name: Reviews
     description: Product reviews
   - name: Wishlist
@@ -295,65 +295,12 @@ components:
           nullable: true
           example: "Black phone front view"
 
-    ProductOption:
-      type: object
-      required: [name, values]
-      properties:
-        name:
-          type: string
-          example: "Color"
-        type:
-          type: string
-          enum: [color, image, size, text]
-          example: color
-        values:
-          type: array
-          items:
-            type: string
-          example: ["Black", "White", "Blue"]
-
-    ProductVariant:
-      type: object
-      required: [sku, price, stock, attributes, images]
-      properties:
-        sku:
-          type: string
-          example: "PROD-A1B2C3D4"
-        attributes:
-          type: object
-          additionalProperties:
-            type: string
-          example:
-            Color: "Black"
-            Storage: "128GB"
-        price:
-          type: number
-          minimum: 0
-          example: 999.99
-        priceAfterDiscount:
-          type: number
-          minimum: 0
-          nullable: true
-          example: 849.99
-        stock:
-          type: integer
-          minimum: 0
-          example: 50
-        sold:
-          type: integer
-          minimum: 0
-          example: 12
-        images:
-          type: array
-          items:
-            $ref: "#/components/schemas/ProductImage"
-
     Product:
       allOf:
         - $ref: "#/components/schemas/Timestamp"
         - type: object
           required:
-            [title, slug, description, imageCover, category, options, variants]
+            [title, slug, description, imageCover, category, price, stock]
           properties:
             _id:
               $ref: "#/components/schemas/ObjectId"
@@ -406,26 +353,27 @@ components:
             isFreeShipping:
               type: boolean
               example: false
-            TotalStock:
-              type: integer
-              readOnly: true
-              example: 150
-            TotalSold:
-              type: integer
-              readOnly: true
-              example: 48
             images:
               type: array
               items:
                 $ref: "#/components/schemas/ProductImage"
-            options:
-              type: array
-              items:
-                $ref: "#/components/schemas/ProductOption"
-            variants:
-              type: array
-              items:
-                $ref: "#/components/schemas/ProductVariant"
+            price:
+              type: number
+              minimum: 0
+              example: 999.99
+            priceAfterDiscount:
+              type: number
+              minimum: 0
+              nullable: true
+              example: 849.99
+            stock:
+              type: integer
+              minimum: 0
+              example: 150
+            sold:
+              type: integer
+              minimum: 0
+              example: 48
 
     Review:
       allOf:
@@ -459,30 +407,12 @@ components:
             product:
               $ref: "#/components/schemas/ObjectId"
 
-    CartItemVariant:
-      type: object
-      required: [sku, attributes]
-      properties:
-        sku:
-          type: string
-          example: "PROD-A1B2C3D4"
-        attributes:
-          type: object
-          additionalProperties:
-            type: string
-          example:
-            Color: "Black"
-            Storage: "128GB"
-
     CartItem:
       type: object
-      required: [product, variantSku, title, quantity, price, variant]
+      required: [product, title, quantity, price]
       properties:
         product:
           $ref: "#/components/schemas/ObjectId"
-        variantSku:
-          type: string
-          example: "PROD-A1B2C3D4"
         title:
           type: string
           example: "Samsung Galaxy S24 Ultra"
@@ -490,8 +420,6 @@ components:
           type: string
           nullable: true
           example: "https://cdn.example.com/products/s24ultra-cover.jpg"
-        variant:
-          $ref: "#/components/schemas/CartItemVariant"
         quantity:
           type: integer
           minimum: 1
@@ -1608,10 +1536,11 @@ paths:
       requestBody:
         required: true
         content:
-          multipart/form-data:
+          application/json:
             schema:
               type: object
-              required: [title, description, category, imageCover]
+              required:
+                [title, description, category, imageCover, images, price, stock]
               properties:
                 title:
                   type: string
@@ -1629,21 +1558,21 @@ paths:
                   type: boolean
                   default: false
                 imageCover:
-                  type: string
-                  format: binary
+                  $ref: "#/components/schemas/ProductImage"
                 images:
                   type: array
                   items:
-                    type: string
-                    format: binary
-                options:
-                  type: string
-                  description: "JSON-stringified array of ProductOption"
-                  example: '[{"name":"Color","type":"color","values":["Black","White"]}]'
-                variants:
-                  type: string
-                  description: "JSON-stringified array of ProductVariant"
-                  example: '[{"price":999,"stock":50,"attributes":{"Color":"Black"}}]'
+                    $ref: "#/components/schemas/ProductImage"
+                price:
+                  type: number
+                  minimum: 0
+                priceAfterDiscount:
+                  type: number
+                  minimum: 0
+                  nullable: true
+                stock:
+                  type: integer
+                  minimum: 0
       responses:
         "201":
           description: Product created
@@ -1654,6 +1583,51 @@ paths:
                 properties:
                   data:
                     $ref: "#/components/schemas/Product"
+
+  /products/images:
+    post:
+      tags: [Products]
+      summary: Upload and optimize product images (admin/manager)
+      description: |
+        Upload a cover image and up to five gallery images. Use the returned image objects
+        in the JSON body of POST /products or PUT /products/{id}.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                imageCover:
+                  type: string
+                  format: binary
+                images:
+                  type: array
+                  maxItems: 5
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        "201":
+          description: Uploaded product image metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      imageCover:
+                        $ref: "#/components/schemas/ProductImage"
+                      images:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/ProductImage"
+        "400":
+          $ref: "#/components/responses/ValidationError"
 
   /products/{id}:
     get:
@@ -1683,7 +1657,7 @@ paths:
       requestBody:
         required: true
         content:
-          multipart/form-data:
+          application/json:
             schema:
               type: object
               properties:
@@ -1694,8 +1668,21 @@ paths:
                 isFreeShipping:
                   type: boolean
                 imageCover:
-                  type: string
-                  format: binary
+                  $ref: "#/components/schemas/ProductImage"
+                images:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/ProductImage"
+                price:
+                  type: number
+                  minimum: 0
+                priceAfterDiscount:
+                  type: number
+                  minimum: 0
+                  nullable: true
+                stock:
+                  type: integer
+                  minimum: 0
       responses:
         "200":
           description: Updated product
@@ -2298,7 +2285,7 @@ paths:
           description: No cart found for this user
     post:
       tags: [Cart]
-      summary: Add a product variant to the cart
+      summary: Add a product to the cart
       security:
         - bearerAuth: []
       requestBody:
@@ -2307,29 +2294,24 @@ paths:
           application/json:
             schema:
               type: object
-              required: [productId, variantSku, quantity]
+              required: [productId, quantity]
               properties:
                 productId:
                   $ref: "#/components/schemas/ObjectId"
-                variantSku:
-                  type: string
-                  example: "PROD-A1B2C3D4"
                 quantity:
                   type: integer
                   minimum: 1
                   example: 2
             examples:
               add_2_units:
-                summary: Add 2 units of a product variant
+                summary: Add 2 units of a product
                 value:
                   productId: "64f1a2b3c4d5e6f7a8b9c0d1"
-                  variantSku: "PROD-A1B2C3D4"
                   quantity: 2
               add_1_unit:
-                summary: Add 1 unit of a different variant
+                summary: Add 1 unit of a different product
                 value:
                   productId: "64f1a2b3c4d5e6f7a8b9c0d1"
-                  variantSku: "PROD-X9Y8Z7W6"
                   quantity: 1
       responses:
         "200":
@@ -2394,19 +2376,18 @@ paths:
                 status: fail
                 message: "Coupon is invalid or has expired"
 
-  /cart/{sku}:
+  /cart/{productId}:
     put:
       tags: [Cart]
-      summary: Update a cart item quantity by variant SKU
+      summary: Update a cart item quantity by product ID
       security:
         - bearerAuth: []
       parameters:
-        - name: sku
+        - name: productId
           in: path
           required: true
           schema:
-            type: string
-          example: "PROD-A1B2C3D4"
+            $ref: "#/components/schemas/ObjectId"
       requestBody:
         required: true
         content:
@@ -2426,16 +2407,15 @@ paths:
           $ref: "#/components/responses/NotFound"
     delete:
       tags: [Cart]
-      summary: Remove a cart item by variant SKU
+      summary: Remove a cart item by product ID
       security:
         - bearerAuth: []
       parameters:
-        - name: sku
+        - name: productId
           in: path
           required: true
           schema:
-            type: string
-          example: "PROD-A1B2C3D4"
+            $ref: "#/components/schemas/ObjectId"
       responses:
         "200":
           description: Updated cart after removal
