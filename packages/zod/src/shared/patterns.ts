@@ -7,5 +7,3 @@ export const mongoObjectIdPattern = new RegExp(
   `^[a-f\\d]{${MONGO_OBJECT_ID_LENGTH}}$`,
   "i",
 );
-
-export const productVariantSkuPattern = /^PROD-[A-Z0-9]{10}$/;

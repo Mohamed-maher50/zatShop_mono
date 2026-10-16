@@ -1,15 +1,7 @@
 import { z } from "zod";
 
 import { couponNameSchema } from "../coupon";
-import { mongoObjectIdSchema, productVariantSkuPattern } from "../shared";
-
-export const cartVariantSkuSchema = z
-  .string()
-  .trim()
-  .regex(
-    productVariantSkuPattern,
-    "صيغة رمز SKU غير صالحة. الصيغة المتوقعة: PROD-XXXXXXXXXX (أحرف إنجليزية كبيرة وأرقام).",
-  );
+import { mongoObjectIdSchema } from "../shared";
 
 export const cartQuantitySchema = z
   .number()
@@ -25,7 +17,6 @@ export const cartCouponNameSchema = couponNameSchema.min(
 export const cartAddItemSchema = z.object({
   productId: cartProductIdSchema,
   quantity: cartQuantitySchema,
-  variantSku: cartVariantSkuSchema,
 });
 
 export const cartUpdateQuantitySchema = z.object({
@@ -36,6 +27,6 @@ export const applyCartCouponSchema = z.object({
   couponName: cartCouponNameSchema,
 });
 
-export const cartSkuParamsSchema = z.object({
-  sku: cartVariantSkuSchema,
+export const cartProductParamsSchema = z.object({
+  productId: cartProductIdSchema,
 });

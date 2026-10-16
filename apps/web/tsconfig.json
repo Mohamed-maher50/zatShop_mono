@@ -2,7 +2,44 @@
   "extends": "@repo/typescript-config/nextjs.json",
   "compilerOptions": {
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./src/*"],
+      "@/components/brands/*": ["./src/features/brands/components/dashboard/*"],
+      "@/components/categories/*": [
+        "./src/features/categories/components/dashboard/*"
+      ],
+      "@/components/coupons/*": [
+        "./src/features/coupons/components/dashboard/*"
+      ],
+      "@/components/orders/*": ["./src/features/orders/components/dashboard/*"],
+      "@/components/products/*": [
+        "./src/features/products/components/dashboard/*"
+      ],
+      "@/components/subcategories/*": [
+        "./src/features/subcategories/components/dashboard/*"
+      ],
+      "@/components/users/*": ["./src/features/users/components/dashboard/*"],
+      "@/components/auth/*": [
+        "./src/features/auth/components/dashboard/*",
+        "./src/features/auth/components/public/*"
+      ],
+      "@/components/settings/*": ["./src/features/account/components/*"],
+      "@/components/settings/forms/*": [
+        "./src/features/account/components/forms/*"
+      ],
+      "@/components/*": [
+        "./src/components/*",
+        "./src/features/storefront/components/*",
+        "./src/features/products/components/*",
+        "./src/features/cart/components/public/*",
+        "./src/features/orders/components/public/*",
+        "./src/features/reviews/components/*",
+        "./src/features/account/components/*",
+        "./src/features/auth/components/public/*",
+        "./src/features/dashboard/components/*"
+      ],
+      "@/hooks/*": ["./src/features/dashboard/hooks/*"],
+      "@/constants/locales": ["./src/features/dashboard/constants/locales"],
+      "@/lib/i18n/*": ["./src/features/dashboard/lib/i18n/*"]
     }
   },
   "include": [
@@ -12,5 +49,11 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "components/preview.tsx"]
+  "exclude": [
+    "node_modules",
+    ".next",
+    "src/.legacy-starter-app",
+    "src/app/dashboard",
+    "src/app/(public)/_components"
+  ]
 }

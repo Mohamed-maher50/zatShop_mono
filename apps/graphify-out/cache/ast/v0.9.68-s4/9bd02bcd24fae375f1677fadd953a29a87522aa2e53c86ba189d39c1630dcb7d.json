@@ -1,0 +1,126 @@
+{
+  "nodes": [
+    {
+      "id": "$graphify-root$_web_app_dashboard_tsconfig_json",
+      "label": "tsconfig.json",
+      "file_type": "code",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L1"
+    },
+    {
+      "id": "$graphify-root$_web_app_dashboard_tsconfig_extends",
+      "label": "extends",
+      "file_type": "code",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L2"
+    },
+    {
+      "id": "ref_repo_typescript_config_nextjs_json",
+      "label": "@repo/typescript-config/nextjs.json",
+      "file_type": "concept",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L2"
+    },
+    {
+      "id": "$graphify-root$_web_app_dashboard_tsconfig_compileroptions",
+      "label": "compilerOptions",
+      "file_type": "code",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L3"
+    },
+    {
+      "id": "$graphify-root$_web_app_dashboard_tsconfig_compileroptions_plugins",
+      "label": "plugins",
+      "file_type": "code",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L5"
+    },
+    {
+      "id": "$graphify-root$_web_app_dashboard_tsconfig_compileroptions_paths",
+      "label": "paths",
+      "file_type": "code",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L10"
+    },
+    {
+      "id": "$graphify-root$_web_app_dashboard_tsconfig_include",
+      "label": "include",
+      "file_type": "code",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L16"
+    },
+    {
+      "id": "$graphify-root$_web_app_dashboard_tsconfig_exclude",
+      "label": "exclude",
+      "file_type": "code",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L23"
+    }
+  ],
+  "edges": [
+    {
+      "source": "$graphify-root$_web_app_dashboard_tsconfig_json",
+      "target": "$graphify-root$_web_app_dashboard_tsconfig_extends",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "$graphify-root$_web_app_dashboard_tsconfig_json",
+      "target": "ref_repo_typescript_config_nextjs_json",
+      "relation": "extends",
+      "confidence": "EXTRACTED",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L2",
+      "weight": 1.0,
+      "context": "import"
+    },
+    {
+      "source": "$graphify-root$_web_app_dashboard_tsconfig_json",
+      "target": "$graphify-root$_web_app_dashboard_tsconfig_compileroptions",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "$graphify-root$_web_app_dashboard_tsconfig_compileroptions",
+      "target": "$graphify-root$_web_app_dashboard_tsconfig_compileroptions_plugins",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "$graphify-root$_web_app_dashboard_tsconfig_compileroptions",
+      "target": "$graphify-root$_web_app_dashboard_tsconfig_compileroptions_paths",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "$graphify-root$_web_app_dashboard_tsconfig_json",
+      "target": "$graphify-root$_web_app_dashboard_tsconfig_include",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "$graphify-root$_web_app_dashboard_tsconfig_json",
+      "target": "$graphify-root$_web_app_dashboard_tsconfig_exclude",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "web/app/dashboard/tsconfig.json",
+      "source_location": "L23",
+      "weight": 1.0
+    }
+  ]
+}

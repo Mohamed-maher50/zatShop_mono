@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../styles/house-mount-theme.css";
+@import "../styles/application.css";
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+@layer components {
+  .hm-product-card {
+    @apply border-0 bg-transparent p-0 shadow-none;
+  }
+  .hm-product-media {
+    @apply relative overflow-hidden rounded-md bg-product-image;
+  }
+  .hm-sale-badge {
+    @apply rounded-sm bg-sale px-2 py-1 text-[11px] font-semibold text-sale-foreground;
+  }
+  .hm-product-price {
+    @apply font-semibold text-price;
+  }
+  .hm-old-price {
+    @apply text-xs text-old-price line-through;
+  }
+}

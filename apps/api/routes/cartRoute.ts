@@ -2,7 +2,7 @@ import express from "express";
 import {
   applyCartCouponSchema,
   cartAddItemSchema,
-  cartSkuParamsSchema,
+  cartProductParamsSchema,
   cartUpdateQuantitySchema,
 } from "@repo/zod";
 
@@ -35,14 +35,14 @@ router
   .delete(clearLoggedUserCart);
 
 router
-  .route("/:sku")
+  .route("/:productId")
   .put(
     validate({
       body: cartUpdateQuantitySchema,
-      params: cartSkuParamsSchema,
+      params: cartProductParamsSchema,
     }),
     updateCartProductCount,
   )
-  .delete(validate({ params: cartSkuParamsSchema }), removeCartProduct);
+  .delete(validate({ params: cartProductParamsSchema }), removeCartProduct);
 
 export default router;

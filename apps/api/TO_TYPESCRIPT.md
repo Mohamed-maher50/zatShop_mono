@@ -53,7 +53,7 @@ Phase 1 — Protect existing behavior
 5. Coupons and carts. Coupon model/controller/route and cart model/controller/route are now typed.
 6. Orders, Stripe checkout, and webhook processing. Order model/controller/route are now typed.
 7. Seeder and dummy-data utilities.
-   For Mongoose models, use schema-derived types where possible and explicitly type embedded documents such as product variants, cart items, addresses, and order items.
+   For Mongoose models, use schema-derived types where possible and explicitly type embedded documents such as cart items, addresses, and order items.
    Phase 6 — Deployment migration
 
 - Update [Dockerfile](D:/zatShop/apps/api/Dockerfile):

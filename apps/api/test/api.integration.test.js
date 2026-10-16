@@ -88,17 +88,10 @@ const createProduct = async () => {
     description: "A product used by the API integration suite.",
     imageCover: image,
     images: [image],
-    options: [{ name: "Size", values: ["M"] }],
+    price: 125,
     slug: "test-product",
+    stock: 5,
     title: "Test Product",
-    variants: [
-      {
-        attributes: { Size: "M" },
-        images: [image],
-        price: 125,
-        stock: 5,
-      },
-    ],
   });
 
   return { category, product };
@@ -384,15 +377,13 @@ describe("reviews, carts, coupons, and orders", () => {
     });
   });
 
-  test("adds a variant to a cart and applies an active coupon", async () => {
+  test("adds a product to a cart and applies an active coupon", async () => {
     const { product } = await createProduct();
     const { token } = await createUserAndToken();
-    const variantSku = product.variants[0].sku;
-
     const addResponse = await request(app)
       .post("/api/v1/cart")
       .set(authorizationHeader(token))
-      .send({ productId: product.id, quantity: 2, variantSku })
+      .send({ productId: product.id, quantity: 2 })
       .expect(200);
 
     await Coupon.create({
@@ -420,20 +411,14 @@ describe("reviews, carts, coupons, and orders", () => {
   test("allows an authenticated user to create a cash order and update its payment states", async () => {
     const { product } = await createProduct();
     const { token, user } = await createUserAndToken();
-    const variant = product.variants[0];
     const cart = await Cart.create({
       items: [
         {
-          image: variant.images[0].url,
-          price: variant.price,
+          image: product.imageCover.url,
+          price: product.price,
           product: product._id,
           quantity: 1,
           title: product.title,
-          variant: {
-            attributes: variant.attributes,
-            sku: variant.sku,
-          },
-          variantSku: variant.sku,
         },
       ],
       user: user._id,

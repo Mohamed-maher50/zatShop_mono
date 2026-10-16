@@ -1,0 +1,59 @@
+{
+  "title": "الكوبونات",
+  "subtitle": "إنشاء وإدارة كوبونات الخصم",
+  "addButton": "إضافة كوبون",
+  "search": "ابحث عن الكوبونات",
+  "dialog": {
+    "addNewCoupon": "إضافة كوبون جديد",
+    "editCoupon": "تعديل الكوبون",
+    "createDescription": "إنشاء كوبون خصم جديد",
+    "updateDescription": "تحديث إعدادات كود الكوبون والخصم",
+    "couponCode": "كود الكوبون",
+    "useUppercase": "استخدم أحرف كبيرة وأرقام (مثل: SAVE20)",
+    "discountPercentage": "نسبة الخصم",
+    "expirationDate": "تاريخ الانتهاء",
+    "activeStatus": "حالة التفعيل",
+    "usersCanUse": "يمكن للمستخدمين استخدام هذا الكوبون",
+    "cancel": "إلغاء",
+    "createCoupon": "إنشاء كوبون",
+    "updateCoupon": "تحديث الكوبون",
+    "saving": "جارٍ الحفظ...",
+    "pleaseWait": "برجاء الانتظار",
+    "addedSuccess": "تم إضافة",
+    "successfully": "بنجاح",
+    "updatedSuccess": "تم تعديل",
+    "nameAlreadyUsed": "الاسم مستخدم قبل كده",
+    "errorOccurred": "حصل مشكلة جرب تاني"
+  },
+  "table": {
+    "couponCode": "كود الكوبون",
+    "discount": "الخصم",
+    "status": "الحالة",
+    "expires": "ينتهي",
+    "created": "تاريخ الإنشاء",
+    "actions": "الإجراءات",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "expired": "منتهي الصلاحية",
+    "percentOff": "% خصم",
+    "noCouponsFound": "لم يتم العثور على كوبونات. حاول تعديل الفلاتر.",
+    "notFoundAny": "لم يتم العثور على أي كوبونات",
+    "copied": "تم النسخ!",
+    "copiedToClipboard": "تم نسخ كود الكوبون \"{code}\" إلى الحافظة"
+  },
+  "deleteDialog": {
+    "title": "هل تريد فعلاً حذف الكوبون",
+    "close": "إغلاق",
+    "delete": "حذف",
+    "waiting": "انتظر بيتم الحذف",
+    "success": "تم الحذف بنجاح",
+    "error": "حصل مشكلة حاول تاني"
+  },
+  "filtration": {
+    "status": "الحالة",
+    "allStatus": "كل الحالات",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "expired": "منتهي الصلاحية"
+  }
+}

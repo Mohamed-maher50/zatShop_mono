@@ -22,12 +22,7 @@
     "cart": {
       "item": {
         "product": { "required": "A product is required for each cart item." },
-        "variantSku": { "required": "A variant SKU is required." },
         "title": { "required": "A cart item title is required." },
-        "variant": {
-          "sku": { "required": "A variant SKU is required." },
-          "attributes": { "required": "Variant attributes are required." }
-        },
         "quantity": {
           "required": "Cart item quantity is required.",
           "min": "Cart item quantity must be at least 1."
@@ -95,36 +90,17 @@
         "max": "Average rating must not exceed 5."
       },
       "images": { "url": { "required": "Product image URL is required." } },
-      "options": {
-        "required": "At least one product option is required.",
-        "namesInvalid": "Option names must be unique and cannot be empty.",
-        "valuesInvalid": "Each option must contain unique, non-empty values.",
-        "name": { "required": "Product option name is required." },
-        "type": { "invalid": "Product option type is invalid." },
-        "values": { "required": "Product option values are required." }
+      "price": {
+        "required": "Product price is required.",
+        "min": "Product price cannot be negative."
       },
-      "variants": {
-        "attributesIncomplete": "Each variant must define one value for every option.",
-        "attributesInvalid": "Variant attributes must match the declared option values.",
-        "duplicateAttributes": "Duplicate variant attribute combination.",
-        "attributes": { "required": "Variant attributes are required." }
+      "priceAfterDiscount": {
+        "min": "Discounted price cannot be negative.",
+        "lessThanPrice": "Discounted price must be less than the original price."
       },
-      "variant": {
-        "sku": { "required": "Variant SKU is required." },
-        "attributes": { "required": "Variant attributes are required." },
-        "price": {
-          "required": "Variant price is required.",
-          "min": "Variant price cannot be negative."
-        },
-        "priceAfterDiscount": {
-          "min": "Discounted price cannot be negative.",
-          "lessThanPrice": "Discounted price must be less than the original price."
-        },
-        "stock": {
-          "required": "Variant stock is required.",
-          "min": "Variant stock cannot be negative."
-        },
-        "images": { "url": { "required": "Variant image URL is required." } }
+      "stock": {
+        "required": "Product stock is required.",
+        "min": "Product stock cannot be negative."
       }
     },
     "review": {
