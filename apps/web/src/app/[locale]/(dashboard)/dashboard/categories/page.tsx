@@ -1,8 +1,3 @@
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
-import { CategoriesTable } from "@/components/categories/categories-table";
-import { CategoryDialog } from "@/components/categories/category-dialog";
-import { DialogTrigger } from "@/components/ui/dialog";
 import { getTranslations } from "next-intl/server";
 
 export default async function CategoriesPage() {
@@ -19,18 +14,12 @@ export default async function CategoriesPage() {
               {t("subTitle")}
             </p>
           </div>
-          <CategoryDialog>
-            <DialogTrigger asChild>
-              <Button className="w-full sm:w-auto">
-                <Plus className="h-4 w-4 mr-2" />
-                {t("addButton")}
-              </Button>
-            </DialogTrigger>
-          </CategoryDialog>
         </div>
       </div>
 
-      <CategoriesTable />
+      <p className="rounded-xl border border-border bg-card p-6 text-muted-foreground">
+        {t("subTitle")}
+      </p>
     </div>
   );
 }

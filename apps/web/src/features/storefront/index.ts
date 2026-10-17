@@ -1,10 +1,3 @@
-export { Container } from "./components/Container";
-export { default as Footer } from "./components/Footer";
-export { default as HeroSection } from "./components/HeroSection";
-export { default as AppNavbar } from "./components/Navbar";
-export { LocaleSwitcher } from "./components/LocaleSwitcher";
-export { default as Pagination } from "./components/Pagination";
-export { default as RestQueryButton } from "./components/RestQueryButton";
-export { SearchDialog } from "./components/SearchDialog";
-export { default as SectionHeader } from "./components/SectionHeader";
-export { default as WithSuspense } from "./components/WithSuspense";
+export { HomeView } from "./views/home-view";
+export { StorefrontHeader } from "./components/storefront-header";
+export { StorefrontFooter } from "./components/storefront-footer";

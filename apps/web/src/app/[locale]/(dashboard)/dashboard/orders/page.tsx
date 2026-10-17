@@ -1,8 +1,6 @@
 "use client";
 
-import { OrdersTable } from "@/components/orders/orders-table";
 import { useTranslations } from "next-intl";
-import OrdersFiltration from "@/components/orders/OrdersFiltration";
 
 export default function OrdersPage() {
   const t = useTranslations("orders");
@@ -16,8 +14,9 @@ export default function OrdersPage() {
         <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
       </div>
 
-      <OrdersFiltration />
-      <OrdersTable />
+      <p className="rounded-xl border border-border bg-card p-6 text-muted-foreground">
+        {t("subtitle")}
+      </p>
     </div>
   );
 }

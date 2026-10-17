@@ -1,9 +1,12 @@
 // lib/axios.ts
-import { NextAuthOptions } from "@/app/api/auth/[...nextauth]/route";
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
-import { getServerSession } from "next-auth";
+import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
+import axios from "axios";
 import { getSession } from "next-auth/react";
 import { toast } from "sonner";
+
+interface SessionUserWithAccessToken {
+  accessToken?: string;
+}
 
 const config: AxiosRequestConfig = {
   baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1",
@@ -20,17 +23,13 @@ export const appApi: AxiosInstance = axios.create({
 
 // Request interceptor - ONLY runs on client side
 api.interceptors.request.use(async (request) => {
-  // Skip interceptor on server side
   if (typeof window === "undefined") {
-    const s = await getServerSession(NextAuthOptions);
-    const accessToken = s?.user.accessToken;
-
-    if (accessToken) request.headers.Authorization = `Bearer ${accessToken}`;
     return request;
   }
 
   const session = await getSession();
-  const accessToken = session?.user.accessToken;
+  const accessToken = (session?.user as SessionUserWithAccessToken | undefined)
+    ?.accessToken;
   if (accessToken) {
     request.headers.Authorization = `Bearer ${accessToken}`;
   }

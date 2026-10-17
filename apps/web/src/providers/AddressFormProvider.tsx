@@ -1,13 +1,22 @@
 "use client";
-import { ReactNode, useEffect } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import type { ReactNode } from "react";
+import { useEffect } from "react";
 import { Form } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
-import {
-  combineAddressOperationFormValues,
-  combineAddressOperationSchema,
-} from "@/schema/AddressSchema";
-const initialValues: combineAddressOperationFormValues = {
+
+interface AddressFormValues {
+  _id?: string;
+  firstName: string;
+  lastName: string;
+  address: string;
+  apartment: string;
+  governorate: string;
+  city: string;
+  phone: string;
+  isNewAddress: boolean;
+}
+
+const initialValues: AddressFormValues = {
   firstName: "",
   lastName: "",
   address: "",
@@ -44,17 +53,13 @@ const AddressFormProvider = ({ children }: { children: ReactNode }) => {
       }
     }
   };
-  const form = useForm<combineAddressOperationFormValues>({
-    resolver: zodResolver(combineAddressOperationSchema),
+  const form = useForm<AddressFormValues>({
     defaultValues: getAddressesDefaultValues(),
   });
   const isNewAddress = form.watch("isNewAddress");
   const addressId = form.watch("_id");
   useEffect(() => {
     sessionStorage.setItem("isNewAddress", `${isNewAddress}`);
-  }, [isNewAddress]);
-  useEffect(() => {
-    console.log(form.formState.defaultValues);
   }, [isNewAddress]);
   useEffect(() => {
     if (!isNewAddress) {

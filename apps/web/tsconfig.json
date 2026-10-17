@@ -37,9 +37,7 @@
         "./src/features/auth/components/public/*",
         "./src/features/dashboard/components/*"
       ],
-      "@/hooks/*": ["./src/features/dashboard/hooks/*"],
-      "@/constants/locales": ["./src/features/dashboard/constants/locales"],
-      "@/lib/i18n/*": ["./src/features/dashboard/lib/i18n/*"]
+      "@/constants/locales": ["./src/constants/locales"]
     }
   },
   "include": [

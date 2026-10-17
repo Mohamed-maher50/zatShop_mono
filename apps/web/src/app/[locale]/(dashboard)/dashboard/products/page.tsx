@@ -1,11 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
-import { ProductsTable } from "@/components/products/products-table";
-import { ProductDialog } from "@/components/products/product-dialog";
-import ProductsFiltration from "@/components/products/ProductsFiltration";
-import { DialogTrigger } from "@/components/ui/dialog";
+import { ProductCard } from "@/features/products";
 import { useTranslations } from "next-intl";
 
 export default function ProductsPage() {
@@ -22,20 +17,17 @@ export default function ProductsPage() {
               {t("subtitle")}
             </p>
           </div>
-          <ProductDialog>
-            <DialogTrigger asChild>
-              <Button className="w-full  flex rtl:flex-row-reverse  sm:w-auto">
-                <Plus className="h-4 w-4 mr-2" />
-                {t("addButton")}
-              </Button>
-            </DialogTrigger>
-          </ProductDialog>
         </div>
       </div>
 
-      <ProductsFiltration />
-
-      <ProductsTable />
+      <ProductCard
+        id="sculpture-vase-2"
+        imageSrc="/home/products/vase.png"
+        name="Sculpture ceramic vase"
+        price="EGP 650"
+        rating={5}
+        reviewCount={12}
+      />
     </div>
   );
 }

@@ -13,7 +13,6 @@ import type { ForgotPasswordFormValues as forgotPasswordFormValues } from "@repo
 import { forgotPasswordSchema } from "@repo/zod";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { toast } from "sonner";
-import { ForgotPassword } from "@/features/auth";
 import { useRouter } from "next/navigation";
 import WithAuthIllustration from "./WithAuthIllustration";
 
@@ -31,22 +30,21 @@ export function ForgotPasswordForm({
   });
   const router = useRouter();
   const handleSubmit = async (data: forgotPasswordFormValues) => {
-    const req = ForgotPassword(data);
-    toast.promise(req, {
-      loading: "جارٍ التحقق من البريد الإلكتروني...",
-      success: () => {
-        form.control._disableForm(true);
-        setTimeout(() => {
-          router.replace(
-            `${AUTH_LINKS_ENUM.FORGOT_VERIFICATION_PAGE}?email=${data.email}`,
-          );
-        }, 500);
-        return "تم إرسال رابط إعادة تعيين كلمة المرور";
-      },
-      error: () => {
-        return "البريد الإلكتروني غير مسجل";
-      },
-    });
+    // toast.promise(, {
+    //   loading: "جارٍ التحقق من البريد الإلكتروني...",
+    //   success: () => {
+    //     form.control._disableForm(true);
+    //     setTimeout(() => {
+    //       router.replace(
+    //         `${AUTH_LINKS_ENUM.FORGOT_VERIFICATION_PAGE}?email=${data.email}`,
+    //       );
+    //     }, 500);
+    //     return "تم إرسال رابط إعادة تعيين كلمة المرور";
+    //   },
+    //   error: () => {
+    //     return "البريد الإلكتروني غير مسجل";
+    //   },
+    // });
   };
 
   return (

@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 import createNextIntlPluginFactory from "next-intl/plugin";
 
 const createNextIntlPlugin = createNextIntlPluginFactory(
-  "./src/features/dashboard/lib/i18n/request.ts",
+  "./src/i18n/request.ts",
 );
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -20,5 +20,18 @@ export default createNextIntlPlugin({
     fetches: {
       fullUrl: true,
     },
+  },
+
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+      {
+        protocol: "https",
+        hostname: "plus.unsplash.com",
+      },
+    ],
   },
 } satisfies NextConfig);

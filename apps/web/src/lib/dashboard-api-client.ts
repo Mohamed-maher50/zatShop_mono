@@ -1,6 +1,11 @@
 // lib/axios.ts
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
+import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
+import axios from "axios";
 import { getSession } from "next-auth/react";
+
+interface SessionUserWithAccessToken {
+  accessToken?: string;
+}
 
 // إعداد الـ base configuration
 const config: AxiosRequestConfig = {
@@ -18,7 +23,7 @@ api.interceptors.request.use(async (request) => {
   // نجيب الـ session من NextAuth
   const session = await getSession();
   if (typeof window === "undefined" || !session?.user) return request;
-  const accessToken = session.user.accessToken;
+  const accessToken = (session.user as SessionUserWithAccessToken).accessToken;
   if (!accessToken) return request;
 
   request.headers.Authorization = `Bearer ${accessToken}`;

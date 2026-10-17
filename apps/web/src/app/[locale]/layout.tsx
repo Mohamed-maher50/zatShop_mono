@@ -1,7 +1,25 @@
+import "../globals.css";
+
 import type { ReactNode } from "react";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { Noto_Kufi_Arabic, Manrope } from "next/font/google";
 import { notFound } from "next/navigation";
-import { routing } from "@/features/dashboard/lib/i18n/routing";
+import { CartProvider } from "@/features/cart";
+
+const supportedLocales = ["ar", "en"] as const;
+
+const arabic = Noto_Kufi_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-Noto_Kufi_Arabic",
+  display: "swap",
+});
+
+const english = Manrope({
+  subsets: ["latin"],
+  variable: "--font-manrope",
+  display: "swap",
+});
 
 export default async function LocaleLayout({
   children,
@@ -12,20 +30,22 @@ export default async function LocaleLayout({
 }>) {
   const { locale } = await params;
 
-  if (!hasLocale(routing.locales, locale)) {
+  if (!hasLocale(supportedLocales, locale)) {
     notFound();
   }
 
   const dir = locale === "ar" ? "rtl" : "ltr";
   return (
-    <div
+    <html
       lang={locale}
       dir={dir}
-      className={
-        dir === "rtl" ? "font-arabic antialiased" : "font-english antialiased"
-      }
+      className={`${arabic.variable} ${english.variable} bg-background`}
     >
-      <NextIntlClientProvider>{children}</NextIntlClientProvider>
-    </div>
+      <body className="bg-background">
+        <NextIntlClientProvider>
+          <CartProvider>{children}</CartProvider>
+        </NextIntlClientProvider>
+      </body>
+    </html>
   );
 }

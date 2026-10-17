@@ -1,74 +1,226 @@
-/*
- * HOUSE MOUNT — Botanical Minimal Luxury
- * shadcn/ui + Tailwind CSS v4 theme
- * Arabic: IBM Plex Sans Arabic | English: Manrope
- *
- * Use this as app/globals.css (Next.js) or src/index.css (Vite).
- * Fonts are loaded from Google Fonts; for Next.js production apps,
- * see the optional next/font/google instructions in the companion guide.
- *
- * Minimal product cards: use bg-transparent border-0 shadow-none.
- */
-
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
-/* If your initialized shadcn project includes `shadcn`, you can also add:
-   @import "shadcn/tailwind.css";
-*/
 
 @custom-variant dark (&:is(.dark *));
 
-/* Tailwind v4: exposes semantic shadcn colors and font utilities. */
+/* ==========================================
+   WARM MODERN THEME — LIGHT MODE
+   ========================================== */
+
+:root {
+  --radius: 0rem;
+
+  /* Base */
+  --background: #000000;
+  --foreground: #17262f;
+
+  /* Cards */
+  --card: #ffffff;
+  --card-foreground: #17262f;
+
+  /* Popovers / Dropdowns */
+  --popover: #ffffff;
+  --popover-foreground: #17262f;
+
+  /* Primary — Mineral Teal */
+  --primary: #294b55;
+  --primary-foreground: #ffffff;
+
+  /* Secondary — Mineral Accent */
+  --secondary: #dae8ec;
+  --secondary-foreground: #294b55;
+
+  /* Muted — Subtle Highlights & Secondary Text */
+  --muted: #e5eef0;
+  --muted-foreground: #61717a;
+
+  /* Accent Elements */
+  --accent: #dae8ec;
+  --accent-foreground: #294b55;
+
+  /* Destructive */
+  --destructive: #b8322a;
+  --destructive-foreground: #ffffff;
+
+  /* Borders / Dividers / Forms / Focus */
+  --border: #d8e1e5;
+  --input: #ffffff;
+  --input-border: #d8e1e5;
+  --ring: #294b55;
+
+  /* Charts */
+  --chart-1: #294b55;
+  --chart-2: #3e6b77;
+  --chart-3: #5c8c9a;
+  --chart-4: #85b0bd;
+  --chart-5: #b2d1da;
+
+  /* Sidebar */
+  --sidebar: #f8fafa;
+  --sidebar-foreground: #17262f;
+
+  --sidebar-primary: #294b55;
+  --sidebar-primary-foreground: #ffffff;
+
+  --sidebar-accent: #e5eef0;
+  --sidebar-accent-foreground: #294b55;
+
+  --sidebar-border: #d8e1e5;
+  --sidebar-ring: #294b55;
+
+  /* Mineral Teal Brand Colors */
+  --mineral-teal: #294b55;
+  --mineral-dark: #17262f;
+  --mineral-secondary: #61717a;
+  --mineral-accent: #dae8ec;
+  --mineral-highlight: #e5eef0;
+  --mineral-divider: #d8e1e5;
+  --product-bg: #ffffff;
+}
+
+/* ==========================================
+   WARM MODERN THEME — DARK MODE
+   ========================================== */
+
+.dark {
+  /* Base */
+  --background: #000000;
+  --foreground: #f8f5f0;
+
+  /* Cards */
+  --card: #222c29;
+  --card-foreground: #f8f5f0;
+
+  /* Popovers / Dropdowns */
+  --popover: #222c29;
+  --popover-foreground: #f8f5f0;
+
+  /* Primary */
+  --primary: #b8c4ad;
+  --primary-foreground: #171e1c;
+
+  /* Secondary */
+  --secondary: #32413b;
+  --secondary-foreground: #f8f5f0;
+
+  /* Muted */
+  --muted: #2d3a35;
+  --muted-foreground: #b8c4ad;
+
+  /* Accent */
+  --accent: #c7785b;
+  --accent-foreground: #252525;
+
+  /* Destructive */
+  --destructive: #ef7d73;
+  --destructive-foreground: #171e1c;
+
+  /* Borders / Forms / Focus */
+  --border: #3c4a44;
+  --input: #46564f;
+  --ring: #b8c4ad;
+
+  /* Charts */
+  --chart-1: #b8c4ad;
+  --chart-2: #d99075;
+  --chart-3: #83aa99;
+  --chart-4: #d1ae73;
+  --chart-5: #91b3bb;
+
+  /* Sidebar */
+  --sidebar: #1c2521;
+  --sidebar-foreground: #f8f5f0;
+
+  --sidebar-primary: #b8c4ad;
+  --sidebar-primary-foreground: #171e1c;
+
+  --sidebar-accent: #32413b;
+  --sidebar-accent-foreground: #f8f5f0;
+
+  --sidebar-border: #3c4a44;
+  --sidebar-ring: #b8c4ad;
+
+  /* Extra Brand Colors */
+  --terracotta: #c7785b;
+  --terracotta-foreground: #252525;
+
+  --sage: #b8c4ad;
+  --sage-foreground: #171e1c;
+}
+
+/* ==========================================
+   TAILWIND V4 TOKEN MAPPING
+   ========================================== */
+
 @theme inline {
+  /* Base */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --font-arabic: var(--font-Noto_Kufi_Arabic);
+
+  /* Cards */
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+
+  /* Popovers */
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+
+  /* Primary */
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+
+  /* Secondary */
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+
+  /* Muted */
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+
+  /* Accent */
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+
+  /* Destructive */
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  /* Borders / Inputs / Rings */
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  /* Charts */
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
+  /* Sidebar */
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
+
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* House Mount extras for e-commerce. */
-  --color-brand-forest: var(--brand-forest);
-  --color-brand-sage: var(--brand-sage);
-  --color-brand-ivory: var(--brand-ivory);
-  --color-product-image: var(--product-image);
-  --color-sale: var(--sale);
-  --color-sale-foreground: var(--sale-foreground);
-  --color-price: var(--price);
-  --color-old-price: var(--old-price);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
+  /* Brand */
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-foreground: var(--terracotta-foreground);
 
+  --color-sage: var(--sage);
+  --color-sage-foreground: var(--sage-foreground);
+
+  /* Radius Scale */
+  --radius: var(--radius);
+  --radius-xs: calc(var(--radius) * 0.4);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -76,163 +228,18 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-
-  --font-sans:
-    "Manrope", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --font-arabic: "IBM Plex Sans Arabic", "Manrope", sans-serif;
-  --font-english: "Manrope", "IBM Plex Sans Arabic", sans-serif;
 }
 
-:root {
-  color-scheme: light;
-  --radius: 0.55rem;
-
-  /* House Mount brand core */
-  --brand-forest: #244b39;
-  --brand-sage: #9eb6a2;
-  --brand-ivory: #f8f9f5;
-
-  /* Essential shadcn/ui tokens */
-  --background: #f8f9f5;
-  --foreground: #20382d;
-  --card: #ffffff;
-  --card-foreground: #20382d;
-  --popover: #ffffff;
-  --popover-foreground: #20382d;
-  --primary: #244b39;
-  --primary-foreground: #ffffff;
-  --secondary: #e6efe5;
-  --secondary-foreground: #244b39;
-  --muted: #eef2eb;
-  --muted-foreground: #68786d;
-  --accent: #eaf1e7;
-  --accent-foreground: #244b39;
-  --destructive: #b64e46;
-  --border: #e1e8df;
-  --input: #d6dfd4;
-  --ring: #71977b;
-
-  /* Calm, natural data visualization colors */
-  --chart-1: #244b39;
-  --chart-2: #6f927a;
-  --chart-3: #a3b99f;
-  --chart-4: #c1a879;
-  --chart-5: #b47f6a;
-
-  /* Side navigation */
-  --sidebar: #f0f4ee;
-  --sidebar-foreground: #20382d;
-  --sidebar-primary: #244b39;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e2ece0;
-  --sidebar-accent-foreground: #244b39;
-  --sidebar-border: #dde5da;
-  --sidebar-ring: #71977b;
-
-  /* House Mount product-specific semantic colors */
-  --product-image: #edeee8;
-  --sale: #e6efe5;
-  --sale-foreground: #244b39;
-  --price: #244b39;
-  --old-price: #718074;
-  --success: #2d6b4b;
-  --success-foreground: #ffffff;
-  --warning: #f5e9cd;
-  --warning-foreground: #745326;
-}
-
-.dark {
-  color-scheme: dark;
-  --background: #111c16;
-  --foreground: #ebf1e9;
-  --card: #1a2920;
-  --card-foreground: #ebf1e9;
-  --popover: #1d2d23;
-  --popover-foreground: #ebf1e9;
-  --primary: #b6d2bd;
-  --primary-foreground: #13241a;
-  --secondary: #2a4032;
-  --secondary-foreground: #edf4eb;
-  --muted: #24372b;
-  --muted-foreground: #aabbad;
-  --accent: #304a38;
-  --accent-foreground: #edf4eb;
-  --destructive: #e58b81;
-  --border: #364c3c;
-  --input: #435c4a;
-  --ring: #a3c6ab;
-
-  --chart-1: #b6d2bd;
-  --chart-2: #77a98b;
-  --chart-3: #d2bd8f;
-  --chart-4: #9fcab7;
-  --chart-5: #d5a28e;
-
-  --sidebar: #15251b;
-  --sidebar-foreground: #ebf1e9;
-  --sidebar-primary: #b6d2bd;
-  --sidebar-primary-foreground: #13241a;
-  --sidebar-accent: #2b4333;
-  --sidebar-accent-foreground: #ebf1e9;
-  --sidebar-border: #364c3c;
-  --sidebar-ring: #a3c6ab;
-
-  --brand-forest: #b6d2bd;
-  --brand-sage: #9eb6a2;
-  --brand-ivory: #111c16;
-  --product-image: #26372b;
-  --sale: #304c38;
-  --sale-foreground: #e7f5e9;
-  --price: #c3dec7;
-  --old-price: #aec1b2;
-  --success: #9bcba8;
-  --success-foreground: #10271b;
-  --warning: #624e2b;
-  --warning-foreground: #f8e9bb;
-}
+/* ==========================================
+   BASE STYLES
+   ========================================== */
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
 
-  html {
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-
   body {
-    @apply bg-background text-foreground font-sans;
-  }
-
-  html[lang="ar"] body {
-    font-family: "IBM Plex Sans Arabic", "Manrope", sans-serif;
-  }
-
-  html[lang="en"] body {
-    font-family: "Manrope", "IBM Plex Sans Arabic", sans-serif;
-  }
-}
-
-/* Optional helpers, no border or shadow on product cards. */
-@layer components {
-  .hm-product-card {
-    @apply border-0 bg-transparent p-0 shadow-none;
-  }
-
-  .hm-product-media {
-    @apply relative overflow-hidden rounded-md bg-product-image;
-  }
-
-  .hm-sale-badge {
-    @apply bg-sale text-sale-foreground rounded-sm px-2 py-1 text-[11px] font-semibold;
-  }
-
-  .hm-product-price {
-    @apply text-price font-semibold;
-  }
-
-  .hm-old-price {
-    @apply text-old-price text-xs line-through;
+    @apply bg-background text-foreground;
   }
 }

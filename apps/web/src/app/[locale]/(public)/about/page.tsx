@@ -70,7 +70,7 @@ export default function AboutPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Quality */}
-            <div className="space-y-6 p-8  bg-background border border-border hover:shadow-lg transition-shadow">
+            <div className="space-y-6 p-8 bg-background border border-border">
               <div className="inline-flex p-3  bg-secondary">
                 <CheckCircle className="text-foreground" size={28} />
               </div>
@@ -84,7 +84,7 @@ export default function AboutPage() {
             </div>
 
             {/* Care */}
-            <div className="space-y-6 p-8  bg-background border border-border hover:shadow-lg transition-shadow">
+            <div className="space-y-6 p-8 bg-background border border-border">
               <div className="inline-flex p-3  bg-secondary">
                 <Heart className="text-foreground" size={28} />
               </div>
@@ -97,7 +97,7 @@ export default function AboutPage() {
             </div>
 
             {/* Sustainability */}
-            <div className="space-y-6 p-8  bg-background border border-border hover:shadow-lg transition-shadow">
+            <div className="space-y-6 p-8 bg-background border border-border">
               <div className="inline-flex p-3  bg-secondary">
                 <Globe className="text-foreground" size={28} />
               </div>

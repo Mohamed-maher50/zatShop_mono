@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import type { ResetPasswordFormValues as resetPasswordFormValues } from "@repo/zod";
 import { resetPasswordFormSchema as resetPasswordSchema } from "@repo/zod";
-import { resetPassword } from "@/features/auth";
+// import { resetPassword } from "@/features/auth";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import WithAuthIllustration from "./WithAuthIllustration";
@@ -37,21 +37,21 @@ export function ResetPasswordForm({
   if (!email) router.replace(AUTH_LINKS_ENUM.FORGOT_PASSWORD_PAGE);
   const handleSubmit = async (data: resetPasswordFormValues) => {
     if (!email) return;
-    const req = resetPassword({
-      email,
-      ...data,
-    });
+    // const req = resetPassword({
+    //   email,
+    //   ...data,
+    // });
 
-    toast.promise(req, {
-      loading: "جارٍ إعادة تعيين كلمة المرور...",
-      success: () => {
-        router.replace(AUTH_LINKS_ENUM.SIGNIN_PAGE);
-        return "تم تغيير كلمة المرور بنجاح";
-      },
-      error: () => {
-        return "حدث خطأ، حاول مرة أخرى";
-      },
-    });
+    // toast.promise(req, {
+    //   loading: "جارٍ إعادة تعيين كلمة المرور...",
+    //   success: () => {
+    //     router.replace(AUTH_LINKS_ENUM.SIGNIN_PAGE);
+    //     return "تم تغيير كلمة المرور بنجاح";
+    //   },
+    //   error: () => {
+    //     return "حدث خطأ، حاول مرة أخرى";
+    //   },
+    // });
   };
 
   return (

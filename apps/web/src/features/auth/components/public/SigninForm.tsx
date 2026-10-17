@@ -179,7 +179,7 @@ export function SigninForm({
                     variant={"outline"}
                     onClick={() => signIn("google")}
                     disabled={form.formState.isSubmitting || isSessionLoading}
-                    className="px-4 py-2 border flex gap-2 border-slate-200 dark:border-slate-700  text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-500 hover:text-slate-900 dark:hover:text-slate-300 hover:shadow transition duration-150"
+                    className="px-4 py-2 border flex gap-2 border-border text-foreground hover:bg-muted transition duration-150"
                   >
                     <Image
                       width={16}

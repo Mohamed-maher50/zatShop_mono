@@ -20,7 +20,6 @@ import { verifyResetCodeSchema as verificationSchema } from "@repo/zod";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ForgotPassword, verifyResetCode } from "@/features/auth";
 import { toast } from "sonner";
 import { forgotPasswordSchema as forgetPasswordSchema } from "@repo/zod";
 import WithAuthIllustration from "./WithAuthIllustration";
@@ -48,32 +47,32 @@ export function VerificationForm({ className, ...props }: OTPFormProps) {
   if (!email)
     router.replace(`${AUTH_LINKS_ENUM.FORGOT_PASSWORD_PAGE}?email=${email}`);
   const handleSubmit = async (data: verificationFormValues) => {
-    const req = verifyResetCode(data);
-    toast.promise(req, {
-      loading: "جارٍ التحقق من الرمز...",
-      success: () => {
-        router.replace(AUTH_LINKS_ENUM.NEW_PASSWORD_PAGE);
-        return "تم التحقق بنجاح، يمكنك إعادة تعيين كلمة المرور";
-      },
-      error: () => "رمز خاطئ أو البريد غير مسجل",
-    });
+    // const req = verifyResetCode(data);
+    // toast.promise(req, {
+    //   loading: "جارٍ التحقق من الرمز...",
+    //   success: () => {
+    //     router.replace(AUTH_LINKS_ENUM.NEW_PASSWORD_PAGE);
+    //     return "تم التحقق بنجاح، يمكنك إعادة تعيين كلمة المرور";
+    //   },
+    //   error: () => "رمز خاطئ أو البريد غير مسجل",
+    // });
   };
 
   const reSend = () => {
     try {
       forgetPasswordSchema.parse({ email });
       if (!email) return;
-      const req = ForgotPassword({ email });
+      // const req = ForgotPassword({ email });
 
-      toast.promise(req, {
-        loading: "جارٍ التحقق من البريد الإلكتروني...",
-        success: () => {
-          return "تم إرسال الكود";
-        },
-        error: () => {
-          return "البريد الإلكتروني غير مسجل";
-        },
-      });
+      // toast.promise(req, {
+      //   loading: "جارٍ التحقق من البريد الإلكتروني...",
+      //   success: () => {
+      //     return "تم إرسال الكود";
+      //   },
+      //   error: () => {
+      //     return "البريد الإلكتروني غير مسجل";
+      //   },
+      // });
     } catch {
       toast.error("البريد غير صحيح");
     }

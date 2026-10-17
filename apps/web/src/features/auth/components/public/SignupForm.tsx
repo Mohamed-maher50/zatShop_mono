@@ -23,7 +23,6 @@ import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import WithAuthIllustration from "./WithAuthIllustration";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "sonner";
-import { User } from "@/features/users";
 import { useRouter } from "next/navigation";
 
 type SignupFormProps = HTMLAttributes<HTMLDivElement>;
@@ -43,21 +42,20 @@ export function SignupForm({ className, ...props }: SignupFormProps) {
   const router = useRouter();
   const handleSubmit = async (data: SignupFormValues) => {
     try {
-      const signupRequest = User.signup(data);
-      await new Promise<void>((resolve) => {
-        toast.promise(signupRequest, {
-          loading: "برجاء الانتظار",
-          success: () => {
-            router.replace(AUTH_LINKS_ENUM.SIGNIN_PAGE);
-            return "تم انشاء الحساب";
-          },
-          error: () => {
-            return "خطاء تاكد من كلمة السر او البريد";
-          },
-          finally: resolve,
-        });
-      });
-
+      // const signupRequest = User.signup(data);
+      // await new Promise<void>((resolve) => {
+      //   toast.promise(signupRequest, {
+      //     loading: "برجاء الانتظار",
+      //     success: () => {
+      //       router.replace(AUTH_LINKS_ENUM.SIGNIN_PAGE);
+      //       return "تم انشاء الحساب";
+      //     },
+      //     error: () => {
+      //       return "خطاء تاكد من كلمة السر او البريد";
+      //     },
+      //     finally: resolve,
+      //   });
+      // });
       // Add your signup logic here
     } catch (error) {
       console.error("Signup error:", error);

@@ -55,26 +55,23 @@ const alertVariants = cva(
       {
         variant: "success",
         appearance: "solid",
-        className:
-          "bg-[var(--color-success,var(--color-green-500))] text-[var(--color-success-foreground,var(--color-white))]",
+        className: "bg-primary text-primary-foreground",
       },
       {
         variant: "info",
         appearance: "solid",
-        className:
-          "bg-[var(--color-info,var(--color-violet-600))] text-[var(--color-info-foreground,var(--color-white))]",
+        className: "bg-accent text-accent-foreground",
       },
       {
         variant: "warning",
         appearance: "solid",
-        className:
-          "bg-[var(--color-warning,var(--color-yellow-500))] text-[var(--color-warning-foreground,var(--color-white))]",
+        className: "bg-terracotta text-terracotta-foreground",
       },
       {
         variant: "mono",
         appearance: "solid",
         className:
-          "bg-zinc-950 text-white dark:bg-zinc-300 dark:text-black *:data-slot-[alert=close]:text-white",
+          "bg-foreground text-background *:data-slot-[alert=close]:text-background",
       },
 
       /* Outline */
@@ -100,19 +97,19 @@ const alertVariants = cva(
         variant: "success",
         appearance: "outline",
         className:
-          "border border-border bg-background text-[var(--color-success,var(--color-green-500))] [&_[data-slot=alert-close]]:text-foreground",
+          "border border-border bg-background text-primary [&_[data-slot=alert-close]]:text-foreground",
       },
       {
         variant: "info",
         appearance: "outline",
         className:
-          "border border-border bg-background text-[var(--color-info,var(--color-violet-600))] [&_[data-slot=alert-close]]:text-foreground",
+          "border border-border bg-background text-accent-foreground [&_[data-slot=alert-close]]:text-foreground",
       },
       {
         variant: "warning",
         appearance: "outline",
         className:
-          "border border-border bg-background text-[var(--color-warning,var(--color-yellow-500))] [&_[data-slot=alert-close]]:text-foreground",
+          "border border-border bg-background text-terracotta [&_[data-slot=alert-close]]:text-foreground",
       },
       {
         variant: "mono",
@@ -131,31 +128,31 @@ const alertVariants = cva(
         variant: "primary",
         appearance: "light",
         className:
-          "text-foreground bg-[var(--color-primary-soft,var(--color-blue-50))] border border-[var(--color-primary-alpha,var(--color-blue-100))] [&_[data-slot=alert-icon]]:text-primary dark:bg-[var(--color-primary-soft,var(--color-blue-950))] dark:border-[var(--color-primary-alpha,var(--color-blue-900))]",
+          "text-foreground bg-primary/10 border border-primary/20 [&_[data-slot=alert-icon]]:text-primary",
       },
       {
         variant: "destructive",
         appearance: "light",
         className:
-          "bg-[var(--color-destructive-soft,var(--color-red-50))] border border-[var(--color-destructive-alpha,var(--color-red-100))] text-foreground [&_[data-slot=alert-icon]]:text-destructive dark:bg-[var(--color-destructive-soft,var(--color-red-950))] dark:border-[var(--color-destructive-alpha,var(--color-red-900))] ",
+          "bg-destructive/10 border border-destructive/20 text-foreground [&_[data-slot=alert-icon]]:text-destructive",
       },
       {
         variant: "success",
         appearance: "light",
         className:
-          "bg-[var(--color-success-soft,var(--color-green-50))] border border-[var(--color-success-alpha,var(--color-green-200))] text-foreground [&_[data-slot=alert-icon]]:text-[var(--color-success-foreground,var(--color-green-600))] dark:bg-[var(--color-success-soft,var(--color-green-950))] dark:border-[var(--color-success-alpha,var(--color-green-900))]",
+          "bg-sage/20 border border-sage/30 text-foreground [&_[data-slot=alert-icon]]:text-primary",
       },
       {
         variant: "info",
         appearance: "light",
         className:
-          "bg-[var(--color-info-soft,var(--color-violet-50))] border border-[var(--color-info-alpha,var(--color-violet-100))] text-foreground [&_[data-slot=alert-icon]]:text-[var(--color-info-foreground,var(--color-violet-600))] dark:bg-[var(--color-info-soft,var(--color-violet-950))] dark:border-[var(--color-info-alpha,var(--color-violet-900))]",
+          "bg-accent/20 border border-accent/30 text-foreground [&_[data-slot=alert-icon]]:text-accent-foreground",
       },
       {
         variant: "warning",
         appearance: "light",
         className:
-          "bg-[var(--color-warning-soft,var(--color-yellow-50))] border border-[var(--color-warning-alpha,var(--color-yellow-200))] text-foreground [&_[data-slot=alert-icon]]:text-[var(--color-warning-foreground,var(--color-yellow-600))] dark:bg-[var(--color-warning-soft,var(--color-yellow-950))] dark:border-[var(--color-warning-alpha,var(--color-yellow-900))]",
+          "bg-terracotta/15 border border-terracotta/25 text-foreground [&_[data-slot=alert-icon]]:text-terracotta",
       },
 
       /* Mono */
@@ -167,14 +164,12 @@ const alertVariants = cva(
       {
         variant: "mono",
         icon: "warning",
-        className:
-          "[&_[data-slot=alert-icon]]:text-[var(--color-warning-foreground,var(--color-yellow-600))]",
+        className: "[&_[data-slot=alert-icon]]:text-terracotta",
       },
       {
         variant: "mono",
         icon: "success",
-        className:
-          "[&_[data-slot=alert-icon]]:text-[var(--color-success-foreground,var(--color-green-600))]",
+        className: "[&_[data-slot=alert-icon]]:text-primary",
       },
       {
         variant: "mono",
@@ -184,8 +179,7 @@ const alertVariants = cva(
       {
         variant: "mono",
         icon: "info",
-        className:
-          "[&_[data-slot=alert-icon]]:text-[var(--color-info-foreground,var(--color-violet-600))]",
+        className: "[&_[data-slot=alert-icon]]:text-accent-foreground",
       },
     ],
     defaultVariants: {
