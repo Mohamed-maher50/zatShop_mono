@@ -65,6 +65,7 @@ export function ProductCard({
     <Card
       className={cn(
         "group gap-0 overflow-hidden rounded-none border-0 bg-transparent py-0 shadow-none",
+        layout === "default" && "h-full",
         layout === "compact" && "flex-row items-center gap-4 border-b pb-5",
         className,
       )}
@@ -140,7 +141,11 @@ export function ProductCard({
         </Dialog>
       </div>
       <div
-        className={cn("min-w-0 pt-4", layout === "compact" && "flex-1 pt-0")}
+        className={cn(
+          "min-w-0 pt-4",
+          layout === "default" && "flex flex-1 flex-col",
+          layout === "compact" && "flex-1 pt-0",
+        )}
       >
         {category && (
           <p className="mb-1 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
@@ -176,18 +181,20 @@ export function ProductCard({
             )}
           </div>
         </div>
-        <Button
-          onClick={addToCart}
-          variant="outline"
-          className="mt-4 h-10 w-full rounded-none border-border bg-transparent text-xs hover:bg-primary hover:text-primary-foreground"
-          aria-label={`Add ${name} to shopping bag`}
-        >
-          <ShoppingBag className="size-3.5" />
-          Add to bag{added && <Check className="size-3.5" />}
-        </Button>
-        <span className="sr-only" role="status">
-          {added ? `${name} added to your bag` : ""}
-        </span>
+        <div className={cn("pt-4", layout === "default" && "mt-auto")}>
+          <Button
+            onClick={addToCart}
+            variant="outline"
+            className="h-10 w-full rounded-none border-border bg-transparent text-xs hover:bg-primary hover:text-primary-foreground"
+            aria-label={`Add ${name} to shopping bag`}
+          >
+            <ShoppingBag className="size-3.5" />
+            Add to bag{added && <Check className="size-3.5" />}
+          </Button>
+          <span className="sr-only" role="status">
+            {added ? `${name} added to your bag` : ""}
+          </span>
+        </div>
       </div>
     </Card>
   );
