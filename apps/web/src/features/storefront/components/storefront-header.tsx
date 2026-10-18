@@ -39,7 +39,7 @@ export function StorefrontHeader({ locale }: { locale: string }) {
             className="hidden items-center gap-6 text-xs md:flex"
           >
             <Link
-              href={`/${locale}/search`}
+              href={`/${locale}/products`}
               className="hover:text-muted-foreground"
             >
               Shop all
@@ -112,7 +112,7 @@ export function StorefrontHeader({ locale }: { locale: string }) {
           aria-label="Mobile navigation"
           className="flex items-center justify-center gap-6 border-t px-4 py-3 text-[10px] md:hidden"
         >
-          <Link href={`/${locale}/search`}>Shop all</Link>
+          <Link href={`/${locale}/products`}>Shop all</Link>
           <Link href={`/${locale}/categories`}>Categories</Link>
           <Link href={`/${locale}/#new-arrivals`}>New arrivals</Link>
           <Link href={`/${locale}/about`}>Our story</Link>

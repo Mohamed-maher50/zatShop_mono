@@ -1,15 +1,13 @@
-import { ArrowLeft, ArrowRight, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+
 import type { CatalogueResult } from "../types/catalogue.types";
+import { CatalogueFilterSheet } from "./catalogue-filter-sheet";
 import { ProductCard } from "./product-card";
-import { CatalogueCategoryFilters } from "./catalogue-category-filters";
 
 interface CatalogueResultsProps {
   result: CatalogueResult;
@@ -32,6 +30,19 @@ export function CatalogueResults({ result, basePath }: CatalogueResultsProps) {
     if (nextPage > 1) query.set("page", String(nextPage));
     return `${basePath}?${query.toString()}`;
   }
+
+  const preservedSearchFilters = [
+    !scope.category && filters.category
+      ? ["category", filters.category]
+      : undefined,
+    !scope.subcategory && filters.subcategory
+      ? ["subcategory", filters.subcategory]
+      : undefined,
+    filters.sort !== "featured" ? ["sort", filters.sort] : undefined,
+    filters.min ? ["min", filters.min] : undefined,
+    filters.max ? ["max", filters.max] : undefined,
+  ].filter((entry): entry is [string, string] => Boolean(entry));
+
   return (
     <section
       id="products"
@@ -39,108 +50,43 @@ export function CatalogueResults({ result, basePath }: CatalogueResultsProps) {
       className="scroll-mt-40 pb-16"
     >
       <div key={`${basePath}/${JSON.stringify(filters)}`}>
-        <Form action={basePath} className="mb-9 space-y-5 border-y py-6">
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <div className="relative flex-1">
-              <label htmlFor="catalogue-query" className="sr-only">
-                Search products
-              </label>
-              <Search className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                id="catalogue-query"
-                name="q"
-                type="search"
-                defaultValue={filters.q}
-                placeholder="Search mugs, vases, gifts…"
-                maxLength={160}
-                className="h-12 rounded-none border-border ps-11 shadow-none"
-              />
-            </div>
-            <Button type="submit" className="h-12 rounded-none px-8 text-xs">
-              Search products <ArrowRight className="size-4" />
-            </Button>
+        <div className="mb-9 border-y py-6">
+          <div className="flex gap-3">
+            <Form action={basePath} className="flex min-w-0 flex-1 gap-3">
+              {preservedSearchFilters.map(([name, value]) => (
+                <input key={name} type="hidden" name={name} value={value} />
+              ))}
+              <div className="relative flex-1">
+                <label htmlFor="catalogue-query" className="sr-only">
+                  Search products
+                </label>
+                <Search className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  id="catalogue-query"
+                  name="q"
+                  type="search"
+                  defaultValue={filters.q}
+                  placeholder="Search mugs, vases, gifts…"
+                  maxLength={160}
+                  className="h-12 rounded-none border-border ps-11 shadow-none"
+                />
+              </div>
+              <Button type="submit" className="h-12 rounded-none px-8 text-xs">
+                <span className="hidden sm:inline">Search products</span>
+                <ArrowRight className="size-4" />
+              </Button>
+            </Form>
+            <CatalogueFilterSheet
+              basePath={basePath}
+              result={{
+                categories: result.categories,
+                filters,
+                scope,
+                subcategories: result.subcategories,
+              }}
+            />
           </div>
-          <details open className="group">
-            <summary className="flex w-fit cursor-pointer list-none items-center gap-2 text-xs font-medium">
-              <SlidersHorizontal className="size-3.5" />
-              Filters & sorting
-            </summary>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <CatalogueCategoryFilters
-                key={`${filters.category}/${filters.subcategory}`}
-                result={{
-                  filters,
-                  scope,
-                  categories: result.categories,
-                  subcategories: result.subcategories,
-                }}
-              />
-              <label className="space-y-2 text-[10px] uppercase tracking-widest text-muted-foreground">
-                Min price (EGP)
-                <Input
-                  name="min"
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  step="any"
-                  defaultValue={filters.min}
-                  placeholder="0"
-                  className="mt-2 h-8 rounded-none border-border text-xs shadow-none"
-                />
-              </label>
-              <label className="space-y-2 text-[10px] uppercase tracking-widest text-muted-foreground">
-                Max price (EGP)
-                <Input
-                  name="max"
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  step="any"
-                  defaultValue={filters.max}
-                  placeholder="Any price"
-                  className="mt-2 h-8 rounded-none border-border text-xs shadow-none"
-                />
-              </label>
-              <label className="space-y-2 text-[10px] uppercase tracking-widest text-muted-foreground">
-                Sort by
-                <NativeSelect
-                  name="sort"
-                  defaultValue={filters.sort}
-                  className="mt-2 w-full"
-                >
-                  <NativeSelectOption value="featured">
-                    Featured
-                  </NativeSelectOption>
-                  <NativeSelectOption value="price-low">
-                    Price: low to high
-                  </NativeSelectOption>
-                  <NativeSelectOption value="price-high">
-                    Price: high to low
-                  </NativeSelectOption>
-                  <NativeSelectOption value="rating">
-                    Top rated
-                  </NativeSelectOption>
-                  <NativeSelectOption value="name">
-                    Name: A–Z
-                  </NativeSelectOption>
-                </NativeSelect>
-              </label>
-            </div>
-            <div className="mt-5 flex gap-4">
-              <Button
-                type="submit"
-                size="sm"
-                variant="secondary"
-                className="rounded-none text-xs"
-              >
-                Apply filters
-              </Button>
-              <Button variant="link" asChild className="h-8 px-0 text-xs">
-                <Link href={basePath}>Clear filters</Link>
-              </Button>
-            </div>
-          </details>
-        </Form>
+        </div>
       </div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground" role="status">

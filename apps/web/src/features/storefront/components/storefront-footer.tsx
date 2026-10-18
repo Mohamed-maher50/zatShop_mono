@@ -43,11 +43,11 @@ export function StorefrontFooter({ locale }: { locale: string }) {
               >
                 Mugs
               </Link>
-              <Link href={`/${locale}/search`} className="hover:underline">
+              <Link href={`/${locale}/products`} className="hover:underline">
                 The collection
               </Link>
               <Link
-                href={`/${locale}/search?sort=rating`}
+                href={`/${locale}/products?sort=rating`}
                 className="hover:underline"
               >
                 Most loved
