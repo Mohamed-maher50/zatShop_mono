@@ -53,6 +53,13 @@
       "expire": { "required": "تاريخ انتهاء الكوبون مطلوب." },
       "discount": { "required": "خصم الكوبون مطلوب." }
     },
+    "government": {
+      "name": { "required": "اسم المحافظة مطلوب." }
+    },
+    "city": {
+      "government": { "required": "المحافظة مطلوبة للمدينة." },
+      "name": { "required": "اسم المدينة مطلوب." }
+    },
     "order": {
       "user": { "required": "يجب أن يرتبط الطلب بمستخدم." },
       "shippingAddress": {
