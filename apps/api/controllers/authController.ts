@@ -78,7 +78,6 @@ export const signup: RequestHandler = asyncHandler(async (req, res, _next) => {
     slug: req.body.slug,
     email: req.body.email,
     phone: req.body.phone,
-    profileImg: req.body.profileImg,
     password: req.body.password,
   });
 
