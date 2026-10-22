@@ -53,6 +53,13 @@
       "expire": { "required": "Coupon expiration date is required." },
       "discount": { "required": "Coupon discount is required." }
     },
+    "government": {
+      "name": { "required": "Government name is required." }
+    },
+    "city": {
+      "government": { "required": "A government is required for the city." },
+      "name": { "required": "City name is required." }
+    },
     "order": {
       "user": { "required": "An order must belong to a user." },
       "shippingAddress": {

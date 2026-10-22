@@ -19,6 +19,8 @@ import Cart from "../models/cartModel.js";
 import Category from "../models/categoryModel.js";
 import Coupon from "../models/couponModel.js";
 import { ContactModel } from "../models/ContactModel.js";
+import { CityModel } from "../models/CitiesModel.js";
+import { GovernmentModel } from "../models/governmentModel.js";
 import Order from "../models/orderModel.js";
 import Product from "../models/productModel.js";
 import User from "../models/userModel.js";
@@ -516,6 +518,58 @@ describe("contacts", () => {
         "+isDeleted",
       ),
     ).toMatchObject({ isDeleted: true });
+  });
+});
+
+describe("government and city references", () => {
+  test("requires a city to reference an existing government", async () => {
+    const { token } = await createUserAndToken("admin");
+    const missingGovernmentId = new mongoose.Types.ObjectId().toString();
+
+    const missingGovernmentResponse = await request(app)
+      .post("/api/v1/cities")
+      .set(authorizationHeader(token))
+      .send({ government_id: missingGovernmentId, name: "Giza" })
+      .expect(400);
+
+    expect(missingGovernmentResponse.body.errors).toMatchObject({
+      "body.government_id": ["المحافظة المحددة غير موجودة."],
+    });
+
+    const government = await GovernmentModel.create({
+      code: "GZ",
+      name: "Giza",
+    });
+    const createResponse = await request(app)
+      .post("/api/v1/cities")
+      .set(authorizationHeader(token))
+      .send({ government_id: government.id, name: "Giza City" })
+      .expect(201);
+    const replacementGovernment = await GovernmentModel.create({
+      code: "C",
+      name: "Cairo",
+    });
+
+    const invalidUpdateResponse = await request(app)
+      .put("/api/v1/cities/" + createResponse.body.data._id)
+      .set(authorizationHeader(token))
+      .send({ government_id: missingGovernmentId })
+      .expect(400);
+
+    expect(invalidUpdateResponse.body.errors).toMatchObject({
+      "body.government_id": ["المحافظة المحددة غير موجودة."],
+    });
+
+    const updateResponse = await request(app)
+      .put("/api/v1/cities/" + createResponse.body.data._id)
+      .set(authorizationHeader(token))
+      .send({ government_id: replacementGovernment.id })
+      .expect(200);
+
+    expect(updateResponse.body.data.government_id._id).toBe(
+      replacementGovernment.id,
+    );
+    expect(await CityModel.countDocuments()).toBe(1);
   });
 });
 
