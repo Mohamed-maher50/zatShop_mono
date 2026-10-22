@@ -43,6 +43,14 @@ const address = {
   phone: "01000000000",
 };
 
+const savedAddress = {
+  address: "1 Test Street",
+  city: "507f1f77bcf86cd799439011",
+  fullName: "Test Customer",
+  governorate: "507f1f77bcf86cd799439012",
+  phone: "01000000000",
+};
+
 const image = {
   url: "https://res.cloudinary.com/demo/image/upload/sample.jpg",
 };
@@ -362,6 +370,16 @@ describe("catalog, pagination, and multipart upload", () => {
 });
 
 describe("reviews, carts, coupons, and orders", () => {
+  test("rejects an address with invalid request data", async () => {
+    const { token } = await createUserAndToken("user");
+
+    await request(app)
+      .post("/api/v1/addresses")
+      .set(authorizationHeader(token))
+      .send({ address: "Short" })
+      .expect(400);
+  });
+
   test("creates a nested review for the authenticated user", async () => {
     const { product } = await createProduct();
     const { token } = await createUserAndToken();
@@ -468,7 +486,7 @@ describe("reviews, carts, coupons, and orders", () => {
     const addressResponse = await request(app)
       .post("/api/v1/addresses")
       .set(authorizationHeader(token))
-      .send(address)
+      .send(savedAddress)
       .expect(200);
 
     expect(wishlistResponse.body.data).toHaveLength(1);
