@@ -55,6 +55,16 @@ bundles, flash sales, or buy-one-get-one logic in release-one work.
 
 ## Launch gap register
 
+Cash checkout refactor (`ORD-02`, `SHP-02`, October 2026): at the user's
+request, `createCashOrder` keeps the complete checkout logic in the controller.
+It validates cart ownership, quantities, city/governorate association and the
+existing governorate `shappingPrice`, then writes inventory, order and cart
+changes in one transaction. MongoDB must run as a replica set or sharded cluster.
+The HTTP envelope remains `{ status: "success", data: order }` with populated
+address references. This slice does not introduce an idempotency key, delivery
+threshold policy, or a new tax policy; the existing zero tax is retained.
+Checks and the remaining launch tasks below are tracked separately.
+
 Priorities have the following meaning:
 
 - **P0**: security or data-integrity blocker; complete before feature work.

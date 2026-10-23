@@ -1,6 +1,7 @@
 import type { Request, RequestHandler } from "express";
 
 import asyncHandler from "express-async-handler";
+import mongoose, { Types } from "mongoose";
 import Stripe from "stripe";
 import type { CreateOrderInput } from "@repo/zod";
 
@@ -11,15 +12,16 @@ import {
 } from "../config/env.js";
 import Cart from "../models/cartModel.js";
 import type { CartItem } from "../models/cartModel.js";
-import Order from "../models/orderModel.js";
-import type { OrderDocument } from "../models/orderModel.js";
-import type { OrderShippingAddress } from "../models/orderModel.js";
+import Order, {
+  type OrderDocument,
+  type OrderShippingAddress,
+} from "../models/orderModel.js";
 import Product from "../models/productModel.js";
 import User from "../models/userModel.js";
 import { ApiError } from "../utils/apiError.js";
 import * as factory from "./handlersFactory.js";
-import PointsTransactionModel from "../models/pointsTransactionModel.js";
-import pointsBalanceModel from "../models/pointsBalanceModel.js";
+import { CityModel } from "../models/CitiesModel.js";
+import { GovernmentModel } from "../models/governmentModel.js";
 
 interface CartIdParams {
   [key: string]: string;
@@ -45,6 +47,7 @@ type CheckoutCartItem = Omit<CartItem, "product"> & {
 
 type AuthenticatedUser = NonNullable<Request["user"]>;
 type CreatedOrder = OrderDocument;
+type OrderShippingAddressInput = CreateOrderInput["shippingAddress"];
 
 const stripe = new Stripe(getStripeSecretKey());
 
@@ -61,24 +64,37 @@ const getAuthenticatedUser = (
 };
 
 const toStripeMetadata = (
-  shippingAddress: OrderShippingAddress,
-): Stripe.MetadataParam =>
-  Object.fromEntries(
-    Object.entries(shippingAddress).filter(
-      (entry): entry is [string, string] => typeof entry[1] === "string",
-    ),
-  );
+  shippingAddress: OrderShippingAddressInput,
+): Stripe.MetadataParam => {
+  const metadata: Stripe.MetadataParam = {};
+
+  for (const [key, value] of Object.entries(shippingAddress)) {
+    if (typeof value === "string") metadata[key] = value;
+    if (typeof value === "boolean") metadata[key] = String(value);
+  }
+
+  return metadata;
+};
 
 const toOrderShippingAddress = (
   metadata: Stripe.Metadata | null,
-): OrderShippingAddress => ({
-  address: metadata?.address,
+): OrderShippingAddressInput => ({
+  address: metadata?.address ?? "",
   apartment: metadata?.apartment,
   city: metadata?.city ?? "",
-  firstName: metadata?.firstName ?? "",
+  fullName: metadata?.fullName ?? "",
   governorate: metadata?.governorate ?? "",
-  lastName: metadata?.lastName ?? "",
+  isDefault: metadata?.isDefault === "true",
   phone: metadata?.phone ?? "",
+});
+
+const toPersistedOrderShippingAddress = (
+  shippingAddress: OrderShippingAddressInput,
+): OrderShippingAddress => ({
+  ...shippingAddress,
+  city: new Types.ObjectId(shippingAddress.city),
+  governorate: new Types.ObjectId(shippingAddress.governorate),
+  isDefault: shippingAddress.isDefault ?? false,
 });
 
 const getStripeSignature = (req: Pick<Request, "headers">): string => {
@@ -159,84 +175,124 @@ export const createCashOrder: RequestHandler<
   CartIdParams,
   unknown,
   CreateOrderInput
-> = asyncHandler(async (req, res, next) => {
-  const taxPrice = 0;
-  const shippingPrice = 0;
+> = asyncHandler(async (req, res) => {
   const user = getAuthenticatedUser(req);
-
-  const cart = await Cart.findOne({ _id: req.params.cartId, user: user._id });
-  if (!cart) {
-    next(new ApiError(`There is no cart for this user: ${user._id}`, 404));
-    return;
-  }
-
-  const cartPrice = cart.totalPriceAfterDiscount
-    ? cart.totalPriceAfterDiscount
-    : cart.subtotal;
-  const reservedItems = await reserveCartInventory(cart.items);
-  let order: CreatedOrder | undefined;
-  let pointsBalanceUpdated = false;
-  const pointsAmount = Math.floor(0.1 * cartPrice);
+  const { shippingAddress } = req.body;
 
   try {
-    order = await Order.create({
-      cartItems: cart.items,
-      shippingAddress: req.body.shippingAddress,
-      subtotal: cart.subtotal,
-      totalOrderPrice: taxPrice + shippingPrice + cartPrice,
-      user: user._id,
-    });
+    const order = await mongoose.connection.transaction(async (session) => {
+      const cart = await Cart.findOne({
+        _id: req.params.cartId,
+        user: user._id,
+      }).session(session);
 
-    await PointsTransactionModel.create({
-      amount: pointsAmount,
-      type: "EARN",
-      orderId: order._id,
-      userId: user._id,
-    });
+      if (!cart) throw new ApiError(req.t("orders.cartNotFound"), 404);
+      if (cart.items.length === 0) {
+        throw new ApiError(req.t("orders.emptyCart"), 400);
+      }
 
-    await pointsBalanceModel.updateOne(
-      { userId: user._id },
-      {
-        $inc: {
-          pendingBalance: pointsAmount,
+      const government = await GovernmentModel.findById(
+        shippingAddress.governorate,
+      ).session(session);
+
+      if (!government) {
+        throw new ApiError(req.t("orders.governorateNotFound"), 404);
+      }
+
+      const city = await CityModel.findOne({
+        _id: shippingAddress.city,
+        government_id: government._id,
+      }).session(session);
+
+      if (!city) throw new ApiError(req.t("orders.invalidCity"), 400);
+
+      const shippingPrice = government.shappingPrice;
+      if (!Number.isFinite(shippingPrice) || shippingPrice < 0) {
+        throw new ApiError(req.t("orders.shippingUnavailable"), 409);
+      }
+
+      // A fully discounted cart has a valid price of zero.
+      const cartPrice = cart.totalPriceAfterDiscount ?? cart.subtotal;
+      if (
+        !Number.isFinite(cartPrice) ||
+        cartPrice < 0 ||
+        !Number.isFinite(cart.subtotal) ||
+        cart.subtotal < 0
+      ) {
+        throw new ApiError(req.t("orders.invalidCart"), 409);
+      }
+
+      for (const item of cart.items) {
+        if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) {
+          throw new ApiError(req.t("orders.invalidCart"), 409);
+        }
+
+        const result = await Product.updateOne(
+          {
+            _id: item.product,
+            isDeleted: { $ne: true },
+            stock: { $gte: item.quantity },
+          },
+          { $inc: { sold: item.quantity, stock: -item.quantity } },
+          { session },
+        );
+
+        if (result.modifiedCount !== 1) {
+          throw new ApiError(req.t("orders.insufficientStock"), 409);
+        }
+      }
+
+      const order = new Order({
+        cartItems: cart.items,
+        paymentMethodType: "cash",
+        shippingAddress: {
+          ...shippingAddress,
+          city: new Types.ObjectId(shippingAddress.city),
+          governorate: government._id,
+          isDefault: shippingAddress.isDefault ?? false,
         },
-        $setOnInsert: {
-          availableBalance: 0,
-          lifetimeEarned: 0,
-        },
-      },
-      {
-        upsert: true,
-      },
-    );
-    pointsBalanceUpdated = true;
-
-    await Cart.findOneAndDelete({ _id: cart._id, user: user._id });
-  } catch (error) {
-    const rollbackOperations: Array<Promise<unknown>> = [
-      restoreReservedInventory(reservedItems),
-    ];
-
-    if (order) {
-      rollbackOperations.push(
-        Order.deleteOne({ _id: order._id }),
-        PointsTransactionModel.deleteMany({ orderId: order._id }),
-      );
-    }
-    if (pointsBalanceUpdated) {
-      rollbackOperations.push(
-        pointsBalanceModel.updateOne(
-          { userId: user._id },
-          { $inc: { pendingBalance: -pointsAmount } },
+        shippingPrice: Number(shippingPrice.toFixed(2)),
+        subtotal: cart.subtotal,
+        taxPrice: 0,
+        totalOrderPrice: Number(
+          (cartPrice + Number(shippingPrice.toFixed(2))).toFixed(2),
         ),
-      );
-    }
+        user: user._id,
+      });
+      await order.save({ session });
+      await order.populate([
+        {
+          path: "shippingAddress.city",
+          select: "name",
+          options: { session },
+          ordered: true,
+        },
+        {
+          path: "shippingAddress.governorate",
+          select: "name",
+          options: { session },
+          ordered: true,
+        },
+      ]);
 
-    await Promise.all(rollbackOperations);
+      const result = await Cart.deleteOne(
+        { _id: cart._id, user: user._id },
+        { session },
+      );
+      if (result.deletedCount !== 1) {
+        throw new ApiError(req.t("orders.cartChanged"), 409);
+      }
+
+      return order;
+    });
+    res.status(201).json({ data: order, status: "success" });
+  } catch (error) {
+    if (error instanceof mongoose.mongo.MongoServerError && error.code === 20) {
+      console.log(error);
+      throw new ApiError(req.t("orders.checkoutUnavailable"), 503);
+    }
     throw error;
   }
-
-  res.status(201).json({ data: order, status: "success" });
 });
 
 // @desc    Get specific order by ID
@@ -425,7 +481,7 @@ const createOrderCheckout = async (session: Stripe.Checkout.Session) => {
       isPaid: true,
       paidAt: new Date(),
       paymentMethodType: "card",
-      shippingAddress,
+      shippingAddress: toPersistedOrderShippingAddress(shippingAddress),
       stripeCheckoutSessionId: session.id,
       subtotal: cart.subtotal,
       totalOrderPrice: checkoutAmount,
