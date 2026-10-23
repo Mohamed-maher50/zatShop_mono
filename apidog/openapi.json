@@ -2946,11 +2946,9 @@
                 "$ref": "#/components/schemas/Address"
               },
               "example": {
-                "phone": "+201012345678",
-                "city": "Cairo",
-                "governorate": "Cairo Governorate",
-                "firstName": "Ahmed",
-                "lastName": "Hassan",
+                "city": "6ad9fed3a756c6a2e5bd4a0a",
+                "governorate": "6ad9fecaa756c6a2e5bd4a09",
+                "fullName": "Ahmed",
                 "address": "123 Nile Street",
                 "apartment": "Apt 4B"
               }
@@ -2979,6 +2977,44 @@
                       "firstName": "Ahmed",
                       "lastName": "Hassan"
                     }
+                  ]
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "object",
+                      "properties": {
+                        "body.phone": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "body.phone"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "errors",
+                    "message",
+                    "status"
                   ]
                 }
               }
