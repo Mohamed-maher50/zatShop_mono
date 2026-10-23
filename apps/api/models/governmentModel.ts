@@ -10,12 +10,16 @@ export const GovernmentSchema = new Schema({
   },
   isActive: {
     type: Boolean,
-    default: true,
+    default: false,
   },
   code: {
     type: String,
     required: false,
     default: undefined,
+  },
+  shappingPrice: {
+    type: Number,
+    required: true,
   },
 });
 

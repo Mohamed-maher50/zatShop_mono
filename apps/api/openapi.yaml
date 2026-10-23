@@ -494,31 +494,57 @@ components:
 
     ShippingAddress:
       type: object
-      required: [phone, city, governorate, firstName, lastName]
+      required: [address, phone, city, governorate, fullName]
       properties:
         address:
           type: string
-          nullable: true
           example: "123 Nile Street"
         phone:
           type: string
           example: "+201012345678"
         city:
-          type: string
-          example: "Cairo"
+          $ref: "#/components/schemas/ObjectId"
         governorate:
-          type: string
-          example: "Cairo Governorate"
+          $ref: "#/components/schemas/ObjectId"
         apartment:
           type: string
           nullable: true
           example: "Apt 4B"
-        firstName:
+        fullName:
           type: string
-          example: "Ahmed"
-        lastName:
+          example: "Ahmed Hassan"
+        isDefault:
+          type: boolean
+          default: false
+
+    OrderShippingAddress:
+      type: object
+      description: Address snapshot with populated city and governorate references.
+      properties:
+        address:
           type: string
-          example: "Hassan"
+        apartment:
+          type: string
+        fullName:
+          type: string
+        phone:
+          type: string
+        isDefault:
+          type: boolean
+        city:
+          type: object
+          properties:
+            _id:
+              $ref: "#/components/schemas/ObjectId"
+            name:
+              type: string
+        governorate:
+          type: object
+          properties:
+            _id:
+              $ref: "#/components/schemas/ObjectId"
+            name:
+              type: string
 
     Order:
       allOf:
@@ -550,7 +576,7 @@ components:
               items:
                 $ref: "#/components/schemas/CartItem"
             shippingAddress:
-              $ref: "#/components/schemas/ShippingAddress"
+              $ref: "#/components/schemas/OrderShippingAddress"
             taxPrice:
               type: number
               default: 0
@@ -2448,6 +2474,11 @@ paths:
     post:
       tags: [Orders]
       summary: Create a cash order from the active cart
+      description: |
+        Uses the authenticated user's cart and the selected governorate's configured
+        shappingPrice. The city must belong to that governorate. Creates the order,
+        reserves stock, and removes the cart in one MongoDB transaction. Requires
+        a replica set or sharded MongoDB deployment. Retrying a consumed cart returns 404.
       security:
         - bearerAuth: []
       parameters:
@@ -2470,10 +2501,9 @@ paths:
             example:
               shippingAddress:
                 phone: "+201012345678"
-                city: "Cairo"
-                governorate: "Cairo Governorate"
-                firstName: "Ahmed"
-                lastName: "Hassan"
+                city: "507f1f77bcf86cd799439011"
+                governorate: "507f1f77bcf86cd799439012"
+                fullName: "Ahmed Hassan"
                 address: "123 Nile Street"
       responses:
         "201":
@@ -2488,6 +2518,35 @@ paths:
                     example: success
                   data:
                     $ref: "#/components/schemas/Order"
+
+        "400":
+          description: Invalid address, mismatched city/governorate, or empty cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The caller's role cannot create a cash order
+        "404":
+          description: Cart not found, already consumed, owned by another user, or governorate not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Insufficient stock, invalid cart totals/quantities, changed cart, or unavailable delivery pricing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Checkout unavailable because MongoDB does not support transactions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /orders/checkout-session/{cartId}:
     post:

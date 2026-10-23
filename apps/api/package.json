@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "tsx watch  --env-file=.env server.ts",
     "start:dev": "pnpm run dev",
+    "seed:faker": "tsx --env-file=.env seed-data/seed.ts",
+    "migrate:shipping-address-snapshots": "tsx --env-file=.env migrations/snapshotOrderShippingAddresses.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -53,6 +55,7 @@
     "zod": "4.4.3"
   },
   "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
     "@repo/eslint-config": "workspace:*",
     "@repo/jest-presets": "workspace:*",
     "@repo/typescript-config": "workspace:*",

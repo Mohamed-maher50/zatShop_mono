@@ -1,7 +1,6 @@
 import bcrypt from "bcryptjs";
 import mongoose, { Schema } from "mongoose";
-
-const AddressSchema = new Schema({
+export const AddressSchema = new Schema({
   city: { type: Schema.Types.ObjectId, ref: "City" },
   governorate: { type: Schema.Types.ObjectId, ref: "Government" },
   apartment: String,
