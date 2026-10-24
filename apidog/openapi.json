@@ -3523,8 +3523,7 @@
               "examples": {
                 "add_2_units": {
                   "value": {
-                    "productId": "6a9288e58eb816c6a9054e93",
-                    "variantSku": "PROD-ILYMCBC7WC",
+                    "productId": "6adb043007611fc462dbfda8",
                     "quantity": 2
                   },
                   "summary": "Add 2 units of a product variant"
@@ -3841,7 +3840,7 @@
             "in": "path",
             "description": "The user active cart ID",
             "required": true,
-            "example": {},
+            "example": "6adb3f39e7db7957bc033d34",
             "schema": {
               "$ref": "#/components/schemas/ObjectId"
             }
@@ -3864,10 +3863,9 @@
               "example": {
                 "shippingAddress": {
                   "phone": "+201012345678",
-                  "city": "Cairo",
-                  "governorate": "Cairo Governorate",
-                  "firstName": "Ahmed",
-                  "lastName": "Hassan",
+                  "city": "6ad7aa2970af7735765ca635",
+                  "governorate": "6ad7a6954faf4f33737507ba",
+                  "fullName": "Ahmed",
                   "address": "123 Nile Street"
                 }
               }
@@ -4557,8 +4555,7 @@
                 "properties": {}
               },
               "example": {
-                "name": "القاهره",
-                "isActive": true
+                "shappingPrice": 90
               }
             }
           },
