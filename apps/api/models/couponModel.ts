@@ -15,24 +15,28 @@ const couponSchema = new mongoose.Schema(
     discount: {
       required: [true, "validation.coupon.discount.required"],
       type: Number,
+      min: 1,
+      validate: {
+        validator: function (
+          this: { type?: string | null },
+          value: number,
+        ): boolean {
+          return this.type === "fixed" || value <= 100;
+        },
+        message: "Percentage discount cannot exceed 100",
+      },
     },
     type: {
       type: String,
       enum: ["fixed", "percentage"],
-      validate: {
-        validator: function (value: string) {
-          if (value === "percentage") return this.discount <= 100;
-          return true;
-        },
-        message: "Percentage discount cannot exceed 100",
-      },
+      default: "percentage",
     },
     active: {
       default: true,
       type: Boolean,
     },
   },
-  { timestamps: true },
+  { optimisticConcurrency: true, timestamps: true },
 );
 
 export type Coupon = InferSchemaType<typeof couponSchema>;

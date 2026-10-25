@@ -57,7 +57,10 @@ export const createCouponSchema = couponFieldsSchema
   .superRefine(validatePercentageDiscount);
 export const updateCouponSchema = couponFieldsSchema
   .partial()
-  .superRefine(validatePercentageDiscount)
+  .superRefine((coupon, context) => {
+    // The stored type is needed when a partial update omits it.
+    if (coupon.type !== undefined) validatePercentageDiscount(coupon, context);
+  })
   .refine((coupon) => Object.keys(coupon).length > 0, {
     message: "يجب إدخال حقل واحد على الأقل لتحديث الكوبون.",
   });
