@@ -71,7 +71,7 @@ const getBrand = (name: string, image: string) =>
 const getGovernment = (name: string) =>
   findOrCreate(
     () => GovernmentModel.findOne({ name }),
-    () => GovernmentModel.create({ name }),
+    () => GovernmentModel.create({ name, shappingPrice: 50 }),
   );
 
 const getCity = (name: string, government: mongoose.Types.ObjectId) =>
@@ -234,6 +234,7 @@ export const seedDatabase = async ({ reset = false } = {}): Promise<void> => {
         discount: 10,
         expire: new Date("2035-12-31T23:59:59.999Z"),
         name: "WELCOME10",
+        type: "percentage",
       }),
   );
 
@@ -248,8 +249,7 @@ export const seedDatabase = async ({ reset = false } = {}): Promise<void> => {
 
   if (!(await Cart.findOne({ user: customer._id }))) {
     await Cart.create({
-      coupon: coupon.name,
-      couponValue: coupon.discount,
+      coupon: { name: coupon.name, type: "percentage", value: coupon.discount },
       items: [
         {
           image: iphone.imageCover.url,

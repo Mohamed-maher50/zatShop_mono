@@ -10,8 +10,9 @@ export const couponNameSchema = z
 
 export const couponDiscountSchema = z
   .number()
-  .min(1, "يجب ألا تقل نسبة الخصم عن 1٪.")
-  .max(100, "لا يمكن أن تزيد نسبة الخصم عن 100٪.");
+  .min(1, "يجب ألا تقل قيمة الخصم عن 1.");
+
+export const couponTypeSchema = z.enum(["fixed", "percentage"]);
 
 export const couponExpirySchema = z
   .string()
@@ -22,16 +23,41 @@ export const couponExpirySchema = z
     "يجب أن يكون تاريخ انتهاء الكوبون صالحًا.",
   );
 
-export const couponSchema = z.object({
+const couponFieldsSchema = z.object({
   active: z.boolean(),
   discount: couponDiscountSchema,
   expire: couponExpirySchema,
   name: couponNameSchema,
+  type: couponTypeSchema.optional(),
 });
 
-export const createCouponSchema = couponSchema.partial({ active: true });
-export const updateCouponSchema = couponSchema
+const validatePercentageDiscount = (
+  coupon: { discount?: number; type?: z.infer<typeof couponTypeSchema> },
+  context: z.RefinementCtx,
+) => {
+  if (
+    coupon.discount !== undefined &&
+    coupon.type !== "fixed" &&
+    coupon.discount > 100
+  ) {
+    context.addIssue({
+      code: "custom",
+      message: "لا يمكن أن تزيد نسبة الخصم عن 100٪.",
+      path: ["discount"],
+    });
+  }
+};
+
+export const couponSchema = couponFieldsSchema.superRefine(
+  validatePercentageDiscount,
+);
+
+export const createCouponSchema = couponFieldsSchema
+  .partial({ active: true })
+  .superRefine(validatePercentageDiscount);
+export const updateCouponSchema = couponFieldsSchema
   .partial()
+  .superRefine(validatePercentageDiscount)
   .refine((coupon) => Object.keys(coupon).length > 0, {
     message: "يجب إدخال حقل واحد على الأقل لتحديث الكوبون.",
   });

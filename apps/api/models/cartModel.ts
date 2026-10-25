@@ -1,4 +1,4 @@
-import type { HydratedDocument, Types } from "mongoose";
+import { Types, type HydratedDocument, type InferSchemaType } from "mongoose";
 
 import mongoose, { Schema } from "mongoose";
 
@@ -11,18 +11,6 @@ export interface CartItem {
   subtotal?: number;
   title: string;
 }
-
-interface CartEntity {
-  coupon?: string;
-  couponValue?: number;
-  discount?: number;
-  items: CartItem[];
-  subtotal: number;
-  totalPriceAfterDiscount?: number;
-  user?: Types.ObjectId;
-}
-
-type CartDocument = HydratedDocument<CartEntity>;
 
 const CartItemSchema = new mongoose.Schema<CartItem>(
   {
@@ -55,43 +43,59 @@ const CartItemSchema = new mongoose.Schema<CartItem>(
   { _id: false, timestamps: true },
 );
 
-const cartSchema = new mongoose.Schema<CartEntity>(
+const cartSchema = new mongoose.Schema(
   {
     items: [CartItemSchema],
     user: { ref: "User", type: Schema.ObjectId },
     subtotal: { default: 0, type: Number },
-    coupon: String,
-    couponValue: Number,
+    coupon: {
+      type: {
+        type: String,
+        enum: ["fixed", "percentage"],
+      },
+      name: String,
+      value: Number,
+    },
+
     totalPriceAfterDiscount: Number,
   },
   { timestamps: true },
 );
 
-cartSchema.pre("validate", function (this: CartDocument) {
+export type cartType = InferSchemaType<typeof cartSchema>;
+cartSchema.methods.calcPrices = function (this: cartType) {
+  this.items.map((id) => {});
+};
+cartSchema.pre("validate", function (this: cartType) {
   this.items.forEach((item) => {
     item.subtotal = (item.priceAfterDiscount ?? item.price) * item.quantity;
   });
 });
 
-cartSchema.pre("save", function (this: CartDocument) {
+cartSchema.pre("save", function (this: cartType) {
   this.subtotal = this.items.reduce(
     (total, item) => total + (item.subtotal || 0),
     0,
   );
-  const couponValue = this.couponValue ?? 0;
-  const discount =
-    this.coupon && couponValue > 0 ? (this.subtotal * couponValue) / 100 : 0;
+  const couponValue = this?.coupon?.value ?? 0;
+  let discount: number = 0;
+
+  if (couponValue > 0) {
+    if (this?.coupon?.type === "fixed")
+      discount = Math.min(this.subtotal, couponValue);
+    else discount = (this.subtotal * couponValue) / 100;
+  }
   const totalPriceAfterDiscount =
     discount > 0 ? Math.max(0, this.subtotal - discount) : this.subtotal;
 
   this.subtotal = Number.parseFloat(this.subtotal.toFixed(2));
-  this.discount = Number.parseFloat(discount.toFixed(2));
+
   this.totalPriceAfterDiscount = Number.parseFloat(
     totalPriceAfterDiscount.toFixed(2),
   );
 });
 
-const CartModel = mongoose.model<CartEntity>("Cart", cartSchema);
+const CartModel = mongoose.model<cartType>("Cart", cartSchema);
 
 export { CartItemSchema, CartModel };
 export default CartModel;
