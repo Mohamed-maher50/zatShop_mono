@@ -101,7 +101,7 @@ export const createUser: RequestHandler = asyncHandler(
       slug: req.body.slug,
       email: req.body.email,
       phone: req.body.phone,
-      profileImg: req.body.profileImg,
+      image: req.body.profileImg,
       password: req.body.password,
     });
 

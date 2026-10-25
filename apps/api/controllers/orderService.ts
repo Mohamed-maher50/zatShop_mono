@@ -187,9 +187,8 @@ export const createCashOrder: RequestHandler<
       }).session(session);
 
       if (!cart) throw new ApiError(req.t("orders.cartNotFound"), 404);
-      if (cart.items.length === 0) {
+      if (cart.items.length === 0)
         throw new ApiError(req.t("orders.emptyCart"), 400);
-      }
 
       const government = await GovernmentModel.findById(
         shippingAddress.governorate,
@@ -207,9 +206,9 @@ export const createCashOrder: RequestHandler<
       if (!city) throw new ApiError(req.t("orders.invalidCity"), 400);
 
       const shippingPrice = government.shappingPrice;
-      if (!Number.isFinite(shippingPrice) || shippingPrice < 0) {
+
+      if (!Number.isFinite(shippingPrice) || shippingPrice < 0)
         throw new ApiError(req.t("orders.shippingUnavailable"), 409);
-      }
 
       // A fully discounted cart has a valid price of zero.
       const cartPrice = cart.totalPriceAfterDiscount ?? cart.subtotal;
@@ -274,7 +273,6 @@ export const createCashOrder: RequestHandler<
           ordered: true,
         },
       ]);
-
       const result = await Cart.deleteOne(
         { _id: cart._id, user: user._id },
         { session },
@@ -393,11 +391,13 @@ export const checkoutSession: RequestHandler<
   }
 
   let coupon: Stripe.Coupon | undefined;
-  if (cart.coupon) {
+  if (cart.coupon?.value) {
     coupon = await stripe.coupons.create({
       currency: "egp",
       duration: "once",
-      percent_off: cart.couponValue,
+      ...(cart.coupon.type === "fixed"
+        ? { amount_off: Math.round(cart.coupon.value * 100) }
+        : { percent_off: cart.coupon.value }),
     });
   }
 

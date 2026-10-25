@@ -149,8 +149,12 @@ export const applyCouponToCart: RequestHandler<
     expire: { $gt: Date.now() },
     name: req.body.couponName,
   }).orFail(notFoundApiError("Coupon is invalid or has expired", 404));
-  cart.coupon = coupon.name;
-  cart.couponValue = coupon.discount;
+
+  if (cart.coupon) {
+    cart.coupon.name = coupon.name;
+    cart.coupon.value = coupon.discount;
+    cart.coupon.type = coupon.type;
+  }
   const updatedCart = await cart.save();
 
   res.status(200).json({

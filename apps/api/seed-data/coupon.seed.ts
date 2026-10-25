@@ -5,11 +5,13 @@ export interface CouponSeed {
   discount: number;
   expire: Date;
   name: string;
+  type: "percentage";
 }
 
 export const createCouponSeed = (): CouponSeed => ({
-  active: faker.datatype.boolean(0.8),
+  active: true,
   discount: faker.number.int({ max: 70, min: 5 }),
   expire: faker.date.future({ years: 1 }),
   name: `SAVE-${faker.string.alphanumeric({ casing: "upper", length: 8 })}`,
+  type: "percentage",
 });

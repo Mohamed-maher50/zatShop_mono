@@ -1,8 +1,12 @@
 import type { Types } from "mongoose";
 
-import { faker } from "@faker-js/faker";
-
 import { roundCurrency } from "./utils.js";
+
+interface CartSeedCoupon {
+  name: string;
+  type: "percentage";
+  value: number;
+}
 
 export interface CartSeedItem {
   image?: string;
@@ -15,8 +19,7 @@ export interface CartSeedItem {
 }
 
 export interface CartSeed {
-  coupon?: string;
-  couponValue?: number;
+  coupon?: CartSeedCoupon;
   items: CartSeedItem[];
   subtotal: number;
   totalPriceAfterDiscount?: number;
@@ -24,31 +27,23 @@ export interface CartSeed {
 }
 
 export interface CartSeedOptions {
-  coupon?: string;
-  couponValue?: number;
+  coupon?: CartSeedCoupon;
   items?: CartSeedItem[];
   userId?: Types.ObjectId;
 }
 
 export const createCartSeed = ({
   coupon,
-  couponValue,
   items = [],
   userId,
 }: CartSeedOptions = {}): CartSeed => {
   const subtotal = roundCurrency(
     items.reduce((total, item) => total + item.subtotal, 0),
   );
-  const resolvedCouponValue = coupon
-    ? (couponValue ?? faker.number.int({ max: 25, min: 5 }))
-    : undefined;
-  const discount = resolvedCouponValue
-    ? (subtotal * resolvedCouponValue) / 100
-    : 0;
+  const discount = coupon ? (subtotal * coupon.value) / 100 : 0;
 
   return {
     coupon,
-    couponValue: resolvedCouponValue,
     items,
     subtotal,
     totalPriceAfterDiscount: roundCurrency(Math.max(0, subtotal - discount)),

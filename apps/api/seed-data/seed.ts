@@ -35,7 +35,7 @@ import {
   createUserSeed,
 } from "./index.js";
 
-const SEED_BATCH_SIZE = 3;
+const SEED_BATCH_SIZE = 30;
 
 interface SeedSummary {
   brands: number;
@@ -137,8 +137,11 @@ export const seedFakeData = async (): Promise<SeedSummary> => {
     usersWithAddresses.map(({ product, user }) =>
       Cart.create(
         createCartSeed({
-          coupon: coupon.name,
-          couponValue: coupon.discount,
+          coupon: {
+            name: coupon.name,
+            type: "percentage",
+            value: coupon.discount,
+          },
           items: [createCartItem(product)],
           userId: user._id,
         }),

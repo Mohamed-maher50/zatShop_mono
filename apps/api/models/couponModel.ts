@@ -1,13 +1,6 @@
-import mongoose from "mongoose";
+import mongoose, { type InferSchemaType } from "mongoose";
 
-interface CouponEntity {
-  active?: boolean;
-  discount: number;
-  expire: Date;
-  name: string;
-}
-
-const couponSchema = new mongoose.Schema<CouponEntity>(
+const couponSchema = new mongoose.Schema(
   {
     name: {
       required: [true, "validation.coupon.name.required"],
@@ -23,6 +16,17 @@ const couponSchema = new mongoose.Schema<CouponEntity>(
       required: [true, "validation.coupon.discount.required"],
       type: Number,
     },
+    type: {
+      type: String,
+      enum: ["fixed", "percentage"],
+      validate: {
+        validator: function (value: string) {
+          if (value === "percentage") return this.discount <= 100;
+          return true;
+        },
+        message: "Percentage discount cannot exceed 100",
+      },
+    },
     active: {
       default: true,
       type: Boolean,
@@ -31,7 +35,10 @@ const couponSchema = new mongoose.Schema<CouponEntity>(
   { timestamps: true },
 );
 
-const CouponModel = mongoose.model<CouponEntity>("Coupon", couponSchema);
+export type Coupon = InferSchemaType<typeof couponSchema>;
+export type CouponeTypeName = Coupon["type"];
+
+const CouponModel = mongoose.model<Coupon>("Coupon", couponSchema);
 
 export { CouponModel };
 export default CouponModel;
