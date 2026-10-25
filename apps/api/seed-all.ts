@@ -6,6 +6,8 @@ import Brand from "./models/brandModel.js";
 import Cart from "./models/cartModel.js";
 import Category from "./models/categoryModel.js";
 import Coupon from "./models/couponModel.js";
+import { CityModel } from "./models/CitiesModel.js";
+import { GovernmentModel } from "./models/governmentModel.js";
 import Order from "./models/orderModel.js";
 import Product from "./models/productModel.js";
 import Review from "./models/reviewModel.js";
@@ -15,15 +17,18 @@ import User from "./models/userModel.js";
 const seedPassword = "SeedPassword123!";
 const seedImage = (id: string): string =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=80`;
-const seedAddress = {
+const createSeedAddress = (
+  city: mongoose.Types.ObjectId,
+  governorate: mongoose.Types.ObjectId,
+) => ({
   address: "12 Seed Street",
   apartment: "8B",
-  city: "Cairo",
-  firstName: "Sara",
-  governorate: "Cairo",
-  lastName: "Customer",
+  city,
+  fullName: "Sara Customer",
+  governorate,
+  isDefault: true,
   phone: "01000000000",
-};
+});
 
 const findOrCreate = async <T>(
   find: () => Promise<T | null>,
@@ -63,11 +68,25 @@ const getBrand = (name: string, image: string) =>
       }),
   );
 
+const getGovernment = (name: string) =>
+  findOrCreate(
+    () => GovernmentModel.findOne({ name }),
+    () => GovernmentModel.create({ name }),
+  );
+
+const getCity = (name: string, government: mongoose.Types.ObjectId) =>
+  findOrCreate(
+    () => CityModel.findOne({ name }),
+    () => CityModel.create({ government_id: government, name }),
+  );
+
 const getUser = ({
+  address,
   email,
   name,
   role,
 }: {
+  address: ReturnType<typeof createSeedAddress>;
   email: string;
   name: string;
   role: "admin" | "manager" | "user";
@@ -76,11 +95,11 @@ const getUser = ({
     () => User.findOne({ email }).select("+password"),
     () =>
       User.create({
-        addresses: role === "user" ? [seedAddress] : [],
+        addresses: role === "user" ? [address] : [],
         email,
         name,
         password: seedPassword,
-        phone: seedAddress.phone,
+        phone: address.phone,
         role,
         slug: slugify(name, { lower: true, strict: true }),
       }),
@@ -146,14 +165,24 @@ export const seedDatabase = async ({ reset = false } = {}): Promise<void> => {
     getBrand("Sony", seedImage("photo-1505740420928-5e560c06d30e")),
     getBrand("Nike", seedImage("photo-1542291026-7eec264c27ff")),
   ]);
+  const government = await getGovernment("Cairo");
+  const city = await getCity("Cairo", government._id);
+  const seedAddress = createSeedAddress(city._id, government._id);
   const [admin, manager, customer] = await Promise.all([
-    getUser({ email: "admin@zatshop.seed", name: "Seed Admin", role: "admin" }),
     getUser({
+      address: seedAddress,
+      email: "admin@zatshop.seed",
+      name: "Seed Admin",
+      role: "admin",
+    }),
+    getUser({
+      address: seedAddress,
       email: "manager@zatshop.seed",
       name: "Seed Manager",
       role: "manager",
     }),
     getUser({
+      address: seedAddress,
       email: "customer@zatshop.seed",
       name: "Sara Customer",
       role: "user",

@@ -10,7 +10,7 @@ import { rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { MongoMemoryReplSet } from "mongodb-memory-server";
 import request from "supertest";
 import toobusy from "toobusy-js";
 
@@ -34,12 +34,11 @@ process.env.STRIPE_SECRET_KEY = "sk_test_1234567890";
 process.env.STRIPE_SUCCESS_URL = "http://localhost:3000";
 process.env.STRIPE_WEBHOOK_SECRET = "whsec_test_1234567890";
 
-const address = {
+const savedAddress = {
   address: "1 Test Street",
-  city: "Cairo",
-  firstName: "Test",
-  governorate: "Cairo",
-  lastName: "Customer",
+  city: "507f1f77bcf86cd799439011",
+  fullName: "Test Customer",
+  governorate: "507f1f77bcf86cd799439012",
   phone: "01000000000",
 };
 
@@ -117,8 +116,46 @@ const createUserAndToken = async (role = "user") => {
   return { token: loginResponse.body.token, user };
 };
 
+const createCashCheckout = async () => {
+  const { product } = await createProduct();
+  const { token, user } = await createUserAndToken();
+  const government = await GovernmentModel.create({
+    name: "Checkout Government",
+    shappingPrice: 35,
+  });
+  const city = await CityModel.create({
+    government_id: government._id,
+    name: "Checkout City",
+  });
+  const cart = await Cart.create({
+    items: [
+      {
+        price: product.price,
+        product: product._id,
+        quantity: 1,
+        title: product.title,
+      },
+    ],
+    user: user._id,
+  });
+  const shippingAddress = {
+    address: "12 Checkout Street",
+    city: city.id,
+    fullName: "Checkout Customer",
+    governorate: government.id,
+    phone: "01000000000",
+  };
+  const checkout = () =>
+    request(app)
+      .post("/api/v1/orders/" + cart.id)
+      .set(authorizationHeader(token))
+      .send({ shippingAddress });
+
+  return { cart, checkout, product };
+};
+
 beforeAll(async () => {
-  mongoServer = await MongoMemoryServer.create();
+  mongoServer = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   process.env.DB_URI = mongoServer.getUri();
   const databaseModule = await import("../config/database.ts");
   ({ app } = await import("../app.ts"));
@@ -362,6 +399,16 @@ describe("catalog, pagination, and multipart upload", () => {
 });
 
 describe("reviews, carts, coupons, and orders", () => {
+  test("rejects an address with invalid request data", async () => {
+    const { token } = await createUserAndToken("user");
+
+    await request(app)
+      .post("/api/v1/addresses")
+      .set(authorizationHeader(token))
+      .send({ address: "Short" })
+      .expect(400);
+  });
+
   test("creates a nested review for the authenticated user", async () => {
     const { product } = await createProduct();
     const { token } = await createUserAndToken();
@@ -413,6 +460,22 @@ describe("reviews, carts, coupons, and orders", () => {
   test("allows an authenticated user to create a cash order and update its payment states", async () => {
     const { product } = await createProduct();
     const { token, user } = await createUserAndToken();
+    const government = await GovernmentModel.create({
+      name: "Order Government",
+      shappingPrice: 35,
+    });
+    const city = await CityModel.create({
+      government_id: government._id,
+      name: "Order City",
+    });
+    const shippingAddress = {
+      address: "1 Test Street",
+      city: city.id,
+      fullName: "Test Customer",
+      governorate: government.id,
+      isDefault: true,
+      phone: "01000000000",
+    };
     const cart = await Cart.create({
       items: [
         {
@@ -429,7 +492,7 @@ describe("reviews, carts, coupons, and orders", () => {
     const orderResponse = await request(app)
       .post("/api/v1/orders/" + cart.id)
       .set(authorizationHeader(token))
-      .send({ shippingAddress: address })
+      .send({ shippingAddress })
       .expect(201);
     const payResponse = await request(app)
       .patch("/api/v1/orders/" + orderResponse.body.data._id + "/pay")
@@ -441,6 +504,17 @@ describe("reviews, carts, coupons, and orders", () => {
       .expect(200);
 
     expect(orderResponse.body.data.user).toBe(user.id);
+    expect(orderResponse.body.data.shippingPrice).toBe(35);
+    expect(orderResponse.body.data.totalOrderPrice).toBe(product.price + 35);
+    expect(await Cart.findById(cart._id)).toBeNull();
+    expect(orderResponse.body.data.shippingAddress).toMatchObject({
+      address: shippingAddress.address,
+      city: { name: "Order City" },
+      fullName: shippingAddress.fullName,
+      governorate: { name: "Order Government" },
+      isDefault: true,
+      phone: shippingAddress.phone,
+    });
     expect(payResponse.body.data.isPaid).toBe(true);
     expect(deliverResponse.body.data.isDelivered).toBe(true);
   });
@@ -448,12 +522,57 @@ describe("reviews, carts, coupons, and orders", () => {
   test("keeps checkout-session as a POST route", async () => {
     const { token } = await createUserAndToken();
     const missingCartId = new mongoose.Types.ObjectId().toString();
+    const shippingAddress = {
+      address: "1 Test Street",
+      city: new mongoose.Types.ObjectId().toString(),
+      fullName: "Test Customer",
+      governorate: new mongoose.Types.ObjectId().toString(),
+      phone: "01000000000",
+    };
 
     await request(app)
       .post("/api/v1/orders/checkout-session/" + missingCartId)
       .set(authorizationHeader(token))
-      .send({ shippingAddress: address })
+      .send({ shippingAddress })
       .expect(404);
+  });
+
+  test("rolls back earlier stock reservations when a later product is unavailable", async () => {
+    const { cart, checkout, product } = await createCashCheckout();
+    const unavailableProductId = new mongoose.Types.ObjectId();
+    cart.items.push({
+      price: 20,
+      product: unavailableProductId,
+      quantity: 1,
+      title: "Unavailable Product",
+    });
+    await cart.save();
+
+    await checkout().expect(409);
+
+    const storedProduct = await Product.collection.findOne({
+      _id: product._id,
+    });
+    expect(storedProduct.stock).toBe(product.stock);
+    expect(storedProduct.sold).toBe(0);
+    expect(await Order.countDocuments()).toBe(0);
+    expect(await Cart.findById(cart._id)).not.toBeNull();
+  });
+
+  test("creates only one order when the same cart is checked out concurrently", async () => {
+    const { cart, checkout, product } = await createCashCheckout();
+    const responses = await Promise.all([checkout(), checkout()]);
+
+    expect(responses.map((response) => response.status).sort()).toEqual([
+      201, 404,
+    ]);
+    expect(await Order.countDocuments()).toBe(1);
+    expect(await Cart.findById(cart._id)).toBeNull();
+    const storedProduct = await Product.collection.findOne({
+      _id: product._id,
+    });
+    expect(storedProduct.stock).toBe(product.stock - 1);
+    expect(storedProduct.sold).toBe(1);
   });
 
   test("preserves authenticated wishlist and address access for manager accounts", async () => {
@@ -468,7 +587,7 @@ describe("reviews, carts, coupons, and orders", () => {
     const addressResponse = await request(app)
       .post("/api/v1/addresses")
       .set(authorizationHeader(token))
-      .send(address)
+      .send(savedAddress)
       .expect(200);
 
     expect(wishlistResponse.body.data).toHaveLength(1);

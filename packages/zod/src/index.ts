@@ -16,3 +16,4 @@ export * from "./order";
 export * from "./contacts";
 export * from "./government";
 export * from "./city";
+export * from "./address";

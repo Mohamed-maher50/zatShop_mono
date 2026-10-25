@@ -1,44 +1,45 @@
-import type { HydratedDocument, Query, Types } from "mongoose";
-
-import mongoose, { Schema } from "mongoose";
+import mongoose, {
+  Query,
+  Schema,
+  Types,
+  type HydratedDocument,
+} from "mongoose";
 import { nanoid } from "nanoid";
 
-import { CartItemSchema } from "./cartModel.js";
 import type { CartItem } from "./cartModel.js";
+import { CartItemSchema } from "./cartModel.js";
+import { AddressSchema } from "./userModel.js";
 
 type PaymentMethodType = "card" | "cash";
 
 export interface OrderShippingAddress {
-  address?: string;
+  address: string;
   apartment?: string;
-  city: string;
-  firstName: string;
-  governorate: string;
-  lastName: string;
+  city: Types.ObjectId;
+  fullName: string;
+  governorate: Types.ObjectId;
+  isDefault: boolean;
   phone: string;
 }
 
-interface OrderEntity {
+export interface OrderEntity {
   cartItems: CartItem[];
   deliveredAt?: Date;
-  isDelivered?: boolean;
-  isPaid?: boolean;
+  isDelivered: boolean;
+  isPaid: boolean;
   paidAt?: Date;
-  paymentMethodType?: PaymentMethodType;
-  publicId?: string;
+  paymentMethodType: PaymentMethodType;
+  publicId: string;
   shippingAddress: OrderShippingAddress;
-  shippingPrice?: number;
+  shippingPrice: number;
   stripeCheckoutSessionId?: string;
-  subtotal?: number;
-  taxPrice?: number;
-  totalOrderPrice?: number;
+  subtotal: number;
+  taxPrice: number;
+  totalOrderPrice: number;
   user: Types.ObjectId;
 }
 
-export type OrderDocument = HydratedDocument<OrderEntity>;
-type OrderQuery = Query<unknown, OrderDocument>;
-
-const orderSchema = new mongoose.Schema<OrderEntity>(
+const orderSchema = new Schema<OrderEntity>(
   {
     publicId: {
       index: true,
@@ -52,31 +53,8 @@ const orderSchema = new mongoose.Schema<OrderEntity>(
     },
     cartItems: [CartItemSchema],
     shippingAddress: {
-      address: String,
-      phone: {
-        required: [true, "validation.order.shippingAddress.phone.required"],
-        type: String,
-      },
-      city: {
-        required: [true, "validation.order.shippingAddress.city.required"],
-        type: String,
-      },
-      governorate: {
-        required: [
-          true,
-          "validation.order.shippingAddress.governorate.required",
-        ],
-        type: String,
-      },
-      apartment: String,
-      firstName: {
-        required: [true, "validation.order.shippingAddress.firstName.required"],
-        type: String,
-      },
-      lastName: {
-        required: [true, "validation.order.shippingAddress.lastName.required"],
-        type: String,
-      },
+      required: [true, "validation.order.shippingAddress.required"],
+      type: AddressSchema,
     },
     taxPrice: {
       default: 0.0,
@@ -120,18 +98,29 @@ const orderSchema = new mongoose.Schema<OrderEntity>(
   },
   { timestamps: true },
 );
+export type OrderDocument = HydratedDocument<OrderEntity>;
+export type OrderType = OrderEntity;
 
-orderSchema.pre(/^find/, function (this: OrderQuery) {
+orderSchema.pre(/^find/, function (this: Query<unknown, OrderDocument>) {
   this.populate({
     path: "user",
     select: "name profileImg email phone",
-  }).populate({
-    path: "cartItems.product",
-    select: "title imageCover ratingsAverage ratingsQuantity price stock",
-  });
+  })
+    .populate({
+      path: "cartItems.product",
+      select: "title imageCover ratingsAverage ratingsQuantity price stock",
+    })
+    .populate({
+      path: "shippingAddress.city",
+      select: "name",
+    })
+    .populate({
+      path: "shippingAddress.governorate",
+      select: "name",
+    });
 });
 
-orderSchema.pre("save", function (this: OrderDocument) {
+orderSchema.pre("save", function (this) {
   if (this.isNew && !this.publicId) {
     this.publicId = nanoid(10);
   }
@@ -144,7 +133,7 @@ orderSchema.pre("save", function (this: OrderDocument) {
 //   incrementBy: 1,
 // });
 
-const OrderModel = mongoose.model<OrderEntity>("Order", orderSchema);
+const OrderModel = mongoose.model("Order", orderSchema);
 
 export { OrderModel };
 export default OrderModel;

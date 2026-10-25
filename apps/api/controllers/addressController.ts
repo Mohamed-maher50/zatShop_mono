@@ -52,26 +52,17 @@ export const removeAddress: RequestHandler<{ addressId: string }> =
 // @access    Private/User
 export const updateAddress: RequestHandler<{ addressId: string }> =
   asyncHandler(async (req, res, _next) => {
-    const user = await User.findById(req.user!._id);
-
-    const address = user?.addresses?.id(req.params.addressId);
-
-    if (address) {
-      address.apartment = req.body.apartment || address.apartment;
-      address.address = req.body.address || address.address;
-      address.phone = req.body.phone || address.phone;
-      address.city = req.body.city || address.city;
-      address.governorate = req.body.governorate || address.governorate;
-      address.firstName = req.body.firstName || address.firstName;
-      address.lastName = req.body.lastName || address.lastName;
-
-      await user!.save();
-    }
+    const user = await User.findByIdAndUpdate(req.user!._id, {
+      $push: {
+        addresses: req.body,
+      },
+    });
+    if (!user) return _next(new Error("User not found"));
 
     res.status(200).json({
       status: "success",
       message: "Address updated successfully",
-      data: address,
+      data: user.addresses,
     });
   });
 

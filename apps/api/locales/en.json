@@ -8,6 +8,17 @@
     "unexpected": "An unexpected error occurred",
     "validation": "Request data is invalid."
   },
+  "orders": {
+    "cartNotFound": "Your cart was not found or has already been checked out.",
+    "emptyCart": "Add items to your cart before placing an order.",
+    "governorateNotFound": "The selected governorate was not found.",
+    "invalidCity": "Select a city belonging to the selected governorate.",
+    "shippingUnavailable": "Delivery pricing is unavailable for this governorate.",
+    "invalidCart": "Your cart contains invalid prices or quantities. Please update it.",
+    "insufficientStock": "A product is unavailable or has insufficient stock.",
+    "cartChanged": "Your cart changed during checkout. Please try again.",
+    "checkoutUnavailable": "Checkout is temporarily unavailable. Please try again later."
+  },
   "server": {
     "running": "server is running in PORT: {{port}}"
   },

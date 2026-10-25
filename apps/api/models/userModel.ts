@@ -1,38 +1,16 @@
-import mongoose, { Document, Model, Schema, Types } from "mongoose";
 import bcrypt from "bcryptjs";
+import mongoose, { Schema } from "mongoose";
+export const AddressSchema = new Schema({
+  city: { type: Schema.Types.ObjectId, ref: "City" },
+  governorate: { type: Schema.Types.ObjectId, ref: "Government" },
+  apartment: String,
+  phone: { type: String, required: true },
+  address: { type: String, required: true },
+  fullName: { type: String, required: true },
+  isDefault: { type: Boolean, default: false },
+});
 
-export interface Address {
-  id?: Types.ObjectId;
-  _id?: Types.ObjectId;
-  address?: string;
-  phone: string;
-  city: string;
-  governorate: string;
-  apartment?: string;
-  firstName: string;
-  lastName: string;
-}
-
-export interface UserDocument extends Document {
-  name: string;
-  slug?: string;
-  email: string;
-  phone?: string;
-  image?: string;
-  profileImg?: string;
-  password?: string;
-  passwordChangedAt?: Date;
-  passwordResetCode?: string;
-  passwordResetExpires?: Date;
-  resetCodeVerified?: boolean;
-  role: "user" | "manager" | "admin";
-  isDeleted: boolean;
-  wishlist?: Types.ObjectId[];
-  addresses?: Types.DocumentArray<Address>;
-  points_balance: number;
-}
-
-const userSchema = new Schema<UserDocument>(
+const userSchema = new Schema(
   {
     name: {
       type: String,
@@ -91,33 +69,7 @@ const userSchema = new Schema<UserDocument>(
         ref: "Product",
       },
     ],
-    addresses: [
-      {
-        id: { type: Schema.Types.ObjectId },
-        address: String,
-        phone: {
-          type: String,
-          required: [true, "validation.user.address.phone.required"],
-        },
-        city: {
-          type: String,
-          required: [true, "validation.user.address.city.required"],
-        },
-        governorate: {
-          type: String,
-          required: [true, "validation.user.address.governorate.required"],
-        },
-        apartment: String,
-        firstName: {
-          type: String,
-          required: [true, "validation.user.address.firstName.required"],
-        },
-        lastName: {
-          type: String,
-          required: [true, "validation.user.address.lastName.required"],
-        },
-      },
-    ],
+    addresses: [AddressSchema],
     points_balance: {
       type: Number,
       default: 0,
@@ -127,7 +79,7 @@ const userSchema = new Schema<UserDocument>(
 );
 
 // Document Middleware that automatically run before save user document
-userSchema.pre("save", async function (this: UserDocument) {
+userSchema.pre("save", async function (this) {
   // Initialize isDeleted to false if not provided
   // undefined != false when you don't provide it
   if (this.isNew) this.isDeleted = false;
@@ -137,9 +89,6 @@ userSchema.pre("save", async function (this: UserDocument) {
   this.password = await bcrypt.hash(this.password as string, 12);
 });
 
-const User: Model<UserDocument> = mongoose.model<UserDocument>(
-  "User",
-  userSchema,
-);
+const User = mongoose.model("User", userSchema);
 
 export default User;

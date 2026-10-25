@@ -20,6 +20,9 @@ export const governmentSchema = z.object({
     .boolean({ error: "حالة تفعيل المحافظة يجب أن تكون صحيحة أو خاطئة." })
     .optional(),
   name: governmentNameSchema,
+  shappingPrice: z.number().min(5, {
+    error: "رسوم الشحن مفرض اكتر من كده",
+  }),
 });
 
 export const createGovernmentSchema = governmentSchema;
