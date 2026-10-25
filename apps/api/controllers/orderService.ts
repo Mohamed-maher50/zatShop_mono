@@ -391,11 +391,13 @@ export const checkoutSession: RequestHandler<
   }
 
   let coupon: Stripe.Coupon | undefined;
-  if (cart.coupon) {
+  if (cart.coupon?.value) {
     coupon = await stripe.coupons.create({
       currency: "egp",
       duration: "once",
-      percent_off: cart.couponValue,
+      ...(cart.coupon.type === "fixed"
+        ? { amount_off: Math.round(cart.coupon.value * 100) }
+        : { percent_off: cart.coupon.value }),
     });
   }
 
