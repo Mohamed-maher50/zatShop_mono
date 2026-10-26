@@ -60,6 +60,8 @@ router.delete("/deleteMe", authController.auth, deleteLoggedUser);
 
 router.put(
   "/change-password/:id",
+  authController.auth,
+  authController.allowedTo("admin"),
   validate({
     body: userPasswordChangeSchema,
     params: userParamsSchema,

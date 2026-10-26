@@ -1167,7 +1167,9 @@ paths:
   /users/change-password/{id}:
     put:
       tags: [Users]
-      summary: Change a user password by ID (public admin route)
+      summary: Change a user password by ID (admin only, current password required)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: "#/components/parameters/IdParam"
       requestBody:
@@ -1176,8 +1178,11 @@ paths:
           application/json:
             schema:
               type: object
-              required: [password, passwordConfirm]
+              required: [currentPassword, password, passwordConfirm]
               properties:
+                currentPassword:
+                  type: string
+                  format: password
                 password:
                   type: string
                   format: password
