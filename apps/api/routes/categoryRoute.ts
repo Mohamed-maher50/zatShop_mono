@@ -66,7 +66,7 @@ router
     resizeImage,
     createCategory,
   )
-  .delete(deleteAll);
+  .delete(authController.auth, authController.allowedTo("admin"), deleteAll);
 
 router
   .route("/:id")
