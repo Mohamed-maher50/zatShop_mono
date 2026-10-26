@@ -2301,17 +2301,60 @@
           "required": true
         },
         "responses": {
-          "201": {
+          "400": {
             "description": "Product created",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/Product"
+                    "errors": {
+                      "type": "object",
+                      "properties": {
+                        "body.imageCover": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "body.images": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "body.price": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "body.stock": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "body.imageCover",
+                        "body.images",
+                        "body.price",
+                        "body.stock"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "errors",
+                    "message",
+                    "status"
+                  ]
                 }
               }
             },
@@ -3221,21 +3264,77 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/PaginationMeta"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "_id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "expire": {
+                            "type": "string"
+                          },
+                          "discount": {
+                            "type": "integer"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "active": {
+                            "type": "boolean"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "_id",
+                          "name",
+                          "expire",
+                          "discount",
+                          "type",
+                          "active",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
                     },
-                    {
+                    "paginationResult": {
                       "type": "object",
                       "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Coupon"
-                          }
+                        "currentPage": {
+                          "type": "integer"
+                        },
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "numberOfPages": {
+                          "type": "integer"
                         }
-                      }
+                      },
+                      "required": [
+                        "currentPage",
+                        "limit",
+                        "numberOfPages"
+                      ]
+                    },
+                    "results": {
+                      "type": "integer"
                     }
+                  },
+                  "required": [
+                    "data",
+                    "paginationResult",
+                    "results"
                   ]
                 }
               }
@@ -3262,32 +3361,42 @@
             "application/json": {
               "schema": {
                 "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "expire": {
+                    "type": "string"
+                  },
+                  "discount": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "percentage",
+                      "fixed"
+                    ]
+                  }
+                },
                 "required": [
                   "name",
                   "expire",
-                  "discount"
-                ],
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "example": "SUMMER10"
-                  },
-                  "expire": {
-                    "type": "string",
-                    "format": "date-time",
-                    "example": "2025-12-31T23:59:59.000Z"
-                  },
-                  "discount": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100,
-                    "example": 10
-                  },
-                  "active": {
-                    "type": "boolean",
-                    "default": true
-                  }
-                }
+                  "discount",
+                  "active",
+                  "type"
+                ]
+              },
+              "example": {
+                "name": "Trevor O'Hara",
+                "expire": "2026-10-26T05:54:29.867Z",
+                "discount": null,
+                "active": true,
+                "type": "percentage"
               }
             }
           },
@@ -3320,7 +3429,7 @@
             "in": "path",
             "description": "MongoDB document ObjectId",
             "required": true,
-            "example": {},
+            "example": "6ade4f31883b84129da36896",
             "schema": {
               "$ref": "#/components/schemas/ObjectId"
             }
@@ -3335,8 +3444,64 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/Coupon"
+                      "type": "object",
+                      "properties": {
+                        "_id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "expire": {
+                          "type": "string"
+                        },
+                        "discount": {
+                          "type": "integer"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        },
+                        "__v": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "_id",
+                        "name",
+                        "expire",
+                        "discount",
+                        "type",
+                        "active",
+                        "createdAt",
+                        "updatedAt",
+                        "__v"
+                      ]
                     }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "_id": "6ade4f31883b84129da36896",
+                    "name": "Phil Considine",
+                    "expire": "2026-10-25T22:05:22.321Z",
+                    "discount": 100,
+                    "type": "percentage",
+                    "active": true,
+                    "createdAt": "2026-10-25T18:49:21.846Z",
+                    "updatedAt": "2026-10-25T18:49:21.846Z",
+                    "__v": 0
                   }
                 }
               }
@@ -3367,7 +3532,7 @@
             "in": "path",
             "description": "MongoDB document ObjectId",
             "required": true,
-            "example": {},
+            "example": "6ade4f31883b84129da36896",
             "schema": {
               "$ref": "#/components/schemas/ObjectId"
             }
@@ -3393,6 +3558,13 @@
                     "type": "boolean"
                   }
                 }
+              },
+              "example": {
+                "name": "Heidi Hahn",
+                "expire": "2026-10-26T07:43:25.700Z",
+                "active": true,
+                "discount": 200,
+                "type": "fixed"
               }
             }
           },
@@ -3401,6 +3573,139 @@
         "responses": {
           "200": {
             "description": "Updated coupon",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "_id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "expire": {
+                          "type": "string"
+                        },
+                        "discount": {
+                          "type": "integer"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        },
+                        "__v": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "_id",
+                        "name",
+                        "expire",
+                        "discount",
+                        "type",
+                        "active",
+                        "createdAt",
+                        "updatedAt",
+                        "__v"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "_id": "6ade4f31883b84129da36896",
+                    "name": "Heidi Hahn",
+                    "expire": "2026-10-26T07:43:25.700Z",
+                    "discount": 200,
+                    "type": "fixed",
+                    "active": true,
+                    "createdAt": "2026-10-25T18:49:21.846Z",
+                    "updatedAt": "2026-10-25T19:51:36.489Z",
+                    "__v": 0
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "object",
+                      "properties": {
+                        "body.discount": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "body.discount"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "errors",
+                    "message",
+                    "status"
+                  ]
+                }
+              }
+            },
+            "headers": {}
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "status"
+                  ]
+                },
+                "example": {
+                  "message": "No document found for this id: 6ade4f45883b84129da3689a",
+                  "status": "fail"
+                }
+              }
+            },
             "headers": {}
           }
         },
