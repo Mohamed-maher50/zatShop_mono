@@ -494,6 +494,177 @@ describe("reviews, carts, coupons, and orders", () => {
   });
 });
 
+describe("coupon edge cases", () => {
+  const futureExpiry = () => new Date(Date.now() + 60 * 60 * 1000);
+
+  const prepareCart = async (discount = 10) => {
+    const { product } = await createProduct();
+    const { token } = await createUserAndToken();
+    const response = await request(app)
+      .post("/api/v1/cart")
+      .set(authorizationHeader(token))
+      .send({ productId: product.id, quantity: 2 })
+      .expect(200);
+    const coupon = await Coupon.create({
+      discount,
+      expire: futureExpiry(),
+      name: "EDGECASE",
+    });
+    return { cartId: response.body.data._id, coupon, product, token };
+  };
+
+  const applyCoupon = (token, couponName = "EDGECASE") =>
+    request(app)
+      .put("/api/v1/cart/applyCoupon")
+      .set(authorizationHeader(token))
+      .send({ couponName });
+
+  test("calculates and persists the discount and recalculates after quantity changes", async () => {
+    const { product, token } = await prepareCart();
+    const applied = await applyCoupon(token).expect(200);
+    expect(applied.body.data).toMatchObject({
+      subtotal: 250,
+      totalPriceAfterDiscount: 225,
+    });
+    const updated = await request(app)
+      .put("/api/v1/cart/" + product.id)
+      .set(authorizationHeader(token))
+      .send({ quantity: 3 })
+      .expect(200);
+    expect(updated.body.data.totalPriceAfterDiscount).toBe(337.5);
+    const saved = await request(app)
+      .get("/api/v1/cart")
+      .set(authorizationHeader(token))
+      .expect(200);
+    expect(saved.body.data.totalPriceAfterDiscount).toBe(337.5);
+  });
+
+  test.each(["expired", "inactive", "missing"])(
+    "rejects a %s coupon without changing the cart",
+    async (state) => {
+      const { coupon, token } = await prepareCart();
+      if (state === "expired") coupon.expire = new Date(Date.now() - 1000);
+      if (state === "inactive") coupon.active = false;
+      await coupon.save();
+      await applyCoupon(
+        token,
+        state === "missing" ? "UNKNOWN" : coupon.name,
+      ).expect(404);
+      const saved = await request(app)
+        .get("/api/v1/cart")
+        .set(authorizationHeader(token))
+        .expect(200);
+      expect(saved.body.data.totalPriceAfterDiscount).toBe(250);
+      expect(saved.body.data.coupon).toBeUndefined();
+    },
+  );
+
+  test("does not stack a coupon when it is applied twice", async () => {
+    const { token } = await prepareCart();
+    await applyCoupon(token).expect(200);
+    const response = await applyCoupon(token).expect(200);
+    expect(response.body.data.totalPriceAfterDiscount).toBe(225);
+  });
+
+  test("honors a 100 percent coupon when creating a cash order", async () => {
+    const { cartId, token } = await prepareCart(100);
+    const applied = await applyCoupon(token).expect(200);
+    expect(applied.body.data.totalPriceAfterDiscount).toBe(0);
+    const response = await request(app)
+      .post("/api/v1/orders/" + cartId)
+      .set(authorizationHeader(token))
+      .send({ shippingAddress: address })
+      .expect(201);
+    expect(response.body.data.totalOrderPrice).toBe(0);
+  });
+
+  test.each(["expired", "inactive", "deleted"])(
+    "does not honor a coupon that becomes %s before checkout",
+    async (state) => {
+      const { cartId, coupon, token } = await prepareCart();
+      await applyCoupon(token).expect(200);
+      if (state === "deleted") await Coupon.findByIdAndDelete(coupon.id);
+      else {
+        if (state === "expired") coupon.expire = new Date(Date.now() - 1000);
+        else coupon.active = false;
+        await coupon.save();
+      }
+      const response = await request(app)
+        .post("/api/v1/orders/" + cartId)
+        .set(authorizationHeader(token))
+        .send({ shippingAddress: address });
+      // Checkout may reject the stale coupon or remove its discount.
+      if (response.status === 201) {
+        expect(response.body.data.totalOrderPrice).toBe(250);
+      } else {
+        expect([400, 404, 409, 422]).toContain(response.status);
+        expect(await Cart.findById(cartId)).not.toBeNull();
+      }
+    },
+  );
+
+  test.each([0, -1, 101])(
+    "rejects a coupon discount of %s",
+    async (discount) => {
+      const { token } = await createUserAndToken("admin");
+      await request(app)
+        .post("/api/v1/coupons")
+        .set(authorizationHeader(token))
+        .send({
+          name: "INVALID",
+          discount,
+          expire: futureExpiry().toISOString(),
+        })
+        .expect(400);
+    },
+  );
+
+  test("supports the staff coupon create, read, update, and delete lifecycle", async () => {
+    const { token } = await createUserAndToken("admin");
+    const created = await request(app)
+      .post("/api/v1/coupons")
+      .set(authorizationHeader(token))
+      .send({
+        name: "STAFFCODE",
+        discount: 15,
+        expire: futureExpiry().toISOString(),
+      })
+      .expect(201);
+    const url = "/api/v1/coupons/" + created.body.data._id;
+    const read = await request(app)
+      .get(url)
+      .set(authorizationHeader(token))
+      .expect(200);
+    expect(read.body.data).toMatchObject({
+      name: "STAFFCODE",
+      discount: 15,
+      active: true,
+    });
+    const updated = await request(app)
+      .put(url)
+      .set(authorizationHeader(token))
+      .send({ discount: 20, active: false })
+      .expect(200);
+    expect(updated.body.data).toMatchObject({ discount: 20, active: false });
+    await request(app).delete(url).set(authorizationHeader(token)).expect(204);
+    await request(app).get(url).set(authorizationHeader(token)).expect(404);
+  });
+
+  test("blocks customers from creating coupons and requires authentication to apply them", async () => {
+    const { token } = await createUserAndToken();
+    await request(app)
+      .post("/api/v1/coupons")
+      .set(authorizationHeader(token))
+      .send({
+        name: "CUSTOMER",
+        discount: 10,
+        expire: futureExpiry().toISOString(),
+      })
+      .expect(403);
+    await applyCoupon("").expect(401);
+  });
+});
+
 describe("contacts", () => {
   test("accepts public messages and restricts contact management to staff", async () => {
     const contactBody = {
