@@ -18,20 +18,25 @@ describe("request validation", () => {
   test("uses the global Arabic-friendly error handler", async () => {
     const response = createResponse();
     const next = jest.fn();
+    const request = {
+      body: { name: "ab" },
+      t: () => "بيانات الطلب غير صالحة.",
+    };
 
     await validate({
       body: z.object({
         name: z.string().min(3, "يجب ألا يقل الاسم عن 3 أحرف."),
       }),
-    })({ body: { name: "ab" } }, response, next);
+    })(request, response, next);
+
+    expect(next).not.toHaveBeenCalled();
 
     expect(response.status).toHaveBeenCalledWith(400);
     expect(response.json).toHaveBeenCalledWith({
       status: "fail",
       message: "بيانات الطلب غير صالحة.",
-      errors: ["يجب ألا يقل الاسم عن 3 أحرف."],
+      errors: { "body.name": ["يجب ألا يقل الاسم عن 3 أحرف."] },
     });
-    expect(next).not.toHaveBeenCalled();
   });
 
   test("writes parsed values back to the request body", async () => {

@@ -864,6 +864,7 @@ describe("government and city references", () => {
     const government = await GovernmentModel.create({
       code: "GZ",
       name: "Giza",
+      shappingPrice: 0,
     });
     const createResponse = await request(app)
       .post("/api/v1/cities")
@@ -873,6 +874,7 @@ describe("government and city references", () => {
     const replacementGovernment = await GovernmentModel.create({
       code: "C",
       name: "Cairo",
+      shappingPrice: 0,
     });
 
     const invalidUpdateResponse = await request(app)
