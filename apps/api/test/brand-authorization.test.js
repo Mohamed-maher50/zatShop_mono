@@ -21,6 +21,12 @@ app.use(globalError);
 afterEach(() => jest.restoreAllMocks());
 
 describe("brand bulk deletion", () => {
+  test("generates an ID for new brands without a client-provided ID", () => {
+    const first = new Brand({ name: "First Brand" });
+    const second = new Brand({ name: "Second Brand" });
+    expect(first._id).toBeDefined();
+    expect(first._id.toString()).not.toBe(second._id.toString());
+  });
   test.each([null, "user", "manager", "admin"])(
     "enforces admin access for %s",
     async (role) => {
