@@ -64,7 +64,7 @@ router
     resizeImage,
     createBrand,
   )
-  .delete(deleteAll);
+  .delete(authController.auth, authController.allowedTo("admin"), deleteAll);
 // router.use(idValidation);
 router
   .route("/:id")
