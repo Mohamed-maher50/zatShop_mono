@@ -2,6 +2,7 @@ import type { Request, RequestHandler } from "express";
 
 import asyncHandler from "express-async-handler";
 import mongoose, { Types } from "mongoose";
+import type { ClientSession } from "mongoose";
 import Stripe from "stripe";
 import type { CreateOrderInput } from "@repo/zod";
 
@@ -11,7 +12,8 @@ import {
   getStripeWebhookSecret,
 } from "../config/env.js";
 import Cart from "../models/cartModel.js";
-import type { CartItem } from "../models/cartModel.js";
+import type { CartItem, cartType } from "../models/cartModel.js";
+import { CouponModel } from "../models/couponModel.js";
 import Order, {
   type OrderDocument,
   type OrderShippingAddress,
@@ -50,6 +52,32 @@ type CreatedOrder = OrderDocument;
 type OrderShippingAddressInput = CreateOrderInput["shippingAddress"];
 
 const stripe = new Stripe(getStripeSecretKey());
+
+const ensureCartCouponIsCurrent = async (
+  cart: Pick<cartType, "coupon">,
+  session?: ClientSession,
+): Promise<void> => {
+  if (!cart.coupon?.name) return;
+
+  const query = CouponModel.findOne({
+    active: true,
+    expire: { $gt: new Date() },
+    name: cart.coupon.name,
+  });
+  if (session) query.session(session);
+  const coupon = await query;
+
+  if (
+    !coupon ||
+    coupon.discount !== cart.coupon.value ||
+    (coupon.type ?? "percentage") !== (cart.coupon.type ?? "percentage")
+  ) {
+    throw new ApiError(
+      "The applied coupon is no longer valid. Please apply a valid coupon.",
+      409,
+    );
+  }
+};
 
 const getAuthenticatedUser = (
   req: Pick<Request, "user">,
@@ -189,6 +217,8 @@ export const createCashOrder: RequestHandler<
       if (!cart) throw new ApiError(req.t("orders.cartNotFound"), 404);
       if (cart.items.length === 0)
         throw new ApiError(req.t("orders.emptyCart"), 400);
+
+      await ensureCartCouponIsCurrent(cart, session);
 
       const government = await GovernmentModel.findById(
         shippingAddress.governorate,
@@ -390,6 +420,8 @@ export const checkoutSession: RequestHandler<
     return;
   }
 
+  await ensureCartCouponIsCurrent(cart);
+
   let coupon: Stripe.Coupon | undefined;
   if (cart.coupon?.value) {
     coupon = await stripe.coupons.create({
@@ -412,7 +444,7 @@ export const checkoutSession: RequestHandler<
           images: item.product.images.map((image) => image.url),
           name: item.product.title,
         },
-        unit_amount: Math.round(item.price * 100),
+        unit_amount: Math.round((item.priceAfterDiscount ?? item.price) * 100),
       },
       quantity: item.quantity,
     };
