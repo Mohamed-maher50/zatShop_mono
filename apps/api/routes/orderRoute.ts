@@ -56,11 +56,13 @@ router
 
 router.patch(
   "/:id/pay",
+  authController.allowedTo("admin", "manager"),
   validate({ params: orderParamsSchema }),
   updateOrderToPaid,
 );
 router.patch(
   "/:id/deliver",
+  authController.allowedTo("admin", "manager"),
   validate({ params: orderParamsSchema }),
   updateOrderToDelivered,
 );

@@ -326,7 +326,24 @@ export const createCashOrder: RequestHandler<
 // @desc    Get specific order by ID
 // @route   GET /api/v1/orders/:id
 // @access  Private/User-Admin
-export const getSpecificOrder = factory.getOne(Order);
+export const getSpecificOrder: RequestHandler<IdParams> = asyncHandler(
+  async (req, res, next) => {
+    const user = getAuthenticatedUser(req);
+    const order = await Order.findOne({
+      _id: req.params.id,
+      ...(user.role === "user" ? { user: user._id } : {}),
+    });
+
+    if (!order) {
+      next(
+        new ApiError(`There is no order for this id: ${req.params.id}`, 404),
+      );
+      return;
+    }
+
+    res.status(200).json({ data: order });
+  },
+);
 
 // @desc    Filter orders for logged user
 // @route   Middleware for GET /api/v1/orders
