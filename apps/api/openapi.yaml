@@ -863,18 +863,22 @@ paths:
           application/json:
             schema:
               type: object
-              required: [resetCode]
+              required: [email, resetCode]
               properties:
+                email:
+                  type: string
+                  format: email
                 resetCode:
                   type: string
                   example: "482910"
       responses:
         "200":
-          description: Code verified
+          description: Code consumed; use resetToken once before the original code expiry
           content:
             application/json:
               example:
                 status: Success
+                resetToken: "64-character hexadecimal token"
         "400":
           description: Invalid or expired code
           content:
@@ -895,7 +899,7 @@ paths:
           application/json:
             schema:
               type: object
-              required: [email, newPassword]
+              required: [email, newPassword, passwordConfirm, resetToken]
               properties:
                 email:
                   type: string
@@ -904,7 +908,15 @@ paths:
                 newPassword:
                   type: string
                   format: password
-                  example: "newSecret456"
+                  example: "NewSecret456!"
+                passwordConfirm:
+                  type: string
+                  format: password
+                  example: "NewSecret456!"
+                resetToken:
+                  type: string
+                  pattern: "^[a-f0-9]{64}$"
+                  description: Token returned by verifyResetCode, bound to this email and consumed atomically
       responses:
         "200":
           description: Password updated — new JWT issued

@@ -42,6 +42,12 @@ const getStatusCode = (error: unknown): number => {
   if (error instanceof ApiError) return error.statusCode;
 
   if (error instanceof Error) {
+    if (
+      error.name === "JsonWebTokenError" ||
+      error.name === "TokenExpiredError" ||
+      error.name === "NotBeforeError"
+    )
+      return 401;
     const { statusCode } = error as ErrorMetadata;
     if (typeof statusCode === "number") return statusCode;
   }

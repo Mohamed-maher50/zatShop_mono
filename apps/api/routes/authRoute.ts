@@ -14,10 +14,12 @@ import {
   forgotPasswordSchema,
   googleAuthenticationSchema,
   loginSchema,
-  resetPasswordSchema,
   signupSchema,
-  verifyResetCodeSchema,
 } from "@repo/zod";
+import {
+  resetPasswordRequestSchema,
+  verifyResetCodeRequestSchema,
+} from "../schemas/authRequest.schema.js";
 
 const router = express.Router();
 
@@ -37,12 +39,12 @@ router.post(
 );
 router.post(
   "/verifyResetCode",
-  validate({ body: verifyResetCodeSchema }),
+  validate({ body: verifyResetCodeRequestSchema }),
   verifyPasswordResetCode,
 );
 router.put(
   "/resetPassword",
-  validate({ body: resetPasswordSchema }),
+  validate({ body: resetPasswordRequestSchema }),
   resetPassword,
 );
 
