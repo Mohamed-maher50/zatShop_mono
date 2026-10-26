@@ -231,7 +231,7 @@ describe("authentication", () => {
     expect(loginResponse.body.token).toEqual(expect.any(String));
   });
 
-  test("preserves the current public change-password route", async () => {
+  test("rejects unauthenticated password changes by user ID", async () => {
     const user = await User.create({
       email: "password-change@example.com",
       name: "Password Change",
@@ -239,21 +239,18 @@ describe("authentication", () => {
       slug: "password-change",
     });
 
-    const response = await request(app)
+    await request(app)
       .put("/api/v1/users/change-password/" + user.id)
       .send({
         currentPassword: "Password123",
         password: "NewPassword123",
         passwordConfirm: "NewPassword123",
       })
-      .expect(200);
-
-    expect(response.body.data._id).toBe(user.id);
+      .expect(401);
   });
 
-  test("preserves the current deleteMe isDeleted behavior", async () => {
+  test("deletes the account and rejects subsequent access with the same token", async () => {
     const { token, user } = await createUserAndToken();
-    await User.findByIdAndUpdate(user.id, { isDeleted: true });
 
     await request(app)
       .delete("/api/v1/users/deleteMe")
@@ -261,7 +258,11 @@ describe("authentication", () => {
       .expect(204);
 
     const updatedUser = await User.findById(user.id).select("+isDeleted");
-    expect(updatedUser.isDeleted).toBe(false);
+    expect(updatedUser.isDeleted).toBe(true);
+    await request(app)
+      .get("/api/v1/users/getMe")
+      .set(authorizationHeader(token))
+      .expect(401);
   });
 });
 
@@ -316,7 +317,7 @@ describe("catalog, pagination, and multipart upload", () => {
     });
   });
 
-  test("preserves the public bulk-delete routes", async () => {
+  test("restricts bulk-delete routes to administrators", async () => {
     await Category.create({
       image: image.url,
       name: "Bulk Category",
@@ -328,8 +329,20 @@ describe("catalog, pagination, and multipart upload", () => {
       slug: "bulk-brand",
     });
 
-    await request(app).delete("/api/v1/categories").expect(204);
-    await request(app).delete("/api/v1/brands").expect(204);
+    await request(app).delete("/api/v1/categories").expect(401);
+    expect(await Category.countDocuments()).toBe(1);
+    const { token } = await createUserAndToken("admin");
+    await request(app)
+      .delete("/api/v1/categories")
+      .set(authorizationHeader(token))
+      .expect(204);
+    await request(app).delete("/api/v1/brands").expect(401);
+    expect(await Brand.countDocuments()).toBe(1);
+    const { token: brandAdminToken } = await createUserAndToken("admin");
+    await request(app)
+      .delete("/api/v1/brands")
+      .set(authorizationHeader(brandAdminToken))
+      .expect(204);
 
     expect(await Category.countDocuments()).toBe(0);
     expect(await Brand.countDocuments()).toBe(0);
@@ -494,13 +507,22 @@ describe("reviews, carts, coupons, and orders", () => {
       .set(authorizationHeader(token))
       .send({ shippingAddress })
       .expect(201);
-    const payResponse = await request(app)
+    await request(app)
       .patch("/api/v1/orders/" + orderResponse.body.data._id + "/pay")
       .set(authorizationHeader(token))
+      .expect(403);
+    await request(app)
+      .patch("/api/v1/orders/" + orderResponse.body.data._id + "/deliver")
+      .set(authorizationHeader(token))
+      .expect(403);
+    const { token: staffToken } = await createUserAndToken("admin");
+    const payResponse = await request(app)
+      .patch("/api/v1/orders/" + orderResponse.body.data._id + "/pay")
+      .set(authorizationHeader(staffToken))
       .expect(200);
     const deliverResponse = await request(app)
       .patch("/api/v1/orders/" + orderResponse.body.data._id + "/deliver")
-      .set(authorizationHeader(token))
+      .set(authorizationHeader(staffToken))
       .expect(200);
 
     expect(orderResponse.body.data.user).toBe(user.id);
@@ -611,7 +633,20 @@ describe("coupon edge cases", () => {
       expire: futureExpiry(),
       name: "EDGECASE",
     });
-    return { cartId: response.body.data._id, coupon, product, token };
+    const governorate = await GovernmentModel.create({
+      name: "Coupon Government",
+      shappingPrice: 0,
+    });
+    const city = await CityModel.create({
+      name: "Coupon City",
+      government_id: governorate._id,
+    });
+    const address = {
+      ...savedAddress,
+      city: city.id,
+      governorate: governorate.id,
+    };
+    return { address, cartId: response.body.data._id, coupon, product, token };
   };
 
   const applyCoupon = (token, couponName = "EDGECASE") =>
@@ -668,7 +703,7 @@ describe("coupon edge cases", () => {
   });
 
   test("honors a 100 percent coupon when creating a cash order", async () => {
-    const { cartId, token } = await prepareCart(100);
+    const { address, cartId, token } = await prepareCart(100);
     const applied = await applyCoupon(token).expect(200);
     expect(applied.body.data.totalPriceAfterDiscount).toBe(0);
     const response = await request(app)
@@ -682,7 +717,7 @@ describe("coupon edge cases", () => {
   test.each(["expired", "inactive", "deleted"])(
     "does not honor a coupon that becomes %s before checkout",
     async (state) => {
-      const { cartId, coupon, token } = await prepareCart();
+      const { address, cartId, coupon, token } = await prepareCart();
       await applyCoupon(token).expect(200);
       if (state === "deleted") await Coupon.findByIdAndDelete(coupon.id);
       else {

@@ -192,7 +192,7 @@ const run = async (): Promise<void> => {
     "cartItems.variantSku": { $exists: true },
   })) {
     const cartItems = (order.cartItems ?? []).map(
-      ({ variant, variantSku, ...item }) => item,
+      ({ variant: _variant, variantSku: _variantSku, ...item }) => item,
     );
     await orders.updateOne({ _id: order._id }, { $set: { cartItems } });
     migratedOrders += 1;

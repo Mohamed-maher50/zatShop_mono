@@ -1,4 +1,4 @@
-import { Types, type HydratedDocument, type InferSchemaType } from "mongoose";
+import { Types, type InferSchemaType } from "mongoose";
 
 import mongoose, { Schema } from "mongoose";
 
@@ -63,9 +63,6 @@ const cartSchema = new mongoose.Schema(
 );
 
 export type cartType = InferSchemaType<typeof cartSchema>;
-cartSchema.methods.calcPrices = function (this: cartType) {
-  this.items.map((id) => {});
-};
 cartSchema.pre("validate", function (this: cartType) {
   this.items.forEach((item) => {
     item.subtotal = (item.priceAfterDiscount ?? item.price) * item.quantity;
