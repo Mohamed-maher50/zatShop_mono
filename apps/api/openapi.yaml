@@ -695,6 +695,12 @@ components:
           example:
             status: fail
             message: "No document found for this id: 64f1a2b3c4d5e6f7a8b9c0d1"
+    ValidationError:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ValidationErrorResponse"
     UnprocessableEntity:
       description: Validation error
       content:

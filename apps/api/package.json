@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch  --env-file=.env server.ts",
+    "seed:storefront-categories": "tsx --env-file=.env seed-data/storefront-categories.ts",
     "start:dev": "pnpm run dev",
     "seed:faker": "tsx --env-file=.env seed-data/seed.ts",
     "migrate:shipping-address-snapshots": "tsx --env-file=.env migrations/snapshotOrderShippingAddresses.ts",
