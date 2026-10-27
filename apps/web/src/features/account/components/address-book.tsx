@@ -2,6 +2,7 @@
 
 import type { FormEvent } from "react";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -11,6 +12,7 @@ import { AddressFields } from "./account-fields";
 import { AddressCard } from "./address-card";
 
 export function AddressBook() {
+  const t = useTranslations("account.addressBook");
   const account = useAccount();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -39,23 +41,16 @@ export function AddressBook() {
     setErrors({});
     setEditingId(null);
     setOpen(false);
-    setMessage(
-      persisted
-        ? "Address saved on this browser. You can now choose it at checkout."
-        : "Address saved for this session. Browser storage is unavailable.",
-    );
+    setMessage(persisted ? t("saveSuccess") : t("saveSessionOnly"));
   }
 
   return (
     <section className="space-y-6 border p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-xl font-medium tracking-tight">
-            Your address book.
-          </h2>
+          <h2 className="text-xl font-medium tracking-tight">{t("title")}</h2>
           <p className="mt-3 max-w-lg text-xs leading-6 text-muted-foreground">
-            Keep home, work, and other delivery addresses here. Choose any saved
-            address at checkout. Stored only on this browser.
+            {t("description")}
           </p>
         </div>
         <Button
@@ -69,7 +64,7 @@ export function AddressBook() {
             setMakeDefault(false);
           }}
         >
-          Add new address
+          {t("addAddress")}
         </Button>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -87,8 +82,8 @@ export function AddressBook() {
             onMakeDefault={(id) =>
               setMessage(
                 account.setDefaultAddress(id)
-                  ? "Default delivery address updated."
-                  : "Default updated for this session. Browser storage is unavailable.",
+                  ? t("defaultSuccess")
+                  : t("defaultSessionOnly"),
               )
             }
           />
@@ -102,14 +97,14 @@ export function AddressBook() {
           className="border-t pt-6"
         >
           <h3 className="mb-5 text-sm font-medium">
-            {editing ? "Edit saved address" : "Add a delivery address"}
+            {editing ? t("editAddress") : t("addDeliveryAddress")}
           </h3>
           <label className="mb-5 block text-xs">
-            Address name
+            {t("addressName")}
             <Input
               name="label"
               defaultValue={editing?.label ?? ""}
-              placeholder="e.g. Home or Work"
+              placeholder={t("addressNamePlaceholder")}
               maxLength={40}
               required
               aria-invalid={!!errors.label}
@@ -123,7 +118,7 @@ export function AddressBook() {
                 id="address-label-error"
                 className="mt-2 block text-destructive"
               >
-                {errors.label[0]}
+                {t("invalidAddressName")}
               </span>
             )}
           </label>
@@ -134,16 +129,16 @@ export function AddressBook() {
               disabled={account.addresses.length === 0}
               onCheckedChange={(checked) => setMakeDefault(checked === true)}
             />
-            Use as my default delivery address
+            {t("useAsDefault")}
           </label>
           {Object.keys(errors).length > 0 && (
             <p role="alert" className="mt-4 text-xs text-destructive">
-              Please check the highlighted address fields.
+              {t("validationError")}
             </p>
           )}
           <div className="mt-6 flex gap-3">
             <Button type="submit" className="rounded-none text-xs">
-              Save address
+              {t("saveAddress")}
             </Button>
             {account.addresses.length > 0 && (
               <Button
@@ -156,7 +151,7 @@ export function AddressBook() {
                   setErrors({});
                 }}
               >
-                Cancel
+                {t("cancel")}
               </Button>
             )}
           </div>

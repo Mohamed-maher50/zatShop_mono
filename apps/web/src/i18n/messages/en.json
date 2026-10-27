@@ -211,6 +211,87 @@
     "designedForLife": "Designed for real life",
     "takeALook": "Take a look around"
   },
+  "account": {
+    "fields": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "emailAddress": "Email address",
+      "phoneNumber": "Phone number",
+      "streetAddress": "Street address & building",
+      "apartment": "Apartment / floor (optional)",
+      "city": "City",
+      "governorate": "Governorate",
+      "postalCode": "Postal code (optional)",
+      "country": "Country",
+      "countryName": "Egypt",
+      "invalidField": "Enter a valid {field}."
+    },
+    "summary": {
+      "guestEmail": "Make yourself at home.",
+      "guestProfile": "Guest profile · this browser",
+      "storageNotice": "These details are stored locally on this device. This is not a signed-in or verified online account."
+    },
+    "addressCard": {
+      "default": "Default",
+      "country": "Egypt",
+      "edit": "Edit address",
+      "makeDefault": "Make default"
+    },
+    "addressBook": {
+      "title": "Your address book.",
+      "description": "Keep home, work, and other delivery addresses here. Choose any saved address at checkout. Stored only on this browser.",
+      "addAddress": "Add new address",
+      "editAddress": "Edit saved address",
+      "addDeliveryAddress": "Add a delivery address",
+      "addressName": "Address name",
+      "addressNamePlaceholder": "e.g. Home or Work",
+      "invalidAddressName": "Enter an address name.",
+      "useAsDefault": "Use as my default delivery address",
+      "validationError": "Please check the highlighted address fields.",
+      "saveAddress": "Save address",
+      "cancel": "Cancel",
+      "saveSuccess": "Address saved on this browser. You can now choose it at checkout.",
+      "saveSessionOnly": "Address saved for this session. Browser storage is unavailable.",
+      "defaultSuccess": "Default delivery address updated.",
+      "defaultSessionOnly": "Default updated for this session. Browser storage is unavailable."
+    },
+    "orders": {
+      "itemCount": "{count, plural, =0 {no items} =1 {# item} other {# items}}",
+      "demoBadge": "Demo · not submitted",
+      "viewItems": "View saved items",
+      "quantity": "Quantity {count}",
+      "price": "EGP {value}",
+      "total": "Total incl. demo delivery"
+    },
+    "profile": {
+      "breadcrumb": "Breadcrumb",
+      "home": "Home",
+      "eyebrow": "A little more personal",
+      "title": "Your profile.",
+      "description": "Your details, your favourites, your everyday rituals.",
+      "loading": "Loading your browser profile…",
+      "guestName": "Your own little corner",
+      "favorites": "Your favorites",
+      "checkout": "Checkout",
+      "backToCollection": "Back to the collection",
+      "personal": "Personal",
+      "details": "details",
+      "address": "Address",
+      "demo": "Demo",
+      "orders": "orders",
+      "detailsTitle": "The details that make it yours.",
+      "detailsDescription": "Save your contact details here to prefill checkout. Please only save personal information on a device you trust.",
+      "detailsValidationError": "Please check the highlighted contact details.",
+      "saveDetails": "Save details on this browser",
+      "ordersTitle": "Your demo orders.",
+      "ordersDescription": "Preview orders created on this browser. No payment was taken and no real order was submitted.",
+      "emptyTitle": "A fresh start.",
+      "emptyDescription": "Your saved demo checkout summaries will appear here.",
+      "findFavorite": "Find your first favourite",
+      "saveSuccess": "Your details have been saved on this browser.",
+      "saveSessionOnly": "Your details are saved for this session. Browser storage is unavailable."
+    }
+  },
   "footer": {
     "homeLabel": "Back to Zat home",
     "descriptionStart": "Everyday objects.",

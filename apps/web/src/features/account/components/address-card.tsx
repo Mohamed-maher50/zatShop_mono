@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "next-intl";
 
 import type { SavedAddress } from "../schemas/account.schema";
 
@@ -18,13 +19,15 @@ export function AddressCard({
   onEdit,
   onMakeDefault,
 }: AddressCardProps) {
+  const t = useTranslations("account.addressCard");
+
   return (
     <div className="flex min-w-0 flex-col border p-5">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="break-words text-sm font-medium">{address.label}</h3>
         {isDefault && (
           <Badge variant="secondary" className="rounded-none text-[9px]">
-            Default
+            {t("default")}
           </Badge>
         )}
       </div>
@@ -35,7 +38,7 @@ export function AddressCard({
         {address.city}, {address.governorate}
         {address.postalCode && `, ${address.postalCode}`}
         <br />
-        Egypt
+        {t("country")}
       </p>
       <div className="mt-auto flex flex-wrap gap-4">
         <Button
@@ -44,7 +47,7 @@ export function AddressCard({
           className="h-auto px-0 text-xs"
           onClick={() => onEdit(address.id)}
         >
-          Edit address
+          {t("edit")}
         </Button>
         {!isDefault && (
           <Button
@@ -53,7 +56,7 @@ export function AddressCard({
             className="h-auto px-0 text-xs"
             onClick={() => onMakeDefault(address.id)}
           >
-            Make default
+            {t("makeDefault")}
           </Button>
         )}
       </div>
