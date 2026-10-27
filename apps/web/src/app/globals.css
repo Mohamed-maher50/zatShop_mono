@@ -74,6 +74,8 @@
   --mineral-highlight: #f5f5f5;
   --mineral-divider: #e4e4e7;
   --product-bg: #f3f3f3;
+  --scrollbar-thumb: #a1a1aa;
+  --scrollbar-thumb-hover: #71717a;
 }
 
 /* ==========================================
@@ -144,6 +146,8 @@
 
   --sage: #e4e4e7;
   --sage-foreground: #111113;
+  --scrollbar-thumb: #71717a;
+  --scrollbar-thumb-hover: #a1a1aa;
 }
 
 /* ==========================================
@@ -240,6 +244,30 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  * {
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+    scrollbar-width: thin;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
   }
 
   body {
