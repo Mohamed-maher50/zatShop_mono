@@ -1,0 +1,233 @@
+{
+  "common": {
+    "select": "Select",
+    "search": "Search",
+    "noItemFound": "No items found",
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to manage your store.",
+      "email": "Email address",
+      "password": "Password",
+      "forgetPassword": "Forgot password?",
+      "rememberMe": "Remember me",
+      "loggingIn": "Signing in…",
+      "loginButton": "Sign in",
+      "moreOption": "or continue with",
+      "newAccountLabel": "Don't have an account?",
+      "signUp": "Create an account",
+      "agreeTerms": "By continuing, you agree to the",
+      "termsOfService": "Terms of Service",
+      "and": "and",
+      "privacyPolicy": "Privacy Policy",
+      "messages": {
+        "loading": "Signing you in…",
+        "success": "Signed in successfully.",
+        "error": "Unable to sign in. Please try again."
+      }
+    }
+  },
+  "dashboard": {
+    "name": "Dashboard",
+    "welcomeBack": "Welcome back. Here's what's happening with your store.",
+    "kpis": {
+      "totalRevenue": "Total revenue",
+      "orders": "Orders",
+      "users": "Users",
+      "growthRate": "Growth rate",
+      "fromLastMonth": "from last month"
+    },
+    "recentActivity": {
+      "title": "Recent activity",
+      "newOrderPlaced": "New order placed",
+      "productUpdated": "Product updated",
+      "newUserRegistered": "New user registered",
+      "minutesAgo": "minutes ago",
+      "hourAgo": "hour ago",
+      "hoursAgo": "hours ago"
+    },
+    "quickStats": {
+      "title": "Quick stats",
+      "productsInStock": "Products in stock",
+      "lowStockItems": "Low-stock items",
+      "pendingOrders": "Pending orders",
+      "activeCoupons": "Active coupons"
+    }
+  },
+  "categories": {
+    "title": "Categories",
+    "subTitle": "Manage the collections available in your store.",
+    "count": "{count, plural, =0 {No categories} =1 {# category} other {# categories}}",
+    "names": {
+      "home-tools": "Home tools",
+      "beauty-products": "Beauty products",
+      "printed-goods": "Printed goods",
+      "antiques": "Antiques",
+      "cleaning-supplies": "Cleaning supplies",
+      "office-supplies": "Office supplies",
+      "accessories": "Accessories",
+      "electrical-appliances": "Electrical appliances"
+    }
+  },
+  "products": {
+    "products": "Products",
+    "subtitle": "Manage your store's products."
+  },
+  "users": {
+    "title": "Users",
+    "subtitle": "Manage customer and staff accounts.",
+    "addButton": "Add user"
+  },
+  "brands": {
+    "title": "Brands",
+    "subTitle": "Manage product brands.",
+    "subtitle": "Create and organize the brands available in your store."
+  },
+  "coupons": {
+    "title": "Coupons",
+    "subtitle": "Create and manage discount codes."
+  },
+  "orders": {
+    "title": "Orders",
+    "subtitle": "Track and manage customer orders."
+  },
+  "storefront": {
+    "announcement": "EVERYDAY OBJECTS. A LITTLE MORE MEANING.",
+    "categories": "Categories",
+    "discoverCollections": "Discover the collections",
+    "homeAriaLabel": "Zat home",
+    "language": "العربية",
+    "mainNavigation": "Main navigation",
+    "mobileNavigation": "Mobile navigation",
+    "newArrivals": "New arrivals",
+    "ourStory": "Our story",
+    "searchLabel": "Search the collection",
+    "searchPlaceholder": "Find something good…",
+    "searchProducts": "Search products",
+    "shopAll": "Shop all",
+    "skipToContent": "Skip to content",
+    "yourProfile": "Your profile"
+  },
+  "cart": {
+    "bag": "Bag",
+    "openBag": "Open shopping bag, {count, plural, =0 {no items} =1 {# item} other {# items}}",
+    "title": "Your shopping bag ({count})",
+    "description": "Your everyday favourites, all in one place.",
+    "emptyTitle": "Your bag is waiting for something good.",
+    "emptyDescription": "Add a favourite from our collections.",
+    "decreaseQuantity": "Decrease {name} quantity",
+    "increaseQuantity": "Increase {name} quantity",
+    "remove": "Remove {name}",
+    "subtotal": "Subtotal",
+    "continueToCheckout": "Continue to checkout",
+    "demoNotice": "Demo collection · no payment is taken."
+  },
+  "catalogue": {
+    "catalogueLabel": "Product catalogue",
+    "searchProducts": "Search products",
+    "searchPlaceholder": "Search mugs, vases, gifts…",
+    "noProducts": "No products found",
+    "results": "Showing {from}–{to} of {total} products",
+    "curated": "Thoughtfully chosen. Every piece.",
+    "emptyTitle": "Nothing here just yet.",
+    "emptyDescription": "Try another word, choose a different category, or widen your price range.",
+    "resetSearch": "Reset your search",
+    "paginationLabel": "Product pagination",
+    "previousPage": "Previous page",
+    "previous": "Previous",
+    "page": "Page {number}",
+    "nextPage": "Next page",
+    "next": "Next",
+    "filters": "Filters",
+    "filterProducts": "Filter products",
+    "filterDescription": "Refine the collection by category, price, and the order you would like to browse it in.",
+    "collection": "Collection",
+    "priceRange": "Price range",
+    "minimum": "Minimum (EGP)",
+    "maximum": "Maximum (EGP)",
+    "any": "Any",
+    "sortBy": "Sort by",
+    "featured": "Featured",
+    "priceLowToHigh": "Price: low to high",
+    "priceHighToLow": "Price: high to low",
+    "topRated": "Top rated",
+    "nameAscending": "Name: A–Z",
+    "clearFilters": "Clear filters",
+    "showProducts": "Show products",
+    "allProducts": "All products",
+    "chooseSubcategory": "Choose a subcategory to narrow this collection.",
+    "allCategory": "All {category}",
+    "shopByType": "Shop by type",
+    "browseByType": "Browse every collection, then choose a more specific product type.",
+    "selectProductType": "Select a product type, or browse every item in this category."
+  },
+  "productCard": {
+    "saveFavorite": "Save {name} to favourites",
+    "removeFavorite": "Remove {name} from favourites",
+    "quickView": "Quick view",
+    "everydayEssentials": "Everyday essentials",
+    "quickViewDescription": "{category} · {price} · Rated {rating}/5",
+    "addToBagWithPrice": "Add to bag — {price}",
+    "rating": "{rating} out of 5 stars, {count, plural, =0 {no reviews} =1 {# review} other {# reviews}}",
+    "addToBagLabel": "Add {name} to shopping bag",
+    "addToBag": "Add to bag",
+    "addedToBag": "{name} added to your bag"
+  },
+  "productsPage": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "products": "Products",
+    "eyebrow": "The full collection",
+    "title": "Objects worth keeping.",
+    "description": "Explore thoughtful pieces for everyday rituals, quiet corners, and meaningful gifts. Use filters to find exactly your kind of good.",
+    "pieces": "{count, plural, =0 {No pieces} =1 {# piece} other {# pieces}}"
+  },
+  "searchPage": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "search": "Search",
+    "eyebrow": "Discover your next favourite",
+    "resultsFor": "Results for “{query}”",
+    "title": "Good things, all in one place.",
+    "description": "Search the collection or explore by category, size, and price."
+  },
+  "home": {
+    "eyebrow": "The everyday edit",
+    "titleStart": "Less, but",
+    "titleMiddle": "a little",
+    "titleEmphasis": "better.",
+    "description": "Thoughtfully chosen objects for your space, your rituals, and the people you love.",
+    "shopCollection": "Shop the collection",
+    "meetZat": "Meet zat.",
+    "simpleThings": "Simple things. Lasting impressions.",
+    "heroImageAlt": "A quiet living space with a sculptural side table, ceramic vase and natural light",
+    "heroCardEyebrow": "Live with intention",
+    "heroCardTitle": "Objects that feel like home.",
+    "exploreCollections": "Explore home collections",
+    "curatedWithCare": "Curated with care",
+    "designedForLife": "Designed for real life",
+    "takeALook": "Take a look around"
+  },
+  "footer": {
+    "homeLabel": "Back to Zat home",
+    "descriptionStart": "Everyday objects.",
+    "descriptionEnd": "Thoughtful gifts. A little more you.",
+    "explore": "Explore",
+    "decor": "Decor",
+    "antique": "Antique",
+    "mugs": "Mugs",
+    "collection": "The collection",
+    "mostLoved": "Most loved",
+    "newArrivals": "New arrivals",
+    "thoughtfulGifts": "Thoughtful gifts",
+    "closer": "A little closer",
+    "ourStory": "Our story",
+    "contact": "Get in touch",
+    "profile": "Your profile",
+    "favorites": "Your favorites",
+    "checkout": "Checkout",
+    "backToTop": "Back to top",
+    "copyright": "© {year} zat. All things considered.",
+    "tagline": "Made for the everyday. Chosen with intention.",
+    "country": "EGP · Egypt"
+  }
+}

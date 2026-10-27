@@ -1,10 +1,7 @@
 "use client";
 
-import { Minus, Plus, Trash2 } from "lucide-react";
-import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { useCart } from "@/features/cart";
+import { CartItemCard, useCart } from "@/features/cart";
 import type { DeliveryMethod } from "../shared/checkout-totals";
 import { getCheckoutTotals } from "../shared/checkout-totals";
 
@@ -21,55 +18,12 @@ export function OrderSummary({ delivery }: { delivery: DeliveryMethod }) {
       </div>
       <div className="max-h-96 space-y-5 overflow-y-auto pe-1">
         {cart.items.map((item) => (
-          <div key={item.id} className="flex gap-4 border-b pb-5">
-            <div className="relative size-20 shrink-0 bg-product-bg">
-              <Image
-                src={item.imageSrc}
-                alt={item.name}
-                fill
-                sizes="80px"
-                className="object-contain p-2"
-              />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium leading-5">{item.name}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                EGP {(item.price * item.quantity).toLocaleString("en-US")}
-              </p>
-              <div className="mt-3 flex items-center gap-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon-xs"
-                  aria-label={`Decrease ${item.name} quantity`}
-                  onClick={() => cart.changeQuantity(item.id, -1)}
-                >
-                  <Minus />
-                </Button>
-                <span className="text-xs">{item.quantity}</span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon-xs"
-                  aria-label={`Increase ${item.name} quantity`}
-                  disabled={item.quantity >= 99}
-                  onClick={() => cart.changeQuantity(item.id, 1)}
-                >
-                  <Plus />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  className="ms-auto"
-                  aria-label={`Remove ${item.name}`}
-                  onClick={() => cart.changeQuantity(item.id, -item.quantity)}
-                >
-                  <Trash2 />
-                </Button>
-              </div>
-            </div>
-          </div>
+          <CartItemCard
+            key={item.id}
+            item={item}
+            onChangeQuantity={cart.changeQuantity}
+            variant="summary"
+          />
         ))}
       </div>
       <dl className="mt-6 space-y-3 text-xs">

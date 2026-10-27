@@ -5,8 +5,7 @@ import { AppToaster } from "@/components/ui/app-toaster";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { StorefrontFooter, StorefrontHeader } from "@/features/storefront";
-
-const supportedLocales = ["ar", "en"] as const;
+import { routing } from "@/i18n/routing";
 
 export const metadata: Metadata = {
   title: "zat. — Everyday objects, thoughtfully chosen",
@@ -23,7 +22,7 @@ export default async function RootLayout({
 }>) {
   const { locale } = await params;
 
-  if (!hasLocale(supportedLocales, locale)) {
+  if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
 

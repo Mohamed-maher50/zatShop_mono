@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ interface CatalogueResultsProps {
 }
 
 export function CatalogueResults({ result, basePath }: CatalogueResultsProps) {
+  const t = useTranslations("catalogue");
   const { filters, scope, total, page, totalPages, pageSize, products } =
     result;
   function pageUrl(nextPage: number) {
@@ -46,7 +48,7 @@ export function CatalogueResults({ result, basePath }: CatalogueResultsProps) {
   return (
     <section
       id="products"
-      aria-label="Product catalogue"
+      aria-label={t("catalogueLabel")}
       className="scroll-mt-40 pb-16"
     >
       <div key={`${basePath}/${JSON.stringify(filters)}`}>
@@ -58,7 +60,7 @@ export function CatalogueResults({ result, basePath }: CatalogueResultsProps) {
               ))}
               <div className="relative flex-1">
                 <label htmlFor="catalogue-query" className="sr-only">
-                  Search products
+                  {t("searchProducts")}
                 </label>
                 <Search className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -66,13 +68,13 @@ export function CatalogueResults({ result, basePath }: CatalogueResultsProps) {
                   name="q"
                   type="search"
                   defaultValue={filters.q}
-                  placeholder="Search mugs, vases, gifts…"
+                  placeholder={t("searchPlaceholder")}
                   maxLength={160}
                   className="h-12 rounded-none border-border ps-11 shadow-none"
                 />
               </div>
               <Button type="submit" className="h-12 rounded-none px-8 text-xs">
-                <span className="hidden sm:inline">Search products</span>
+                <span className="hidden sm:inline">{t("searchProducts")}</span>
                 <ArrowRight className="size-4" />
               </Button>
             </Form>
@@ -91,11 +93,15 @@ export function CatalogueResults({ result, basePath }: CatalogueResultsProps) {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground" role="status">
           {total === 0
-            ? "No products found"
-            : `Showing ${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, total)} of ${total} products`}
+            ? t("noProducts")
+            : t("results", {
+                from: (page - 1) * pageSize + 1,
+                to: Math.min(page * pageSize, total),
+                total,
+              })}
         </p>
         <p className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-          Thoughtfully chosen. Every piece.
+          {t("curated")}
         </p>
       </div>
       {products.length > 0 ? (
@@ -111,20 +117,19 @@ export function CatalogueResults({ result, basePath }: CatalogueResultsProps) {
             strokeWidth={1}
           />
           <h2 className="text-2xl font-medium tracking-tight">
-            Nothing here just yet.
+            {t("emptyTitle")}
           </h2>
           <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
-            Try another word, choose a different category, or widen your price
-            range.
+            {t("emptyDescription")}
           </p>
           <Button asChild variant="outline" className="mt-6 rounded-none">
-            <Link href={basePath}>Reset your search</Link>
+            <Link href={basePath}>{t("resetSearch")}</Link>
           </Button>
         </div>
       )}
       {totalPages > 1 && (
         <nav
-          aria-label="Product pagination"
+          aria-label={t("paginationLabel")}
           className="mt-12 flex flex-wrap items-center justify-center gap-2"
         >
           {page > 1 && (
@@ -134,9 +139,9 @@ export function CatalogueResults({ result, basePath }: CatalogueResultsProps) {
               asChild
               className="rounded-none"
             >
-              <Link href={pageUrl(page - 1)} aria-label="Previous page">
+              <Link href={pageUrl(page - 1)} aria-label={t("previousPage")}>
                 <ArrowLeft className="size-3" />
-                <span className="hidden sm:inline">Previous</span>
+                <span className="hidden sm:inline">{t("previous")}</span>
               </Link>
             </Button>
           )}
@@ -151,7 +156,7 @@ export function CatalogueResults({ result, basePath }: CatalogueResultsProps) {
               >
                 <Link
                   href={pageUrl(number)}
-                  aria-label={`Page ${number}`}
+                  aria-label={t("page", { number })}
                   aria-current={number === page ? "page" : undefined}
                 >
                   {number}
@@ -166,8 +171,8 @@ export function CatalogueResults({ result, basePath }: CatalogueResultsProps) {
               asChild
               className="rounded-none"
             >
-              <Link href={pageUrl(page + 1)} aria-label="Next page">
-                <span className="hidden sm:inline">Next</span>
+              <Link href={pageUrl(page + 1)} aria-label={t("nextPage")}>
+                <span className="hidden sm:inline">{t("next")}</span>
                 <ArrowRight className="size-3" />
               </Link>
             </Button>

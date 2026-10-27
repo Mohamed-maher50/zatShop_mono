@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { Eyebrow, Paragraph, SectionTitle } from "@/components";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/features/products";
 import {
@@ -34,15 +35,11 @@ export function CollectionSection({
     <section id={id} className="scroll-mt-28 py-12 sm:py-16">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-5 sm:mb-10">
         <div>
-          <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.22em] text-muted-foreground">
-            {eyebrow}
-          </p>
-          <h2 className="text-3xl font-medium tracking-[-0.045em] sm:text-4xl">
-            {title}
-          </h2>
-          <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">
+          <Eyebrow className="mb-3 font-medium">{eyebrow}</Eyebrow>
+          <SectionTitle>{title}</SectionTitle>
+          <Paragraph muted className="mt-3 max-w-md leading-6">
             {description}
-          </p>
+          </Paragraph>
         </div>
         <Button variant="link" asChild className="h-auto gap-2 px-0 text-xs">
           <a href="#categories">

@@ -1,9 +1,28 @@
+export { AddressCard } from "./components/address-card";
+export { DemoOrderCard } from "./components/demo-order-card";
+export { ProfileSummaryCard } from "./components/profile-summary-card";
+export { AddressBook } from "./components/address-book";
 export { useAccount } from "./hooks/use-account";
 export { AddressFields, ContactFields } from "./components/account-fields";
-export { addressSchema, contactSchema } from "./schemas/account.schema";
+export {
+  accountSchema,
+  addressBookEntrySchema,
+  addressSchema,
+  contactSchema,
+  demoOrderSchema,
+  demoOrdersSchema,
+  savedAddressSchema,
+} from "./schemas/account.schema";
 export type {
+  AccountDetails,
   ContactDetails,
   DemoOrder,
+  SavedAddress,
   ShippingAddress,
 } from "./schemas/account.schema";
 export { ProfileView } from "./views/profile-view";
+export {
+  getAddressBook,
+  saveBookAddress,
+  updateAddressBook,
+} from "./shared/address-book";

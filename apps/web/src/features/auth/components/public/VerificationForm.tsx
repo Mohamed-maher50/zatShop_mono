@@ -6,7 +6,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { AuthFormCard } from "../auth-form-card";
 import {
   Form,
   FormField,
@@ -79,76 +79,74 @@ export function VerificationForm({ className, ...props }: OTPFormProps) {
   };
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="overflow-hidden py-0">
-        <CardContent className="grid p-0 items-center md:grid-cols-2">
-          <WithAuthIllustration url="/verification_otp.jpg">
-            <div className="p-6 md:p-8">
-              <div className="flex flex-col gap-6">
-                <div className="flex flex-col items-center text-center">
-                  <h1 className="text-2xl font-bold">التحقق من الرقم المؤقت</h1>
-                  <p className="text-balance text-muted-foreground">
-                    {`ادخل 6 ارقام المرسلة الى ${email}`}
-                  </p>
-                </div>
-                <Form {...form}>
-                  <form
-                    onSubmit={form.handleSubmit(handleSubmit)}
-                    className="flex items-center flex-col gap-6"
-                  >
-                    {/* OTP Field */}
-                    <FormField
-                      control={form.control}
-                      name="resetCode"
-                      render={({ field }) => (
-                        <FormItem className="grid gap-2">
-                          <FormLabel className="text-center block w-fit mx-auto">
-                            الرمز صالح لمدة 10 دقائق
-                          </FormLabel>
-                          <InputOTP
-                            dir="ltr"
-                            maxLength={6}
-                            {...field}
-                            pattern={REGEXP_ONLY_DIGITS}
-                          >
-                            <InputOTPGroup dir="ltr">
-                              <OTPInputSlots />
-                            </InputOTPGroup>
-                          </InputOTP>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+      <AuthFormCard contentClassName="items-center">
+        <WithAuthIllustration url="/verification_otp.jpg">
+          <div className="p-6 md:p-8">
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col items-center text-center">
+                <h1 className="text-2xl font-bold">التحقق من الرقم المؤقت</h1>
+                <p className="text-balance text-muted-foreground">
+                  {`ادخل 6 ارقام المرسلة الى ${email}`}
+                </p>
+              </div>
+              <Form {...form}>
+                <form
+                  onSubmit={form.handleSubmit(handleSubmit)}
+                  className="flex items-center flex-col gap-6"
+                >
+                  {/* OTP Field */}
+                  <FormField
+                    control={form.control}
+                    name="resetCode"
+                    render={({ field }) => (
+                      <FormItem className="grid gap-2">
+                        <FormLabel className="text-center block w-fit mx-auto">
+                          الرمز صالح لمدة 10 دقائق
+                        </FormLabel>
+                        <InputOTP
+                          dir="ltr"
+                          maxLength={6}
+                          {...field}
+                          pattern={REGEXP_ONLY_DIGITS}
+                        >
+                          <InputOTPGroup dir="ltr">
+                            <OTPInputSlots />
+                          </InputOTPGroup>
+                        </InputOTP>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                    <Button
-                      type="submit"
-                      className="w-full"
-                      disabled={
-                        form.formState.isSubmitting ||
-                        !form.formState.isDirty ||
-                        resetCode.length < 6
-                      }
-                    >
-                      {form.formState.isSubmitting ? "يتم التحقق " : "التحقق"}
-                    </Button>
-                  </form>
-                </Form>
-
-                <div className="text-center text-sm">
-                  هل لم يصلك الرمز ؟
                   <Button
-                    type="button"
-                    variant={"link"}
-                    onClick={reSend}
-                    className="underline mx-2 underline-offset-4"
+                    type="submit"
+                    className="w-full"
+                    disabled={
+                      form.formState.isSubmitting ||
+                      !form.formState.isDirty ||
+                      resetCode.length < 6
+                    }
                   >
-                    اعادة الاسال
+                    {form.formState.isSubmitting ? "يتم التحقق " : "التحقق"}
                   </Button>
-                </div>
+                </form>
+              </Form>
+
+              <div className="text-center text-sm">
+                هل لم يصلك الرمز ؟
+                <Button
+                  type="button"
+                  variant={"link"}
+                  onClick={reSend}
+                  className="underline mx-2 underline-offset-4"
+                >
+                  اعادة الاسال
+                </Button>
               </div>
             </div>
-          </WithAuthIllustration>
-        </CardContent>
-      </Card>
+          </div>
+        </WithAuthIllustration>
+      </AuthFormCard>
 
       <div className="text-balance text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-primary">
         By continuing, you agree to our <a href="#">Terms of Service</a> and{" "}

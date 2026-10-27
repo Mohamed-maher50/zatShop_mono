@@ -1,3 +1,3 @@
 import "server-only";
 
-export { searchProducts } from "./server/catalogue.service";
+export { searchProducts } from "./server/index";

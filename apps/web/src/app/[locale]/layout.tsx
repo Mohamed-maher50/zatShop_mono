@@ -5,8 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { Noto_Kufi_Arabic, Manrope } from "next/font/google";
 import { notFound } from "next/navigation";
 import { CartProvider } from "@/features/cart";
-
-const supportedLocales = ["ar", "en"] as const;
+import { routing } from "@/i18n/routing";
 
 const arabic = Noto_Kufi_Arabic({
   subsets: ["arabic"],
@@ -30,7 +29,7 @@ export default async function LocaleLayout({
 }>) {
   const { locale } = await params;
 
-  if (!hasLocale(supportedLocales, locale)) {
+  if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
 
