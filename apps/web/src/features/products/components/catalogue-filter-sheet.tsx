@@ -5,7 +5,6 @@ import Form from "next/form";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -40,14 +39,14 @@ export function CatalogueFilterSheet({
   const t = useTranslations("catalogue");
   const { filters, scope } = result;
   const activeFilterCount = [
-    !scope.category && filters.category,
-    !scope.subcategory && filters.subcategory,
+    (!scope.category && filters.category) ||
+      (!scope.subcategory && filters.subcategory),
     filters.min,
     filters.max,
     filters.sort !== "featured",
   ].filter(Boolean).length;
   const clearFiltersPath = filters.q
-    ? `${basePath}?q=${encodeURIComponent(filters.q)}`
+    ? basePath + "?q=" + encodeURIComponent(filters.q)
     : basePath;
 
   return (
@@ -55,27 +54,27 @@ export function CatalogueFilterSheet({
       <SheetTrigger asChild>
         <Button
           type="button"
-          variant={activeFilterCount > 0 ? "default" : "outline"}
-          className="h-12 shrink-0 rounded-none px-5 text-xs shadow-none"
+          variant="outline"
+          className="h-12 shrink-0 rounded-none border-border bg-background px-4 text-xs shadow-none hover:bg-muted"
         >
-          <SlidersHorizontal className="size-4" />
+          <SlidersHorizontal className="size-4" aria-hidden="true" />
           {t("filters")}
           {activeFilterCount > 0 && (
-            <Badge className="min-w-5 rounded-full px-1.5 text-[9px]">
+            <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
               {activeFilterCount}
-            </Badge>
+            </span>
           )}
         </Button>
       </SheetTrigger>
       <SheetContent
         side="right"
-        className="w-full gap-0 overflow-y-auto border-s border-zinc-300 bg-zinc-100 text-foreground shadow-2xl [&>[data-slot=sheet-close]]:text-foreground sm:max-w-md"
+        className="w-full gap-0 border-border bg-background p-0 text-foreground shadow-xl sm:max-w-[440px] [&>[data-slot=sheet-close]]:right-5 [&>[data-slot=sheet-close]]:top-6"
       >
-        <SheetHeader className="border-b border-zinc-300 bg-white px-6 py-7 pe-12 text-start">
-          <SheetTitle className="text-xl font-medium tracking-tight text-zinc-950">
+        <SheetHeader className="border-b border-border px-6 py-6 pr-14 text-start">
+          <SheetTitle className="text-xl font-semibold tracking-tight">
             {t("filterProducts")}
           </SheetTitle>
-          <SheetDescription className="leading-6 text-zinc-600">
+          <SheetDescription className="max-w-xs text-xs leading-5">
             {t("filterDescription")}
           </SheetDescription>
         </SheetHeader>
@@ -83,25 +82,20 @@ export function CatalogueFilterSheet({
         <Form action={basePath} className="flex min-h-0 flex-1 flex-col">
           {filters.q && <input type="hidden" name="q" value={filters.q} />}
 
-          <div className="flex-1 space-y-4 px-5 py-5 sm:px-6 sm:py-6">
-            {(!scope.category || !scope.subcategory) && (
-              <fieldset className="space-y-5 border border-zinc-300 bg-white p-5 shadow-sm">
-                <legend className="bg-white px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-700">
-                  {t("collection")}
-                </legend>
-                <CatalogueCategoryFilters
-                  key={`${filters.category}/${filters.subcategory}`}
-                  result={result}
-                />
-              </fieldset>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
+            {!scope.subcategory && (
+              <section className="border-b border-border py-6">
+                <h3 className="mb-4 text-sm font-semibold">
+                  {t("categories")}
+                </h3>
+                <CatalogueCategoryFilters result={result} />
+              </section>
             )}
 
-            <div className="border border-zinc-300 bg-white p-5 shadow-sm">
-              <p className="mb-5 text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-700">
-                {t("priceRange")}
-              </p>
+            <section className="border-b border-border py-6">
+              <h3 className="mb-4 text-sm font-semibold">{t("priceRange")}</h3>
               <div className="grid grid-cols-2 gap-3">
-                <label className="space-y-2 text-xs font-semibold text-zinc-800">
+                <label className="block text-xs font-medium text-muted-foreground">
                   {t("minimum")}
                   <Input
                     name="min"
@@ -111,10 +105,10 @@ export function CatalogueFilterSheet({
                     step="any"
                     defaultValue={filters.min}
                     placeholder="0"
-                    className="mt-2 h-11 rounded-none border-zinc-400 bg-zinc-50 text-zinc-950 shadow-none placeholder:text-zinc-500 focus-visible:border-zinc-950 focus-visible:ring-zinc-950/20"
+                    className="mt-2 h-11 rounded-none border-border bg-background text-sm text-foreground shadow-none"
                   />
                 </label>
-                <label className="space-y-2 text-xs font-semibold text-zinc-800">
+                <label className="block text-xs font-medium text-muted-foreground">
                   {t("maximum")}
                   <Input
                     name="max"
@@ -124,18 +118,24 @@ export function CatalogueFilterSheet({
                     step="any"
                     defaultValue={filters.max}
                     placeholder={t("any")}
-                    className="mt-2 h-11 rounded-none border-zinc-400 bg-zinc-50 text-zinc-950 shadow-none placeholder:text-zinc-500 focus-visible:border-zinc-950 focus-visible:ring-zinc-950/20"
+                    className="mt-2 h-11 rounded-none border-border bg-background text-sm text-foreground shadow-none"
                   />
                 </label>
               </div>
-            </div>
+            </section>
 
-            <label className="block space-y-3 border border-zinc-300 bg-white p-5 text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-700 shadow-sm">
-              {t("sortBy")}
+            <section className="py-6">
+              <label
+                htmlFor="catalogue-filter-sort"
+                className="mb-4 block text-sm font-semibold"
+              >
+                {t("sortBy")}
+              </label>
               <NativeSelect
+                id="catalogue-filter-sort"
                 name="sort"
                 defaultValue={filters.sort}
-                className="mt-3 h-11 w-full text-xs normal-case tracking-normal text-zinc-950 [&_select]:h-11 [&_select]:border-zinc-400 [&_select]:bg-zinc-50 [&_select]:text-zinc-950 [&_select]:focus-visible:border-zinc-950"
+                className="w-full text-sm [&_select]:h-11 [&_select]:rounded-none [&_select]:border-border [&_select]:bg-background [&_select]:text-foreground"
               >
                 <NativeSelectOption value="featured">
                   {t("featured")}
@@ -149,20 +149,22 @@ export function CatalogueFilterSheet({
                 <NativeSelectOption value="rating">
                   {t("topRated")}
                 </NativeSelectOption>
-                <NativeSelectOption value="name">{t("nameAscending")}</NativeSelectOption>
+                <NativeSelectOption value="name">
+                  {t("nameAscending")}
+                </NativeSelectOption>
               </NativeSelect>
-            </label>
+            </section>
           </div>
 
-          <SheetFooter className="sticky bottom-0 grid grid-cols-2 border-t border-zinc-300 bg-white px-5 py-5 shadow-[0_-8px_24px_rgb(0_0_0/0.08)] sm:px-6">
+          <SheetFooter className="grid shrink-0 grid-cols-2 gap-3 border-t border-border bg-background px-6 py-4">
             <Button
               asChild
               variant="outline"
-              className="rounded-none border-zinc-500 bg-white text-zinc-900 hover:bg-zinc-100"
+              className="h-11 rounded-none text-xs shadow-none"
             >
               <Link href={clearFiltersPath}>{t("clearFilters")}</Link>
             </Button>
-            <Button type="submit" className="rounded-none">
+            <Button type="submit" className="h-11 rounded-none text-xs">
               {t("showProducts")}
             </Button>
           </SheetFooter>
