@@ -1,4 +1,5 @@
 import { Input } from "@/components/ui/input";
+import { useTranslations } from "next-intl";
 import type {
   ContactDetails,
   ShippingAddress,
@@ -11,7 +12,7 @@ interface AccountFieldsProps {
 const contactFields = [
   {
     name: "firstName",
-    label: "First name",
+    label: "firstName",
     autoComplete: "given-name",
     type: "text",
     required: true,
@@ -19,7 +20,7 @@ const contactFields = [
   },
   {
     name: "lastName",
-    label: "Last name",
+    label: "lastName",
     autoComplete: "family-name",
     type: "text",
     required: true,
@@ -27,7 +28,7 @@ const contactFields = [
   },
   {
     name: "email",
-    label: "Email address",
+    label: "emailAddress",
     autoComplete: "email",
     type: "email",
     required: true,
@@ -35,7 +36,7 @@ const contactFields = [
   },
   {
     name: "phone",
-    label: "Phone number",
+    label: "phoneNumber",
     autoComplete: "tel",
     type: "tel",
     required: true,
@@ -45,35 +46,35 @@ const contactFields = [
 const addressFields = [
   {
     name: "address",
-    label: "Street address & building",
+    label: "streetAddress",
     autoComplete: "address-line1",
     required: true,
     maxLength: 180,
   },
   {
     name: "apartment",
-    label: "Apartment / floor (optional)",
+    label: "apartment",
     autoComplete: "address-line2",
     required: false,
     maxLength: 80,
   },
   {
     name: "city",
-    label: "City",
+    label: "city",
     autoComplete: "address-level2",
     required: true,
     maxLength: 80,
   },
   {
     name: "governorate",
-    label: "Governorate",
+    label: "governorate",
     autoComplete: "address-level1",
     required: true,
     maxLength: 80,
   },
   {
     name: "postalCode",
-    label: "Postal code (optional)",
+    label: "postalCode",
     autoComplete: "postal-code",
     required: false,
     maxLength: 12,
@@ -81,11 +82,13 @@ const addressFields = [
 ] as const;
 
 export function ContactFields({ values, errors = {} }: AccountFieldsProps) {
+  const t = useTranslations("account.fields");
+
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       {contactFields.map((field) => (
         <label key={field.name} className="grid gap-2 text-xs">
-          {field.label}
+          {t(field.label)}
           <Input
             name={field.name}
             type={field.type}
@@ -104,7 +107,7 @@ export function ContactFields({ values, errors = {} }: AccountFieldsProps) {
               id={`error-${field.name}`}
               className="text-[11px] text-destructive"
             >
-              {errors[field.name]?.join(" ")}
+              {t("invalidField", { field: t(field.label) })}
             </span>
           )}
         </label>
@@ -113,11 +116,13 @@ export function ContactFields({ values, errors = {} }: AccountFieldsProps) {
   );
 }
 export function AddressFields({ values, errors = {} }: AccountFieldsProps) {
+  const t = useTranslations("account.fields");
+
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       {addressFields.map((field) => (
         <label key={field.name} className="grid gap-2 text-xs">
-          {field.label}
+          {t(field.label)}
           <Input
             name={field.name}
             autoComplete={field.autoComplete}
@@ -135,15 +140,15 @@ export function AddressFields({ values, errors = {} }: AccountFieldsProps) {
               id={`error-${field.name}`}
               className="text-[11px] text-destructive"
             >
-              {errors[field.name]?.join(" ")}
+              {t("invalidField", { field: t(field.label) })}
             </span>
           )}
         </label>
       ))}
       <label className="grid gap-2 text-xs">
-        Country
+        {t("country")}
         <Input
-          value="Egypt"
+          value={t("countryName")}
           autoComplete="country-name"
           readOnly
           className="h-11 rounded-none border-border bg-muted shadow-none"

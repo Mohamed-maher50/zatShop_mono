@@ -2,6 +2,7 @@
 
 import type { FormEvent } from "react";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ArrowUpRight, Heart, MapPin, Package, UserRound } from "lucide-react";
 import Link from "next/link";
 import {
@@ -31,6 +32,7 @@ export function ProfileView({
   locale: string;
   initialTab?: "details" | "address" | "orders";
 }) {
+  const t = useTranslations("account.profile");
   const account = useAccount();
   const { favorites } = useShopping();
   const [detailsErrors, setDetailsErrors] = useState<
@@ -50,32 +52,35 @@ export function ProfileView({
     setDetailsErrors({});
     setMessage(
       account.saveDetails(parsed.data)
-        ? "Your details have been saved on this browser."
-        : "Your details are saved for this session. Browser storage is unavailable.",
+        ? t("saveSuccess")
+        : t("saveSessionOnly"),
     );
   }
   const name = account.details
     ? `${account.details.firstName} ${account.details.lastName}`
-    : "Your own little corner";
+    : t("guestName");
   const initials = account.details
     ? `${account.details.firstName[0]}${account.details.lastName[0]}`.toUpperCase()
     : "Z";
   return (
     <PageContainer className="min-h-[65vh] pb-20">
       <PageBreadcrumb
-        label="Breadcrumb"
-        items={[{ label: "Home", href: `/${locale}` }, { label: "Profile" }]}
+        label={t("breadcrumb")}
+        items={[
+          { label: t("home"), href: `/${locale}` },
+          { label: t("title") },
+        ]}
       />
       <PageHeader className="block pb-10 sm:pb-10">
-        <Eyebrow>A little more personal</Eyebrow>
-        <PageTitle>Your profile.</PageTitle>
+        <Eyebrow>{t("eyebrow")}</Eyebrow>
+        <PageTitle>{t("title")}</PageTitle>
         <PageDescription className="leading-normal">
-          Your details, your favourites, your everyday rituals.
+          {t("description")}
         </PageDescription>
       </PageHeader>
       {!account.ready ? (
         <p role="status" className="py-16 text-sm text-muted-foreground">
-          Loading your browser profile…
+          {t("loading")}
         </p>
       ) : (
         <div className="grid items-start gap-8 lg:grid-cols-[280px_1fr]">
@@ -91,7 +96,7 @@ export function ProfileView({
                 className="flex items-center gap-3 text-xs"
               >
                 <Heart className="size-4" />
-                Your favorites
+                {t("favorites")}
                 <span className="ms-auto text-muted-foreground">
                   {favorites.length}
                 </span>
@@ -101,7 +106,7 @@ export function ProfileView({
                 className="flex items-center gap-3 border-t pt-3 text-xs"
               >
                 <Package className="size-4" />
-                Checkout
+                {t("checkout")}
                 <ArrowUpRight className="ms-auto size-3" />
               </Link>
             </div>
@@ -111,7 +116,7 @@ export function ProfileView({
               className="h-auto gap-2 px-0 text-xs"
             >
               <Link href={`/${locale}/search`}>
-                Back to the collection <ArrowUpRight className="size-3.5" />
+                {t("backToCollection")} <ArrowUpRight className="size-3.5" />
               </Link>
             </Button>
           </aside>
@@ -127,7 +132,8 @@ export function ProfileView({
               >
                 <UserRound className="size-3.5" />
                 <span>
-                  <span className="hidden sm:inline">Personal </span>details
+                  <span className="hidden sm:inline">{t("personal")} </span>
+                  {t("details")}
                 </span>
               </TabsTrigger>
               <TabsTrigger
@@ -135,7 +141,7 @@ export function ProfileView({
                 className="gap-1 rounded-none border-0 px-1 py-3 text-[10px] data-[state=active]:border-b data-[state=active]:border-primary data-[state=active]:shadow-none sm:gap-1.5 sm:px-3 sm:text-xs"
               >
                 <MapPin className="size-3.5" />
-                Address
+                {t("address")}
               </TabsTrigger>
               <TabsTrigger
                 value="orders"
@@ -143,19 +149,18 @@ export function ProfileView({
               >
                 <Package className="size-3.5" />
                 <span>
-                  <span className="hidden sm:inline">Demo </span>orders (
-                  {account.orders.length})
+                  <span className="hidden sm:inline">{t("demo")} </span>
+                  {t("orders")} ({account.orders.length})
                 </span>
               </TabsTrigger>
             </TabsList>
             <TabsContent value="details">
               <div className="border p-6 sm:p-8">
                 <SectionTitle variant="compact">
-                  The details that make it yours.
+                  {t("detailsTitle")}
                 </SectionTitle>
                 <Paragraph size="small" muted className="mb-7 mt-3">
-                  Save your contact details here to prefill checkout. Please
-                  only save personal information on a device you trust.
+                  {t("detailsDescription")}
                 </Paragraph>
                 <form
                   key={JSON.stringify(account.details)}
@@ -168,14 +173,14 @@ export function ProfileView({
                   />
                   {Object.keys(detailsErrors).length > 0 && (
                     <p role="alert" className="mt-4 text-xs text-destructive">
-                      Please check the highlighted contact details.
+                      {t("detailsValidationError")}
                     </p>
                   )}
                   <Button
                     type="submit"
                     className="mt-7 h-11 rounded-none px-6 text-xs"
                   >
-                    Save details on this browser
+                    {t("saveDetails")}
                   </Button>
                 </form>
               </div>
@@ -185,27 +190,24 @@ export function ProfileView({
             </TabsContent>
             <TabsContent value="orders">
               <SectionTitle variant="compact" className="mb-3">
-                Your demo orders.
+                {t("ordersTitle")}
               </SectionTitle>
               <Paragraph size="small" muted className="mb-6">
-                Preview orders created on this browser. No payment was taken and
-                no real order was submitted.
+                {t("ordersDescription")}
               </Paragraph>
               {account.orders.length === 0 ? (
                 <div className="flex flex-col items-center border bg-muted/40 px-6 py-12 text-center">
                   <Package className="mb-5 size-8" strokeWidth={1} />
-                  <h3 className="text-xl font-medium">A fresh start.</h3>
+                  <h3 className="text-xl font-medium">{t("emptyTitle")}</h3>
                   <Paragraph size="small" muted className="mt-3">
-                    Your saved demo checkout summaries will appear here.
+                    {t("emptyDescription")}
                   </Paragraph>
                   <Button
                     asChild
                     variant="outline"
                     className="mt-6 rounded-none text-xs"
                   >
-                    <Link href={`/${locale}/search`}>
-                      Find your first favourite
-                    </Link>
+                    <Link href={`/${locale}/search`}>{t("findFavorite")}</Link>
                   </Button>
                 </div>
               ) : (
