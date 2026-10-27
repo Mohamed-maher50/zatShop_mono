@@ -2,6 +2,7 @@
 
 import { Check, ChevronRight, Grid2X2 } from "lucide-react";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -18,11 +19,12 @@ interface CatalogueCategoryFiltersProps {
 export function CatalogueCategoryFilters({
   result,
 }: CatalogueCategoryFiltersProps) {
+  const t = useTranslations("catalogue");
   const { categories, filters, scope, subcategories } = result;
   const [category, setCategory] = useState(filters.category);
   const [subcategory, setSubcategory] = useState(filters.subcategory);
   const selectedCategoryName =
-    categories.find((item) => item.slug === category)?.name ?? "All products";
+    categories.find((item) => item.slug === category)?.name ?? t("allProducts");
 
   function selectCategory(nextCategory: string) {
     setCategory(nextCategory);
@@ -99,7 +101,7 @@ export function CatalogueCategoryFilters({
               {selectedCategoryName}
             </p>
             <p className="mt-1 text-xs leading-5 text-zinc-600">
-              Choose a subcategory to narrow this collection.
+              {t("chooseSubcategory")}
             </p>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -109,7 +111,7 @@ export function CatalogueCategoryFilters({
               onClick={() => selectSubcategory("")}
               className="h-auto min-h-11 justify-between rounded-none border-zinc-950 bg-zinc-950 px-3 py-2 text-left text-xs font-medium text-white hover:bg-zinc-800 hover:text-white"
             >
-              All {selectedCategoryName}
+              {t("allCategory", { category: selectedCategoryName })}
               {!subcategory && <Check className="size-4" aria-hidden="true" />}
             </Button>
             {scopedSubcategories.map((item) => subcategoryButton(item))}
@@ -133,7 +135,7 @@ export function CatalogueCategoryFilters({
             className="h-auto min-h-10 flex-none justify-start rounded-none px-3 text-left text-xs text-zinc-700 data-[state=active]:border-zinc-950 data-[state=active]:bg-zinc-950 data-[state=active]:text-white"
           >
             <Grid2X2 className="size-3.5" />
-            All products
+            {t("allProducts")}
           </TabsTrigger>
           {categories.map((item) => (
             <TabsTrigger
@@ -147,9 +149,9 @@ export function CatalogueCategoryFilters({
         </TabsList>
 
         <TabsContent value="all" className="min-w-0 bg-white p-4">
-          <p className="text-xs font-semibold text-zinc-900">Shop by type</p>
+          <p className="text-xs font-semibold text-zinc-900">{t("shopByType")}</p>
           <p className="mt-1 text-xs leading-5 text-zinc-600">
-            Browse every collection, then choose a more specific product type.
+            {t("browseByType")}
           </p>
           <div className="mt-4 grid gap-2">
             {subcategories.map((item) => subcategoryButton(item, true))}
@@ -173,7 +175,7 @@ export function CatalogueCategoryFilters({
                 {categoryItem.name}
               </p>
               <p className="mt-1 text-xs leading-5 text-zinc-600">
-                Select a product type, or browse every item in this category.
+                {t("selectProductType")}
               </p>
               <div className="mt-4 grid gap-2">
                 <Button
@@ -182,7 +184,7 @@ export function CatalogueCategoryFilters({
                   onClick={() => selectSubcategory("", categoryItem.slug)}
                   className="h-auto min-h-11 justify-between rounded-none border-zinc-950 bg-zinc-950 px-3 py-2 text-left text-xs font-medium text-white hover:bg-zinc-800 hover:text-white"
                 >
-                  All {categoryItem.name}
+                  {t("allCategory", { category: categoryItem.name })}
                   {isCategorySelected && (
                     <Check className="size-4" aria-hidden="true" />
                   )}

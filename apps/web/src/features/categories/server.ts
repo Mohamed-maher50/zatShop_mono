@@ -3,5 +3,6 @@ import "server-only";
 export {
   getCategory,
   getCategoryCatalogue,
+  listApiCategories,
   listCategories,
-} from "./server/category.service";
+} from "./server/index";

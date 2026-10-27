@@ -1,6 +1,14 @@
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import {
+  Eyebrow,
+  PageBreadcrumb,
+  PageContainer,
+  PageDescription,
+  PageTitle,
+  SectionTitle,
+} from "@/components";
 import { Button } from "@/components/ui/button";
 import { CatalogueResults } from "@/features/products";
 import { cn } from "@/lib/utils";
@@ -19,47 +27,31 @@ export function CategoryView({
     ? `${categoryPath}/${subcategory.slug}`
     : categoryPath;
   return (
-    <main
-      id="main"
-      className="mx-auto max-w-[1360px] px-5 pb-8 sm:px-8 lg:px-12"
-    >
-      <nav
-        aria-label="Breadcrumb"
-        className="flex flex-wrap items-center gap-x-3 gap-y-2 py-6 text-xs text-muted-foreground"
-      >
-        <Link href={`/${locale}`} className="hover:underline">
-          Home
-        </Link>
-        <span aria-hidden="true">/</span>
-        <Link href={`/${locale}/categories`} className="hover:underline">
-          Categories
-        </Link>
-        <span aria-hidden="true">/</span>
-        {subcategory ? (
-          <>
-            <Link href={categoryPath} className="hover:underline">
-              {category.name}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{subcategory.name}</span>
-          </>
-        ) : (
-          <span aria-current="page">{category.name}</span>
-        )}
-      </nav>
+    <PageContainer className="pb-8">
+      <PageBreadcrumb
+        label="Breadcrumb"
+        items={[
+          { label: "Home", href: `/${locale}` },
+          { label: "Categories", href: `/${locale}/categories` },
+          ...(subcategory
+            ? [
+                { label: category.name, href: categoryPath },
+                { label: subcategory.name },
+              ]
+            : [{ label: category.name }]),
+        ]}
+      />
       <section className="mb-10 grid overflow-hidden bg-muted md:min-h-80 md:grid-cols-2">
         <div className="flex flex-col justify-center px-7 py-10 sm:px-12">
-          <p className="mb-4 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+          <Eyebrow>
             {subcategory
               ? `The ${category.name.toLowerCase()} collection`
               : "A considered collection"}
-          </p>
-          <h1 className="text-4xl font-medium tracking-[-0.05em] sm:text-5xl">
-            {subcategory?.name ?? category.name}
-          </h1>
-          <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">
+          </Eyebrow>
+          <PageTitle>{subcategory?.name ?? category.name}</PageTitle>
+          <PageDescription className="max-w-sm">
             {subcategory?.description ?? category.detail}
-          </p>
+          </PageDescription>
           <Button
             variant="link"
             asChild
@@ -83,12 +75,9 @@ export function CategoryView({
       </section>
       <section aria-labelledby="subcategories-title" className="mb-10">
         <div className="mb-5 flex items-center justify-between gap-4">
-          <h2
-            id="subcategories-title"
-            className="text-xl font-medium tracking-tight"
-          >
+          <SectionTitle id="subcategories-title" variant="compact">
             {subcategory ? "Explore this collection" : "Shop by subcategory"}
-          </h2>
+          </SectionTitle>
           <Link
             href={`/${locale}/categories`}
             className="text-[10px] underline underline-offset-4"
@@ -141,6 +130,6 @@ export function CategoryView({
         )}
       </section>
       <CatalogueResults result={listing} basePath={basePath} />
-    </main>
+    </PageContainer>
   );
 }

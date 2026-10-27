@@ -1,23 +1,18 @@
 "use client";
 
-import { Check, Eye, Heart, ShoppingBag, Star } from "lucide-react";
+import { Check, Heart, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { useCart } from "@/features/cart";
 import { useShopping } from "@/features/shopping";
 import { cn } from "@/lib/utils";
+import { ProductQuickView } from "./product-quick-view";
+import { ProductRating } from "./product-rating";
 
 interface ProductCardProps {
   id?: string;
@@ -48,12 +43,12 @@ export function ProductCard({
   className,
   layout = "default",
 }: ProductCardProps) {
+  const t = useTranslations("productCard");
   const { favorites, toggleFavorite } = useShopping();
   const favoriteId = id ?? name;
   const isFavourite = favorites.includes(favoriteId);
   const [added, setAdded] = useState(false);
   const cart = useCart();
-  const filledStars = Math.min(5, Math.max(0, Math.round(rating)));
   function addToCart() {
     const numericPrice = amount ?? Number(price.replace(/[^0-9.]/g, ""));
     if (!Number.isFinite(numericPrice) || numericPrice <= 0) return;
@@ -97,48 +92,25 @@ export function ProductCard({
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={`${isFavourite ? "Remove" : "Save"} ${name} ${isFavourite ? "from" : "to"} favourites`}
+          aria-label={t(isFavourite ? "removeFavorite" : "saveFavorite", {
+            name,
+          })}
           aria-pressed={isFavourite}
           onClick={() => toggleFavorite(favoriteId)}
           className="absolute end-2 top-2 rounded-full bg-background/70 sm:end-3 sm:top-3"
         >
           <Heart className={cn("size-3.5", isFavourite && "fill-current")} />
         </Button>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button
-              variant="secondary"
-              className={cn(
-                "absolute inset-x-3 bottom-3 rounded-none bg-background/95 text-xs opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100",
-                layout === "compact" && "hidden",
-              )}
-            >
-              <Eye className="size-3.5" />
-              Quick view
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-xl">
-            <div className="relative aspect-square bg-product-bg dark:bg-muted">
-              <Image
-                src={imageSrc}
-                alt={imageAlt ?? name}
-                fill
-                sizes="500px"
-                className="object-contain p-12"
-              />
-            </div>
-            <DialogHeader>
-              <DialogTitle>{name}</DialogTitle>
-              <DialogDescription>
-                {category ?? "Everyday essentials"} · {price} · Rated {rating}/5
-              </DialogDescription>
-            </DialogHeader>
-            <Button onClick={addToCart}>
-              <ShoppingBag />
-              Add to bag — {price}
-            </Button>
-          </DialogContent>
-        </Dialog>
+        <ProductQuickView
+          imageSrc={imageSrc}
+          imageAlt={imageAlt ?? name}
+          name={name}
+          category={category}
+          price={price}
+          rating={rating}
+          compact={layout === "compact"}
+          onAddToCart={addToCart}
+        />
       </div>
       <div
         className={cn(
@@ -157,42 +129,25 @@ export function ProductCard({
         </h3>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-medium sm:text-sm">{price}</p>
-          <div
-            role="img"
-            aria-label={`${rating} out of 5 stars${reviewCount === undefined ? "" : `, ${reviewCount} reviews`}`}
-            className="flex items-center gap-0.5 text-foreground"
-          >
-            {Array.from({ length: 5 }, (_, index) => (
-              <Star
-                key={index}
-                aria-hidden="true"
-                className={cn(
-                  "size-2.5 sm:size-3",
-                  index < filledStars
-                    ? "fill-current"
-                    : "text-muted-foreground",
-                )}
-              />
-            ))}
-            {reviewCount !== undefined && (
-              <span className="ms-1 text-[10px] text-muted-foreground">
-                ({reviewCount})
-              </span>
-            )}
-          </div>
+          <ProductRating
+            rating={rating}
+            reviewCount={reviewCount}
+            ariaLabel={t("rating", { rating, count: reviewCount ?? 0 })}
+          />
         </div>
         <div className={cn("pt-4", layout === "default" && "mt-auto")}>
           <Button
             onClick={addToCart}
             variant="outline"
             className="h-10 w-full rounded-none border-border bg-transparent text-xs hover:bg-primary hover:text-primary-foreground"
-            aria-label={`Add ${name} to shopping bag`}
+            aria-label={t("addToBagLabel", { name })}
           >
             <ShoppingBag className="size-3.5" />
-            Add to bag{added && <Check className="size-3.5" />}
+            {t("addToBag")}
+            {added && <Check className="size-3.5" />}
           </Button>
           <span className="sr-only" role="status">
-            {added ? `${name} added to your bag` : ""}
+            {added ? t("addedToBag", { name }) : ""}
           </span>
         </div>
       </div>

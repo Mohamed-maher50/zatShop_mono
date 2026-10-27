@@ -1,0 +1,233 @@
+{
+  "common": {
+    "select": "اختر",
+    "search": "ابحث",
+    "noItemFound": "لا توجد نتائج",
+    "login": {
+      "title": "مرحبًا بعودتك",
+      "subtitle": "سجّل الدخول لإدارة متجرك.",
+      "email": "البريد الإلكتروني",
+      "password": "كلمة المرور",
+      "forgetPassword": "هل نسيت كلمة المرور؟",
+      "rememberMe": "تذكرني",
+      "loggingIn": "جارٍ تسجيل الدخول…",
+      "loginButton": "تسجيل الدخول",
+      "moreOption": "أو المتابعة باستخدام",
+      "newAccountLabel": "ليس لديك حساب؟",
+      "signUp": "إنشاء حساب",
+      "agreeTerms": "بالمتابعة، أنت توافق على",
+      "termsOfService": "شروط الاستخدام",
+      "and": "و",
+      "privacyPolicy": "سياسة الخصوصية",
+      "messages": {
+        "loading": "جارٍ تسجيل دخولك…",
+        "success": "تم تسجيل الدخول بنجاح.",
+        "error": "تعذر تسجيل الدخول. حاول مرة أخرى."
+      }
+    }
+  },
+  "dashboard": {
+    "name": "لوحة التحكم",
+    "welcomeBack": "مرحبًا بعودتك. إليك آخر ما يحدث في متجرك.",
+    "kpis": {
+      "totalRevenue": "إجمالي المبيعات",
+      "orders": "الطلبات",
+      "users": "المستخدمون",
+      "growthRate": "معدل النمو",
+      "fromLastMonth": "مقارنة بالشهر الماضي"
+    },
+    "recentActivity": {
+      "title": "النشاط الأخير",
+      "newOrderPlaced": "تم إنشاء طلب جديد",
+      "productUpdated": "تم تحديث منتج",
+      "newUserRegistered": "تم تسجيل مستخدم جديد",
+      "minutesAgo": "دقائق مضت",
+      "hourAgo": "ساعة مضت",
+      "hoursAgo": "ساعات مضت"
+    },
+    "quickStats": {
+      "title": "إحصاءات سريعة",
+      "productsInStock": "المنتجات المتوفرة",
+      "lowStockItems": "منتجات منخفضة المخزون",
+      "pendingOrders": "طلبات معلقة",
+      "activeCoupons": "كوبونات فعالة"
+    }
+  },
+  "categories": {
+    "title": "التصنيفات",
+    "subTitle": "إدارة الأقسام المتاحة في متجرك.",
+    "count": "{count, plural, =0 {لا توجد تصنيفات} =1 {تصنيف واحد} =2 {تصنيفان} few {# تصنيفات} many {# تصنيفًا} other {# تصنيف}}",
+    "names": {
+      "home-tools": "أدوات منزلية",
+      "beauty-products": "مستحضرات",
+      "printed-goods": "مطبوعات",
+      "antiques": "أنتيكات",
+      "cleaning-supplies": "منظفات",
+      "office-supplies": "أدوات مكتبية",
+      "accessories": "إكسسوارات",
+      "electrical-appliances": "أجهزة كهربائية"
+    }
+  },
+  "products": {
+    "products": "المنتجات",
+    "subtitle": "إدارة منتجات متجرك."
+  },
+  "users": {
+    "title": "المستخدمون",
+    "subtitle": "إدارة حسابات العملاء وفريق العمل.",
+    "addButton": "إضافة مستخدم"
+  },
+  "brands": {
+    "title": "العلامات التجارية",
+    "subTitle": "إدارة العلامات التجارية للمنتجات.",
+    "subtitle": "أنشئ ونظّم العلامات التجارية المتاحة في متجرك."
+  },
+  "coupons": {
+    "title": "الكوبونات",
+    "subtitle": "أنشئ وأدر رموز الخصم."
+  },
+  "orders": {
+    "title": "الطلبات",
+    "subtitle": "تابع وأدر طلبات العملاء."
+  },
+  "storefront": {
+    "announcement": "أشياء يومية، بمعنى أكبر.",
+    "categories": "التصنيفات",
+    "discoverCollections": "اكتشف التشكيلات",
+    "homeAriaLabel": "الصفحة الرئيسية لزات",
+    "language": "English",
+    "mainNavigation": "التنقل الرئيسي",
+    "mobileNavigation": "تنقل الجوال",
+    "newArrivals": "وصل حديثًا",
+    "ourStory": "قصتنا",
+    "searchLabel": "ابحث في التشكيلة",
+    "searchPlaceholder": "ابحث عن شيء مميز…",
+    "searchProducts": "ابحث عن المنتجات",
+    "shopAll": "تسوق الكل",
+    "skipToContent": "انتقل إلى المحتوى",
+    "yourProfile": "ملفك الشخصي"
+  },
+  "cart": {
+    "bag": "السلة",
+    "openBag": "فتح سلة التسوق، {count, plural, =0 {لا عناصر} =1 {عنصر واحد} =2 {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}",
+    "title": "سلة التسوق ({count})",
+    "description": "كل اختياراتك اليومية في مكان واحد.",
+    "emptyTitle": "سلتك بانتظار شيء مميز.",
+    "emptyDescription": "أضف منتجك المفضل من تشكيلاتنا.",
+    "decreaseQuantity": "تقليل كمية {name}",
+    "increaseQuantity": "زيادة كمية {name}",
+    "remove": "إزالة {name}",
+    "subtotal": "المجموع الفرعي",
+    "continueToCheckout": "المتابعة إلى إتمام الطلب",
+    "demoNotice": "تشكيلة تجريبية · لا يتم تحصيل أي دفعة."
+  },
+  "catalogue": {
+    "catalogueLabel": "كتالوج المنتجات",
+    "searchProducts": "البحث عن المنتجات",
+    "searchPlaceholder": "ابحث عن أكواب أو مزهريات أو هدايا…",
+    "noProducts": "لم يتم العثور على منتجات",
+    "results": "عرض {from}–{to} من {total} منتجًا",
+    "curated": "مختارة بعناية. كل قطعة.",
+    "emptyTitle": "لا يوجد شيء هنا بعد.",
+    "emptyDescription": "جرّب كلمة أخرى، أو اختر تصنيفًا مختلفًا، أو وسّع نطاق السعر.",
+    "resetSearch": "إعادة ضبط البحث",
+    "paginationLabel": "ترقيم صفحات المنتجات",
+    "previousPage": "الصفحة السابقة",
+    "previous": "السابق",
+    "page": "الصفحة {number}",
+    "nextPage": "الصفحة التالية",
+    "next": "التالي",
+    "filters": "الفلاتر",
+    "filterProducts": "تصفية المنتجات",
+    "filterDescription": "ضيّق التشكيلة حسب التصنيف والسعر وترتيب التصفح الذي تفضله.",
+    "collection": "التشكيلة",
+    "priceRange": "نطاق السعر",
+    "minimum": "الحد الأدنى (ج.م)",
+    "maximum": "الحد الأقصى (ج.م)",
+    "any": "أي سعر",
+    "sortBy": "الترتيب حسب",
+    "featured": "المميزة",
+    "priceLowToHigh": "السعر: من الأقل إلى الأعلى",
+    "priceHighToLow": "السعر: من الأعلى إلى الأقل",
+    "topRated": "الأعلى تقييمًا",
+    "nameAscending": "الاسم: أ–ي",
+    "clearFilters": "مسح الفلاتر",
+    "showProducts": "عرض المنتجات",
+    "allProducts": "كل المنتجات",
+    "chooseSubcategory": "اختر تصنيفًا فرعيًا لتضييق هذه التشكيلة.",
+    "allCategory": "كل {category}",
+    "shopByType": "تسوق حسب النوع",
+    "browseByType": "تصفح كل التشكيلات، ثم اختر نوع منتج أكثر تحديدًا.",
+    "selectProductType": "اختر نوع المنتج أو تصفح كل المنتجات في هذا التصنيف."
+  },
+  "productCard": {
+    "saveFavorite": "حفظ {name} في المفضلة",
+    "removeFavorite": "إزالة {name} من المفضلة",
+    "quickView": "عرض سريع",
+    "everydayEssentials": "أساسيات يومية",
+    "quickViewDescription": "{category} · {price} · التقييم {rating}/5",
+    "addToBagWithPrice": "أضف إلى السلة — {price}",
+    "rating": "{rating} من 5 نجوم، {count, plural, =0 {لا تقييمات} =1 {تقييم واحد} =2 {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}",
+    "addToBagLabel": "أضف {name} إلى سلة التسوق",
+    "addToBag": "أضف إلى السلة",
+    "addedToBag": "تمت إضافة {name} إلى سلتك"
+  },
+  "productsPage": {
+    "breadcrumb": "مسار التنقل",
+    "home": "الرئيسية",
+    "products": "المنتجات",
+    "eyebrow": "التشكيلة الكاملة",
+    "title": "قطع تستحق الاحتفاظ بها.",
+    "description": "استكشف قطعًا مختارة للطقوس اليومية والزوايا الهادئة والهدايا ذات المعنى. استخدم الفلاتر للعثور على ما يناسبك.",
+    "pieces": "{count, plural, =0 {لا قطع} =1 {قطعة واحدة} =2 {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}}"
+  },
+  "searchPage": {
+    "breadcrumb": "مسار التنقل",
+    "home": "الرئيسية",
+    "search": "البحث",
+    "eyebrow": "اكتشف منتجك المفضل التالي",
+    "resultsFor": "نتائج البحث عن “{query}”",
+    "title": "أشياء جميلة، كلها في مكان واحد.",
+    "description": "ابحث في التشكيلة أو استكشف حسب التصنيف والحجم والسعر."
+  },
+  "home": {
+    "eyebrow": "اختيارات الحياة اليومية",
+    "titleStart": "أقل، لكن",
+    "titleMiddle": "أفضل",
+    "titleEmphasis": "قليلًا.",
+    "description": "قطع مختارة بعناية لمساحتك وطقوسك والأشخاص الذين تحبهم.",
+    "shopCollection": "تسوق التشكيلة",
+    "meetZat": "تعرّف على زات.",
+    "simpleThings": "أشياء بسيطة. انطباعات تدوم.",
+    "heroImageAlt": "مساحة معيشة هادئة بطاولة جانبية نحتية ومزهرية خزفية وضوء طبيعي",
+    "heroCardEyebrow": "عش بقصد",
+    "heroCardTitle": "قطع تشعرك وكأنك في المنزل.",
+    "exploreCollections": "استكشف تشكيلات المنزل",
+    "curatedWithCare": "مختارة بعناية",
+    "designedForLife": "مصممة للحياة الحقيقية",
+    "takeALook": "ألقِ نظرة"
+  },
+  "footer": {
+    "homeLabel": "العودة إلى الرئيسية في زات",
+    "descriptionStart": "قطع يومية.",
+    "descriptionEnd": "هدايا مدروسة. لمسة منك أكثر.",
+    "explore": "استكشف",
+    "decor": "الديكور",
+    "antique": "التحف",
+    "mugs": "الأكواب",
+    "collection": "التشكيلة",
+    "mostLoved": "الأكثر رواجًا",
+    "newArrivals": "وصل حديثًا",
+    "thoughtfulGifts": "هدايا مدروسة",
+    "closer": "اقترب أكثر",
+    "ourStory": "قصتنا",
+    "contact": "تواصل معنا",
+    "profile": "ملفك الشخصي",
+    "favorites": "مفضلاتك",
+    "checkout": "إتمام الطلب",
+    "backToTop": "العودة للأعلى",
+    "copyright": "© {year} زات. كل شيء محسوب بعناية.",
+    "tagline": "مصممة لليوميات. مختارة بقصد.",
+    "country": "ج.م · مصر"
+  }
+}

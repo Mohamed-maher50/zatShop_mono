@@ -1,4 +1,4 @@
-import { VerificationForm } from "@/components/auth/VerificationForm";
+import { VerificationForm } from "@/features/auth";
 import { Suspense } from "react";
 
 export default function VerificationPage() {

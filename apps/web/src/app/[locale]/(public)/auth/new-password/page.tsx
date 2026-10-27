@@ -1,4 +1,4 @@
-import { ResetPasswordForm } from "@/components/auth/ResetNewPasswordForm";
+import { ResetPasswordForm } from "@/features/auth";
 import { Suspense } from "react";
 export default async function page() {
   return (

@@ -3,6 +3,7 @@ import "server-only";
 import { catalogProducts } from "@/features/products";
 import type { CatalogueSearchParams } from "@/features/products";
 import { searchProducts } from "@/features/products/server";
+import { getCategories } from "@/lib/tanstask.lib";
 import { catalogCategories } from "../data/catalog-categories";
 import type {
   CategoryCatalogue,
@@ -24,6 +25,10 @@ export function listCategories(): CategorySummary[] {
       ).length,
     })),
   }));
+}
+
+export async function listApiCategories() {
+  return getCategories();
 }
 
 export function getCategory(slug: string) {

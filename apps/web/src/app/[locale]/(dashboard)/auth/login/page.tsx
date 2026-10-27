@@ -1,4 +1,4 @@
-import { LoginPage } from "@/components/auth/Login";
+import { LoginPage } from "@/features/auth";
 
 const page = () => {
   return (

@@ -2,13 +2,13 @@
 
 import type { FormEvent } from "react";
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAccount } from "../hooks/use-account";
 import { addressBookEntrySchema } from "../schemas/account.schema";
 import { AddressFields } from "./account-fields";
+import { AddressCard } from "./address-card";
 
 export function AddressBook() {
   const account = useAccount();
@@ -74,56 +74,24 @@ export function AddressBook() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {account.addresses.map((item) => (
-          <div key={item.id} className="flex min-w-0 flex-col border p-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="break-words text-sm font-medium">{item.label}</h3>
-              {item.id === account.defaultAddressId && (
-                <Badge variant="secondary" className="rounded-none text-[9px]">
-                  Default
-                </Badge>
-              )}
-            </div>
-            <p className="my-4 break-words text-xs leading-6 text-muted-foreground">
-              {item.address}
-              {item.apartment && `, ${item.apartment}`}
-              <br />
-              {item.city}, {item.governorate}
-              {item.postalCode && `, ${item.postalCode}`}
-              <br />
-              Egypt
-            </p>
-            <div className="mt-auto flex flex-wrap gap-4">
-              <Button
-                type="button"
-                variant="link"
-                className="h-auto px-0 text-xs"
-                onClick={() => {
-                  setEditingId(item.id);
-                  setOpen(true);
-                  setErrors({});
-                  setMakeDefault(item.id === account.defaultAddressId);
-                }}
-              >
-                Edit address
-              </Button>
-              {item.id !== account.defaultAddressId && (
-                <Button
-                  type="button"
-                  variant="link"
-                  className="h-auto px-0 text-xs"
-                  onClick={() =>
-                    setMessage(
-                      account.setDefaultAddress(item.id)
-                        ? "Default delivery address updated."
-                        : "Default updated for this session. Browser storage is unavailable.",
-                    )
-                  }
-                >
-                  Make default
-                </Button>
-              )}
-            </div>
-          </div>
+          <AddressCard
+            key={item.id}
+            address={item}
+            isDefault={item.id === account.defaultAddressId}
+            onEdit={(id) => {
+              setEditingId(id);
+              setOpen(true);
+              setErrors({});
+              setMakeDefault(id === account.defaultAddressId);
+            }}
+            onMakeDefault={(id) =>
+              setMessage(
+                account.setDefaultAddress(id)
+                  ? "Default delivery address updated."
+                  : "Default updated for this session. Browser storage is unavailable.",
+              )
+            }
+          />
         ))}
       </div>
       {(open || account.addresses.length === 0) && (

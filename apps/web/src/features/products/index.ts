@@ -1,10 +1,18 @@
 export { ProductCard } from "./components/product-card";
+export { ProductQuickView } from "./components/product-quick-view";
+export { ProductRating } from "./components/product-rating";
+export { CatalogueCategoryFilters } from "./components/catalogue-category-filters";
+export { CatalogueFilterSheet } from "./components/catalogue-filter-sheet";
 export { catalogProducts } from "./data/catalog-products";
 export type { CatalogProduct } from "./data/catalog-products";
 export { CatalogueResults } from "./components/catalogue-results";
 export { ProductsView } from "./views/products-view";
 export { SearchView } from "./views/search-view";
 export type {
+  CatalogueFilters,
   CatalogueResult,
+  CatalogueScope,
   CatalogueSearchParams,
+  CatalogueSort,
 } from "./types/catalogue.types";
+export { filterCatalogue } from "./shared/filter-catalogue";

@@ -13,6 +13,14 @@ import {
   Truck,
 } from "lucide-react";
 import Link from "next/link";
+import {
+  Eyebrow,
+  PageBreadcrumb,
+  PageContainer,
+  PageDescription,
+  PageHeader,
+  PageTitle,
+} from "@/components";
 import { AddressFields, ContactFields, useAccount } from "@/features/account";
 import type { DemoOrder } from "@/features/account";
 import { useCart } from "@/features/cart";
@@ -21,7 +29,10 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
+import { CheckoutSectionCard } from "../components/checkout-section-card";
+import { DeliveryOptionCard } from "../components/delivery-option-card";
 import { OrderSummary } from "../components/order-summary";
+import { SavedAddressChoiceCard } from "../components/saved-address-choice-card";
 import { checkoutSchema } from "../schemas/checkout.schema";
 import type { CheckoutInput } from "../schemas/checkout.schema";
 import { getCheckoutTotals } from "../shared/checkout-totals";
@@ -100,34 +111,19 @@ export function CheckoutView({ locale }: { locale: string }) {
   }
 
   return (
-    <main
-      id="main"
-      className="mx-auto min-h-[65vh] max-w-[1360px] px-5 pb-20 sm:px-8 lg:px-12"
-    >
-      <nav
-        aria-label="Breadcrumb"
-        className="py-6 text-xs text-muted-foreground"
-      >
-        <Link href={`/${locale}`} className="hover:underline">
-          Home
-        </Link>
-        <span className="mx-3" aria-hidden="true">
-          /
-        </span>
-        <span aria-current="page">Checkout</span>
-      </nav>
-      <div className="pb-9 pt-5">
-        <p className="mb-4 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-          A few good things, almost yours
-        </p>
-        <h1 className="text-4xl font-medium tracking-[-0.05em] sm:text-5xl">
-          Checkout.
-        </h1>
-        <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground">
+    <PageContainer className="min-h-[65vh] pb-20">
+      <PageBreadcrumb
+        label="Breadcrumb"
+        items={[{ label: "Home", href: `/${locale}` }, { label: "Checkout" }]}
+      />
+      <PageHeader className="block pb-9 sm:pb-9">
+        <Eyebrow>A few good things, almost yours</Eyebrow>
+        <PageTitle>Checkout.</PageTitle>
+        <PageDescription>
           Review your favourites, add your delivery details, and try the
           checkout experience.
-        </p>
-      </div>
+        </PageDescription>
+      </PageHeader>
       <div className="mb-8 flex items-start gap-3 border bg-muted px-5 py-4 text-xs leading-6">
         <CreditCard className="mt-1 size-4 shrink-0" />
         <p>
@@ -240,18 +236,20 @@ export function CheckoutView({ locale }: { locale: string }) {
           <div>
             {step === "details" ? (
               <form onSubmit={review} noValidate className="space-y-8">
-                <section className="border p-6 sm:p-8">
-                  <h2 className="mb-6 flex items-center gap-3 text-xl font-medium tracking-tight">
+                <CheckoutSectionCard
+                  title="Contact details"
+                  prefix={
                     <span className="text-xs text-muted-foreground">01</span>
-                    Contact details
-                  </h2>
+                  }
+                >
                   <ContactFields values={contactValues} errors={errors} />
-                </section>
-                <section className="border p-6 sm:p-8">
-                  <h2 className="mb-6 flex items-center gap-3 text-xl font-medium tracking-tight">
+                </CheckoutSectionCard>
+                <CheckoutSectionCard
+                  title="Delivery address"
+                  prefix={
                     <span className="text-xs text-muted-foreground">02</span>
-                    Delivery address
-                  </h2>
+                  }
+                >
                   {account.addresses.length > 0 && (
                     <div className="mb-7">
                       <p className="mb-4 text-xs text-muted-foreground">
@@ -268,40 +266,12 @@ export function CheckoutView({ locale }: { locale: string }) {
                         className="gap-3"
                       >
                         {account.addresses.map((item) => (
-                          <label
+                          <SavedAddressChoiceCard
                             key={item.id}
-                            className={cn(
-                              "flex cursor-pointer items-start gap-3 border p-4",
-                              addressChoice === item.id &&
-                                "border-primary bg-muted/40",
-                            )}
-                          >
-                            <RadioGroupItem
-                              value={item.id}
-                              className="mt-0.5"
-                            />
-                            <span className="min-w-0 flex-1 text-xs">
-                              <span className="flex flex-wrap items-center gap-2 font-medium">
-                                {item.label}
-                                {item.id === account.defaultAddressId && (
-                                  <Badge
-                                    variant="secondary"
-                                    className="rounded-none text-[9px]"
-                                  >
-                                    Default
-                                  </Badge>
-                                )}
-                              </span>
-                              <span className="mt-2 block break-words leading-6 text-muted-foreground">
-                                {item.address}
-                                {item.apartment && `, ${item.apartment}`}
-                                <br />
-                                {item.city}, {item.governorate}
-                                {item.postalCode && `, ${item.postalCode}`},
-                                Egypt
-                              </span>
-                            </span>
-                          </label>
+                            address={item}
+                            isDefault={item.id === account.defaultAddressId}
+                            selected={addressChoice === item.id}
+                          />
                         ))}
                         <label
                           className={cn(
@@ -337,12 +307,11 @@ export function CheckoutView({ locale }: { locale: string }) {
                     />
                     Save these details on this browser for next time.
                   </label>
-                </section>
-                <section className="border p-6 sm:p-8">
-                  <h2 className="mb-6 flex items-center gap-3 text-xl font-medium tracking-tight">
-                    <Truck className="size-4" />
-                    Delivery preference
-                  </h2>
+                </CheckoutSectionCard>
+                <CheckoutSectionCard
+                  title="Delivery preference"
+                  prefix={<Truck className="size-4" />}
+                >
                   <RadioGroup
                     name="delivery"
                     value={delivery}
@@ -352,28 +321,20 @@ export function CheckoutView({ locale }: { locale: string }) {
                     }}
                     className="gap-3"
                   >
-                    <label className="flex cursor-pointer items-center gap-3 border p-4">
-                      <RadioGroupItem value="standard" />
-                      <span className="flex-1 text-xs">
-                        Standard delivery
-                        <span className="mt-1 block text-[10px] text-muted-foreground">
-                          Demo estimate · free from EGP 1,500
-                        </span>
-                      </span>
-                      <span className="text-xs">EGP 50</span>
-                    </label>
-                    <label className="flex cursor-pointer items-center gap-3 border p-4">
-                      <RadioGroupItem value="express" />
-                      <span className="flex-1 text-xs">
-                        Express delivery
-                        <span className="mt-1 block text-[10px] text-muted-foreground">
-                          Demo estimate
-                        </span>
-                      </span>
-                      <span className="text-xs">EGP 100</span>
-                    </label>
+                    <DeliveryOptionCard
+                      value="standard"
+                      title="Standard delivery"
+                      description="Demo estimate · free from EGP 1,500"
+                      price="EGP 50"
+                    />
+                    <DeliveryOptionCard
+                      value="express"
+                      title="Express delivery"
+                      description="Demo estimate"
+                      price="EGP 100"
+                    />
                   </RadioGroup>
-                </section>
+                </CheckoutSectionCard>
                 {Object.keys(errors).length > 0 && (
                   <p
                     role="alert"
@@ -463,6 +424,6 @@ export function CheckoutView({ locale }: { locale: string }) {
           <OrderSummary delivery={delivery} />
         </div>
       )}
-    </main>
+    </PageContainer>
   );
 }
