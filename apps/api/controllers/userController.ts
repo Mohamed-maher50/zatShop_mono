@@ -243,7 +243,7 @@ export const getLoggedUserData: RequestHandler = asyncHandler(
 // @access  Private/Protect
 export const deleteLoggedUser: RequestHandler = asyncHandler(
   async (req, res, _next) => {
-    await User.findByIdAndUpdate(req.user!._id, { isDeleted: false });
+    await User.findByIdAndUpdate(req.user!._id, { isDeleted: true });
     res.status(204).json({ status: "success" });
   },
 );
