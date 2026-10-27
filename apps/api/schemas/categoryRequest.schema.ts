@@ -1,4 +1,4 @@
-import { categorySchema } from "@repo/zod";
+import { categorySchema, createCategorySchema } from "@repo/zod";
 import { z } from "zod";
 
 import { imageFileSchema } from "./uploads/imageUpload.schema.js";
@@ -6,7 +6,7 @@ import { imageFileSchema } from "./uploads/imageUpload.schema.js";
 const categoryImageInputSchema = z.union(
   [
     z.tuple([imageFileSchema]).transform(([file]) => ({ file })),
-    categorySchema.shape.image,
+    createCategorySchema.shape.image,
   ],
   { error: "صورة الفئة مطلوبة: أرسل صورة واحدة أو رابط صورة صالحًا." },
 );

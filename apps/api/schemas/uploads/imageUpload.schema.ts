@@ -28,3 +28,5 @@ export const productFilesSchema = z.object({
   imageCover: z.array(createImageFileSchema("imageCover")).length(1).optional(),
   images: z.array(createImageFileSchema("images")).max(5).optional(),
 });
+
+export type ProductImageUpload = z.infer<typeof productFilesSchema>;

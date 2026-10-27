@@ -1,12 +1,12 @@
 import {
-  productDetailsSchema,
+  productFormSchema,
   productImageCoverSchema,
   productImagesSchema,
-  updateProductDetailsSchema,
+  updateProductSchema,
 } from "@repo/zod";
 import { z } from "zod";
 
-import { productImageUploadSchema } from "./uploads/imageUpload.schema.js";
+import { productFilesSchema } from "./uploads/imageUpload.schema.js";
 
 const formNumberSchema = z
   .union([z.number(), z.string().trim().min(1, "أدخل قيمة رقمية.")])
@@ -44,7 +44,9 @@ const normalizeFormFields = (input: unknown, context: z.RefinementCtx) => {
 
 const imageCoverInputSchema = z.union(
   [
-    productImageUploadSchema.shape.imageCover.transform(([file]) => ({ file })),
+    productFilesSchema.shape.imageCover
+      .unwrap()
+      .transform(([file]) => ({ file })),
     productImageCoverSchema,
   ],
   { error: "أرسل صورة غلاف واحدة أو بيانات صورتها." },
@@ -52,7 +54,7 @@ const imageCoverInputSchema = z.union(
 
 const imagesInputSchema = z.union(
   [
-    productImageUploadSchema.shape.images.transform((files) => ({ files })),
+    productFilesSchema.shape.images.unwrap().transform((files) => ({ files })),
     productImagesSchema.min(1, "أرسل صورة منتج واحدة على الأقل."),
   ],
   { error: "أرسل من صورة إلى خمس صور للمنتج أو بيانات الصور." },
@@ -60,7 +62,7 @@ const imagesInputSchema = z.union(
 
 export const createProductRequestSchema = z.preprocess(
   normalizeFormFields,
-  productDetailsSchema.extend({
+  productFormSchema.extend({
     imageCover: imageCoverInputSchema,
     images: imagesInputSchema,
   }),
@@ -68,7 +70,7 @@ export const createProductRequestSchema = z.preprocess(
 
 export const updateProductRequestSchema = z.preprocess(
   normalizeFormFields,
-  updateProductDetailsSchema
+  updateProductSchema
     .extend({
       imageCover: imageCoverInputSchema.optional(),
       images: imagesInputSchema.optional(),
