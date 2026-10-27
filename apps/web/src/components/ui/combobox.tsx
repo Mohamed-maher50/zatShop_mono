@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import { Check, ChevronsUpDown, LoaderIcon } from "lucide-react";
 
