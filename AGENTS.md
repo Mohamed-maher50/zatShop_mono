@@ -15,7 +15,7 @@ work being done; do not load every reference pre-emptively.
 | Change a form, server action, request payload, webhook payload, or domain input type | [validation and actions](.agents/references/validation-and-actions.md)         |
 | Change next-intl, message keys, locale files, or API/UI shared copy                  | [localization](.agents/references/localization.md)                             |
 | Move legacy code or complete verification                                            | [migration and verification](.agents/references/migration-and-verification.md) |
-| Diagnose a bug, unexpected behavior, or a failing integration                       | [systematic debugging](.agents/skills/systematic-debugging/SKILL.md)           |
+| Diagnose any technical issue or integration failure                                  | [systematic debugging](.agents/skills/systematic-debugging/SKILL.md)           |
 
 For a task that spans several areas, load only the relevant files from the
 table. More-specific AGENTS.md instructions always take precedence.
@@ -30,17 +30,23 @@ table. More-specific AGENTS.md instructions always take precedence.
 - Make each module's change on its own scoped branch.
 - Keep generated files and build output out of hand-authored architecture work.
 
-## Bugs and integrations
+## Technical issues and integrations
 
-- Use the systematic debugging skill for bugs, test failures, unexpected behavior,
-  and integration failures. Establish the expected contract and reproduce the
-  failure before changing code; trace the value across each relevant boundary to
-  its source.
-- When adding or changing an integration, inspect the external contract and the
-  existing internal data flow before implementation. Keep one canonical mapping
-  between them, at the boundary that owns it.
-- Fix the confirmed cause. Do not keep both old and new request shapes, add a
-  fallback, or duplicate parsing/serialization to hide a mismatch. Remove obsolete
-  code and its callers when the contract no longer uses them.
-- Verify the actual output at the affected boundary and run proportionate tests.
-  Explain the cause, the change, and the verification in the final report.
+- For any technical issue, read and apply the systematic debugging skill before
+  proposing or making a fix. Use its full investigation, pattern comparison,
+  hypothesis testing, and implementation sequence; do not skip it because a fix
+  looks obvious. Use its supporting techniques when the issue calls for them.
+- Reproduce the issue, inspect errors and recent changes, and trace the affected
+  data or behavior through the relevant layers. Review prior fixes and working
+  examples. Identify the source of the failure with evidence before changing code.
+- Decide whether the cause is a local defect or a design problem. If repeated
+  fixes, duplicated logic, or cross-layer coupling point to a design problem,
+  explain the necessary architecture change before implementing it. Do not stack
+  another workaround on top of earlier attempts.
+- For a new or changed integration, establish the external contract and inspect
+  the existing internal flow first. Put each required translation at its owning
+  boundary, with one canonical representation. Remove obsolete paths and callers
+  when replacing behavior; preserve unrelated code.
+- Add a regression case that fails for the confirmed issue before implementing
+  the fix. Verify the actual behavior at the affected boundary, run relevant
+  tests, and report the cause, impact, change, and evidence of the result.
