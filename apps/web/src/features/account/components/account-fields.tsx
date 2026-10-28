@@ -1,6 +1,8 @@
 import { Input } from "@/components/ui/input";
 import { useTranslations } from "next-intl";
+import type { UseFormRegister } from "react-hook-form";
 import type {
+  AddressBookEntry,
   ContactDetails,
   ShippingAddress,
 } from "../schemas/account.schema";
@@ -8,6 +10,8 @@ import type {
 interface AccountFieldsProps {
   values?: Partial<ContactDetails & ShippingAddress>;
   errors?: Record<string, string[] | undefined>;
+  invalidFields?: readonly string[];
+  register?: UseFormRegister<AddressBookEntry>;
 }
 const contactFields = [
   {
@@ -115,7 +119,12 @@ export function ContactFields({ values, errors = {} }: AccountFieldsProps) {
     </div>
   );
 }
-export function AddressFields({ values, errors = {} }: AccountFieldsProps) {
+export function AddressFields({
+  values,
+  errors = {},
+  invalidFields,
+  register,
+}: AccountFieldsProps) {
   const t = useTranslations("account.fields");
 
   return (
@@ -125,17 +134,22 @@ export function AddressFields({ values, errors = {} }: AccountFieldsProps) {
           {t(field.label)}
           <Input
             name={field.name}
+            {...register?.(field.name)}
             autoComplete={field.autoComplete}
             required={field.required}
             maxLength={field.maxLength}
             defaultValue={values?.[field.name] ?? ""}
-            aria-invalid={!!errors[field.name]}
+            aria-invalid={
+              !!errors[field.name] || invalidFields?.includes(field.name)
+            }
             aria-describedby={
-              errors[field.name] ? `error-${field.name}` : undefined
+              errors[field.name] || invalidFields?.includes(field.name)
+                ? `error-${field.name}`
+                : undefined
             }
             className="h-11 rounded-none border-border shadow-none"
           />
-          {errors[field.name] && (
+          {(errors[field.name] || invalidFields?.includes(field.name)) && (
             <span
               id={`error-${field.name}`}
               className="text-[11px] text-destructive"

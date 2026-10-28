@@ -15,6 +15,7 @@ export {
 } from "./schemas/account.schema";
 export type {
   AccountDetails,
+  AddressBookEntry,
   ContactDetails,
   DemoOrder,
   SavedAddress,
