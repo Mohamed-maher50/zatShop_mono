@@ -16,6 +16,7 @@ work being done; do not load every reference pre-emptively.
 | Change next-intl, message keys, locale files, or API/UI shared copy                  | [localization](.agents/references/localization.md)                             |
 | Move legacy code or complete verification                                            | [migration and verification](.agents/references/migration-and-verification.md) |
 | Diagnose any technical issue or integration failure                                  | [systematic debugging](.agents/skills/systematic-debugging/SKILL.md)           |
+| Write or change code that defines behavior, interfaces, or module structure          | [codebase design](.agents/skills/codebase-design/SKILL.md)                     |
 
 For a task that spans several areas, load only the relevant files from the
 table. More-specific AGENTS.md instructions always take precedence.
@@ -29,6 +30,22 @@ table. More-specific AGENTS.md instructions always take precedence.
 - Document every new `apps/web` component in the component catalog in the same change.
 - Make each module's change on its own scoped branch.
 - Keep generated files and build output out of hand-authored architecture work.
+
+## Code design
+
+- For every code change, read the codebase design skill before deciding where
+  behavior belongs or what a caller should know. Use it as a design reference,
+  not as a mandate to restructure code outside the task.
+- Before adding a method, helper, or abstraction, inspect existing owners of the
+  behavior. Keep each business rule in one authoritative place. Combine methods
+  only when they represent the same concept and should change together; avoid
+  pass-through wrappers and speculative interfaces.
+- Keep inputs and outputs explicit at module and external contract seams. Do not
+  use broad object spreads or rest parameters to hide which fields are accepted,
+  overwritten, forwarded, or returned. Use them when the shape and precedence are
+  intentional and clear from the surrounding types and code.
+- When replacing a path, update its callers and remove the superseded logic.
+  Verify behavior through the module's public interface.
 
 ## Technical issues and integrations
 
