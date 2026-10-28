@@ -26,7 +26,7 @@ export function useAddressBookForm() {
   const [open, setOpen] = useState(false);
   const [makeDefault, setMakeDefault] = useState(false);
   const [message, setMessage] = useState("");
-  const [editor, setEditor] = useState<HTMLFormElement | null>(null);
+  const [editor, setEditor] = useState<HTMLDivElement | null>(null);
   const form = useForm<AddressBookEntry>({
     resolver: zodResolver(addressBookEntrySchema),
     defaultValues: getAddressBookEntry(),

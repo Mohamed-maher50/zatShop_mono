@@ -70,70 +70,74 @@ export function AddressBook() {
         ))}
       </div>
       {(open || account.addresses.length === 0) && (
-        <Form {...form}>
-          <form
-            ref={setEditor}
-            onSubmit={form.handleSubmit(save)}
-            noValidate
-            className="border-t pt-6"
-          >
-            <h3 className="mb-5 text-sm font-medium">
-              {editing ? t("editAddress") : t("addDeliveryAddress")}
-            </h3>
-            <FormField
-              control={form.control}
-              name="label"
-              render={({ field }) => (
-                <FormItem className="mb-5">
-                  <FormLabel>{t("addressName")}</FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      placeholder={t("addressNamePlaceholder")}
-                      maxLength={40}
-                      required
-                      className="rounded-none"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <AddressFields
-              values={editing}
-              invalidFields={Object.keys(form.formState.errors)}
-              register={form.register}
-            />
-            <label className="mt-5 flex items-center gap-3 text-xs">
-              <Checkbox
-                checked={makeDefault || account.addresses.length === 0}
-                disabled={account.addresses.length === 0}
-                onCheckedChange={(checked) => setMakeDefault(checked === true)}
+        <div ref={setEditor} className="scroll-mt-28">
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit(save)}
+              noValidate
+              className="border-t pt-6"
+            >
+              <h3 className="mb-5 text-sm font-medium">
+                {editing ? t("editAddress") : t("addDeliveryAddress")}
+              </h3>
+              <FormField
+                control={form.control}
+                name="label"
+                render={({ field }) => (
+                  <FormItem className="mb-5">
+                    <FormLabel>{t("addressName")}</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder={t("addressNamePlaceholder")}
+                        maxLength={40}
+                        required
+                        className="rounded-none"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-              {t("useAsDefault")}
-            </label>
-            {Object.keys(form.formState.errors).length > 0 && (
-              <p role="alert" className="mt-4 text-xs text-destructive">
-                {t("validationError")}
-              </p>
-            )}
-            <div className="mt-6 flex gap-3">
-              <Button type="submit" className="rounded-none text-xs">
-                {t("saveAddress")}
-              </Button>
-              {account.addresses.length > 0 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="rounded-none text-xs"
-                  onClick={cancel}
-                >
-                  {t("cancel")}
-                </Button>
+              <AddressFields
+                values={editing}
+                invalidFields={Object.keys(form.formState.errors)}
+                register={form.register}
+              />
+              <label className="mt-5 flex items-center gap-3 text-xs">
+                <Checkbox
+                  checked={makeDefault || account.addresses.length === 0}
+                  disabled={account.addresses.length === 0}
+                  onCheckedChange={(checked) =>
+                    setMakeDefault(checked === true)
+                  }
+                />
+                {t("useAsDefault")}
+              </label>
+              {Object.keys(form.formState.errors).length > 0 && (
+                <p role="alert" className="mt-4 text-xs text-destructive">
+                  {t("validationError")}
+                </p>
               )}
-            </div>
-          </form>
-        </Form>
+              <div className="mt-6 flex gap-3">
+                <Button type="submit" className="rounded-none text-xs">
+                  {t("saveAddress")}
+                </Button>
+                {account.addresses.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded-none text-xs"
+                    onClick={cancel}
+                  >
+                    {t("cancel")}
+                  </Button>
+                )}
+              </div>
+            </form>
+          </Form>
+          <div aria-hidden className="h-[60svh]" />
+        </div>
       )}
       {message && (
         <p role="status" className="bg-muted p-4 text-xs leading-6">
