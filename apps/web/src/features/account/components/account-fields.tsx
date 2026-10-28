@@ -1,4 +1,5 @@
 import { Input } from "@/components/ui/input";
+import { apiQuery } from "@/lib/api.lib";
 import {
   Field,
   FieldError,
@@ -18,6 +19,8 @@ interface AccountFieldsProps {
   errors?: Record<string, string[] | undefined>;
   invalidFields?: readonly string[];
   register?: UseFormRegister<AddressBookEntry>;
+  governorateValue?: string;
+  onGovernorateChange?: (value: string) => void;
 }
 const contactFields = [
   {
@@ -130,8 +133,20 @@ export function AddressFields({
   errors = {},
   invalidFields,
   register,
+  governorateValue,
+  onGovernorateChange,
 }: AccountFieldsProps) {
   const t = useTranslations("account.fields");
+  const governorates = apiQuery.useQuery("get", "/governments");
+  const selectedGovernorate = governorates.data?.data?.find(
+    (item) => item.name === governorateValue,
+  );
+  const cities = apiQuery.useQuery(
+    "get",
+    "/cities",
+    { params: { query: { government_id: selectedGovernorate?._id } } },
+    { enabled: Boolean(selectedGovernorate) },
+  );
 
   return (
     <FieldGroup className="grid gap-5 sm:grid-cols-2">
@@ -146,24 +161,71 @@ export function AddressFields({
           <FieldLabel htmlFor={`address-${field.name}`}>
             {t(field.label)}
           </FieldLabel>
-          <Input
-            id={`address-${field.name}`}
-            name={field.name}
-            {...register?.(field.name)}
-            autoComplete={field.autoComplete}
-            required={field.required}
-            maxLength={field.maxLength}
-            defaultValue={values?.[field.name] ?? ""}
-            aria-invalid={
-              !!errors[field.name] || invalidFields?.includes(field.name)
-            }
-            aria-describedby={
-              errors[field.name] || invalidFields?.includes(field.name)
-                ? `error-${field.name}`
-                : undefined
-            }
-            className="h-11 rounded-none border-border shadow-none"
-          />
+          {field.name === "governorate" && onGovernorateChange ? (
+            <select
+              id={`address-${field.name}`}
+              value={governorateValue}
+              onChange={(event) => onGovernorateChange(event.target.value)}
+              className="h-11 w-full rounded-none border border-border bg-background px-3 shadow-none"
+            >
+              <option value="">
+                {selectedGovernorate
+                  ? t(field.label)
+                  : t("selectGovernorateFirst")}
+              </option>
+              {governorates.data?.data?.map((item) => (
+                <option key={item._id} value={item.name}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          ) : field.name === "city" && onGovernorateChange ? (
+            <>
+              <select
+                id={`address-${field.name}`}
+                {...register?.(field.name)}
+                disabled={!selectedGovernorate}
+                aria-describedby={
+                  selectedGovernorate ? undefined : "city-selection-hint"
+                }
+                className="h-11 w-full rounded-none border border-border bg-background px-3 shadow-none disabled:cursor-not-allowed disabled:border-dashed disabled:bg-muted disabled:text-muted-foreground disabled:opacity-70"
+              >
+                <option value="">{t(field.label)}</option>
+                {cities.data?.data?.map((item) => (
+                  <option key={item._id} value={item.name}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+              {!selectedGovernorate && (
+                <p
+                  id="city-selection-hint"
+                  className="text-xs text-muted-foreground"
+                >
+                  {t("selectGovernorateFirst")}
+                </p>
+              )}
+            </>
+          ) : (
+            <Input
+              id={`address-${field.name}`}
+              name={field.name}
+              {...register?.(field.name)}
+              autoComplete={field.autoComplete}
+              required={field.required}
+              maxLength={field.maxLength}
+              defaultValue={values?.[field.name] ?? ""}
+              aria-invalid={
+                !!errors[field.name] || invalidFields?.includes(field.name)
+              }
+              aria-describedby={
+                errors[field.name] || invalidFields?.includes(field.name)
+                  ? `error-${field.name}`
+                  : undefined
+              }
+              className="h-11 rounded-none border-border shadow-none"
+            />
+          )}
           {(errors[field.name] || invalidFields?.includes(field.name)) && (
             <FieldError>
               {t("invalidField", { field: t(field.label) })}

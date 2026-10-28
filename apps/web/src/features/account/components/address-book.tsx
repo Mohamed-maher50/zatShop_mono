@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -33,6 +34,7 @@ export function AddressBook() {
     startCreating,
     startEditing,
   } = useAddressBookForm();
+  const governorate = useWatch({ control: form.control, name: "governorate" });
 
   return (
     <section className="space-y-6 border p-6 sm:p-8">
@@ -103,6 +105,14 @@ export function AddressBook() {
                 values={editing}
                 invalidFields={Object.keys(form.formState.errors)}
                 register={form.register}
+                governorateValue={governorate}
+                onGovernorateChange={(value) => {
+                  form.setValue("governorate", value, { shouldValidate: true });
+                  form.setValue("city", "", {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                }}
               />
               <label className="mt-5 flex items-center gap-3 text-xs">
                 <Checkbox
