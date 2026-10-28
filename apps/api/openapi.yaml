@@ -122,6 +122,26 @@ components:
               nullable: true
               example: null
 
+    Governorate:
+      type: object
+      required: [_id, name]
+      properties:
+        _id:
+          $ref: "#/components/schemas/ObjectId"
+        name:
+          type: string
+
+    City:
+      type: object
+      required: [_id, name, government_id]
+      properties:
+        _id:
+          $ref: "#/components/schemas/ObjectId"
+        name:
+          type: string
+        government_id:
+          $ref: "#/components/schemas/ObjectId"
+
     Address:
       type: object
       required: [phone, city, governorate, firstName, lastName]
@@ -1915,6 +1935,49 @@ paths:
                 status: success
                 message: "Product removed successfully from your wishlist"
                 data: []
+
+  /governments:
+    get:
+      tags: [Locations]
+      summary: List public governorates
+      responses:
+        "200":
+          description: Governorates
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PaginationMeta"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Governorate"
+
+  /cities:
+    get:
+      tags: [Locations]
+      summary: List public cities
+      parameters:
+        - name: government_id
+          in: query
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+      responses:
+        "200":
+          description: Cities
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PaginationMeta"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/City"
 
   /addresses:
     get:

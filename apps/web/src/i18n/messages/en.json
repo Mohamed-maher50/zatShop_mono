@@ -221,6 +221,7 @@
       "apartment": "Apartment / floor (optional)",
       "city": "City",
       "governorate": "Governorate",
+      "selectGovernorateFirst": "Select a governorate first",
       "postalCode": "Postal code (optional)",
       "country": "Country",
       "countryName": "Egypt",

@@ -3,6 +3,7 @@ export { DemoOrderCard } from "./components/demo-order-card";
 export { ProfileSummaryCard } from "./components/profile-summary-card";
 export { AddressBook } from "./components/address-book";
 export { useAccount } from "./hooks/use-account";
+export { useAddressBookForm } from "./hooks/use-address-book-form";
 export { AddressFields, ContactFields } from "./components/account-fields";
 export {
   accountSchema,
@@ -15,6 +16,7 @@ export {
 } from "./schemas/account.schema";
 export type {
   AccountDetails,
+  AddressBookEntry,
   ContactDetails,
   DemoOrder,
   SavedAddress,

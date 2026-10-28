@@ -4,3115 +4,26 @@
  */
 
 export interface paths {
-    "/auth/signup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Register a new user account */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example Ahmed Hassan */
-                        name: string;
-                        /**
-                         * Format: email
-                         * @example ahmed@example.com
-                         */
-                        email: string;
-                        /**
-                         * Format: password
-                         * @example secret123
-                         */
-                        password: string;
-                        /**
-                         * Format: password
-                         * @example secret123
-                         */
-                        passwordConfirm: string;
-                        /** @example +201012345678 */
-                        phone?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Account created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "data": {
-                         *         "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
-                         *         "name": "Ahmed Hassan",
-                         *         "email": "ahmed@example.com",
-                         *         "role": "user",
-                         *         "wishlist": [],
-                         *         "addresses": [],
-                         *         "createdAt": "2024-01-15T10:30:00.000Z",
-                         *         "updatedAt": "2024-01-15T10:30:00.000Z"
-                         *       },
-                         *       "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                         *     }
-                         */
-                        "application/json": components["schemas"]["AuthResponse"];
-                    };
-                };
-                422: components["responses"]["UnprocessableEntity"];
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+  "/auth/signup": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Log in and receive a JWT */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: email
-                         * @example ahmed@example.com
-                         */
-                        email: string;
-                        /**
-                         * Format: password
-                         * @example secret123
-                         */
-                        password: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Successful login */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["AuthResponse"];
-                    };
-                };
-                /** @description Invalid credentials */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "fail",
-                         *       "message": "Incorrect email or password"
-                         *     }
-                         */
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/google": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Authenticate with a Google ID token */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example eyJhbGciOiJSUzI1NiIsImtpZCI6... */
-                        id_token: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Authenticated — user created if first login */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["AuthResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/forgotPasswords": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Request a 6-digit password reset code by email */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: email
-                         * @example ahmed@example.com
-                         */
-                        email: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Reset code sent to email */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "Success",
-                         *       "message": "Reset code sent to your email"
-                         *     }
-                         */
-                        "application/json": unknown;
-                    };
-                };
-                404: components["responses"]["NotFound"];
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/verifyResetCode": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Verify the 6-digit password reset code */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example 482910 */
-                        resetCode: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Code verified */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "Success"
-                         *     }
-                         */
-                        "application/json": unknown;
-                    };
-                };
-                /** @description Invalid or expired code */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "fail",
-                         *       "message": "Reset code is invalid or has expired"
-                         *     }
-                         */
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/resetPassword": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Set a new password after code verification */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: email
-                         * @example ahmed@example.com
-                         */
-                        email: string;
-                        /**
-                         * Format: password
-                         * @example newSecret456
-                         */
-                        newPassword: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Password updated — new JWT issued */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                         *     }
-                         */
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all users (admin only) */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Page number */
-                    page?: components["parameters"]["PageQuery"];
-                    /** @description Results per page */
-                    limit?: components["parameters"]["LimitQuery"];
-                    /** @description Sort fields — prefix with - for descending */
-                    sort?: components["parameters"]["SortQuery"];
-                    /** @description Full-text search keyword */
-                    keyword?: components["parameters"]["SearchQuery"];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Paginated user list */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["PaginationMeta"] & {
-                            data?: components["schemas"]["User"][];
-                        };
-                    };
-                };
-                401: components["responses"]["Unauthorized"];
-                403: components["responses"]["Forbidden"];
-            };
-        };
-        put?: never;
-        /** Create a user (admin only) */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example Sara Ali */
-                        name: string;
-                        /**
-                         * Format: email
-                         * @example sara@example.com
-                         */
-                        email: string;
-                        /**
-                         * Format: password
-                         * @example admin123
-                         */
-                        password: string;
-                        /** @example admin123 */
-                        passwordConfirm: string;
-                        /** @example +201098765432 */
-                        phone?: string;
-                        /**
-                         * @example user
-                         * @enum {string}
-                         */
-                        role?: "user" | "manager" | "admin";
-                    };
-                };
-            };
-            responses: {
-                /** @description User created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["User"];
-                        };
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users/getMe": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get the current logged-in user profile */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Current user document */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["User"];
-                        };
-                    };
-                };
-                401: components["responses"]["Unauthorized"];
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users/updateMe": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Update the current user name / email / phone / image */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example Ahmed H. */
-                        name?: string;
-                        /**
-                         * Format: email
-                         * @example ahmed2@example.com
-                         */
-                        email?: string;
-                        /** @example +201012345678 */
-                        phone?: string;
-                        /** @example https://cdn.example.com/users/new-avatar.jpg */
-                        image?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Updated user */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example success */
-                            status?: string;
-                            data?: {
-                                user?: components["schemas"]["User"];
-                            };
-                        };
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users/changeMyPassword": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Change current user password and receive a new JWT */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: password
-                         * @example oldSecret123
-                         */
-                        currentPassword: string;
-                        /**
-                         * Format: password
-                         * @example newSecret456
-                         */
-                        password: string;
-                        /** @example newSecret456 */
-                        passwordConfirm: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Password changed and new JWT issued */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["User"];
-                            token?: string;
-                        };
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users/deleteMe": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Soft-delete the current logged-in user */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description User soft-deleted (isDeleted set to true) */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a user by ID (admin only) */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description User document */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["User"];
-                        };
-                    };
-                };
-                404: components["responses"]["NotFound"];
-            };
-        };
-        /** Update a user by ID (admin only) */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        name?: string;
-                        /** Format: email */
-                        email?: string;
-                        phone?: string;
-                        /** @enum {string} */
-                        role?: "user" | "manager" | "admin";
-                        isDeleted?: boolean;
-                    };
-                };
-            };
-            responses: {
-                /** @description Updated user */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["User"];
-                        };
-                    };
-                };
-            };
-        };
-        post?: never;
-        /** Delete a user by ID (admin only) */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description User deleted */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users/change-password/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Change a user password by ID (public admin route) */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: password
-                         * @example newAdminSet123
-                         */
-                        password: string;
-                        /** @example newAdminSet123 */
-                        passwordConfirm: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Password updated */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["User"];
-                        };
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all categories */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Page number */
-                    page?: components["parameters"]["PageQuery"];
-                    /** @description Results per page */
-                    limit?: components["parameters"]["LimitQuery"];
-                    /** @description Sort fields — prefix with - for descending */
-                    sort?: components["parameters"]["SortQuery"];
-                    /** @description Comma-separated fields to include */
-                    fields?: components["parameters"]["FieldsQuery"];
-                    /** @description Full-text search keyword */
-                    keyword?: components["parameters"]["SearchQuery"];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Paginated category list */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "results": 2,
-                         *       "paginationResult": {
-                         *         "currentPage": 1,
-                         *         "limit": 10,
-                         *         "numberOfPages": 1
-                         *       },
-                         *       "data": [
-                         *         {
-                         *           "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
-                         *           "name": "Electronics",
-                         *           "slug": "electronics",
-                         *           "image": null,
-                         *           "createdAt": "2024-01-10T08:00:00.000Z",
-                         *           "updatedAt": "2024-01-10T08:00:00.000Z"
-                         *         },
-                         *         {
-                         *           "_id": "64f1a2b3c4d5e6f7a8b9c0d2",
-                         *           "name": "Clothing",
-                         *           "slug": "clothing",
-                         *           "image": "https://cdn.example.com/categories/clothing.jpg",
-                         *           "createdAt": "2024-01-11T08:00:00.000Z",
-                         *           "updatedAt": "2024-01-11T08:00:00.000Z"
-                         *         }
-                         *       ]
-                         *     }
-                         */
-                        "application/json": components["schemas"]["PaginationMeta"] & {
-                            data?: components["schemas"]["Category"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Create a category (admin/manager) */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        /** @example Electronics */
-                        name: string;
-                        /** Format: binary */
-                        image?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Category created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["Category"];
-                        };
-                    };
-                };
-                401: components["responses"]["Unauthorized"];
-                403: components["responses"]["Forbidden"];
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/categories/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a category by ID */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Category document */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["Category"];
-                        };
-                    };
-                };
-                404: components["responses"]["NotFound"];
-            };
-        };
-        /** Update a category (admin/manager) */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        name?: string;
-                        /** Format: binary */
-                        image?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Updated category */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        post?: never;
-        /** Delete a category (admin/manager) */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Category deleted */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/subcategories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all sub-categories */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Page number */
-                    page?: components["parameters"]["PageQuery"];
-                    /** @description Results per page */
-                    limit?: components["parameters"]["LimitQuery"];
-                    /** @description Sort fields — prefix with - for descending */
-                    sort?: components["parameters"]["SortQuery"];
-                    /** @description Full-text search keyword */
-                    keyword?: components["parameters"]["SearchQuery"];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Paginated sub-category list */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["PaginationMeta"] & {
-                            data?: components["schemas"]["SubCategory"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Create a sub-category (admin/manager) */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example Smartphones */
-                        name: string;
-                        category: components["schemas"]["ObjectId"];
-                    };
-                };
-            };
-            responses: {
-                /** @description Sub-category created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/subcategories/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a sub-category by ID */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Sub-category document */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                404: components["responses"]["NotFound"];
-            };
-        };
-        /** Update a sub-category (admin/manager) */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        name?: string;
-                        category?: components["schemas"]["ObjectId"];
-                    };
-                };
-            };
-            responses: {
-                /** @description Updated sub-category */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        post?: never;
-        /** Delete a sub-category (admin/manager) */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Sub-category deleted */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/brands": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all brands */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Page number */
-                    page?: components["parameters"]["PageQuery"];
-                    /** @description Results per page */
-                    limit?: components["parameters"]["LimitQuery"];
-                    /** @description Sort fields — prefix with - for descending */
-                    sort?: components["parameters"]["SortQuery"];
-                    /** @description Full-text search keyword */
-                    keyword?: components["parameters"]["SearchQuery"];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Paginated brand list */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["PaginationMeta"] & {
-                            data?: components["schemas"]["Brand"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Create a brand (admin/manager) */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        /** @example Samsung */
-                        name: string;
-                        /** Format: binary */
-                        image?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Brand created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/brands/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a brand by ID */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Brand document */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["Brand"];
-                        };
-                    };
-                };
-                404: components["responses"]["NotFound"];
-            };
-        };
-        /** Update a brand (admin/manager) */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        name?: string;
-                        /** Format: binary */
-                        image?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Updated brand */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        post?: never;
-        /** Delete a brand (admin/manager) */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Brand deleted */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/products": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List products with filtering, sorting, and pagination */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Page number */
-                    page?: components["parameters"]["PageQuery"];
-                    /** @description Results per page */
-                    limit?: components["parameters"]["LimitQuery"];
-                    /** @description Sort fields — prefix with - for descending */
-                    sort?: components["parameters"]["SortQuery"];
-                    /** @description Comma-separated fields to include */
-                    fields?: components["parameters"]["FieldsQuery"];
-                    /** @description Full-text search keyword */
-                    keyword?: components["parameters"]["SearchQuery"];
-                    /** @description Filter by category ID */
-                    category?: components["schemas"]["ObjectId"];
-                    /** @description Filter by brand ID */
-                    brand?: components["schemas"]["ObjectId"];
-                    /**
-                     * @description Minimum ratings average
-                     * @example 4
-                     */
-                    "ratingsAverage[gte]"?: number;
-                    /** @description Filter by free shipping */
-                    isFreeShipping?: boolean;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Paginated product list */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["PaginationMeta"] & {
-                            data?: components["schemas"]["Product"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Create a product (admin/manager) */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example Samsung Galaxy S24 Ultra */
-                        title: string;
-                        /** @example Flagship phone with 200MP camera. */
-                        description: string;
-                        /** @example 64f1a2b3c4d5e6f7a8b9c0d1 */
-                        category: string;
-                        /** @example 64f1a2b3c4d5e6f7a8b9c0d2 */
-                        brand?: string;
-                        /** @default false */
-                        isFreeShipping?: boolean;
-                        imageCover: components["schemas"]["ProductImage"];
-                        images: components["schemas"]["ProductImage"][];
-                        price: number;
-                        priceAfterDiscount?: number | null;
-                        stock: number;
-                    };
-                };
-            };
-            responses: {
-                /** @description Product created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["Product"];
-                        };
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/products/images": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload and optimize product images (admin/manager)
-         * @description Upload a cover image and up to five gallery images. Use the returned image objects
-         *     in the JSON body of POST /products or PUT /products/{id}.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        /** Format: binary */
-                        imageCover?: string;
-                        images?: string[];
-                    };
-                };
-            };
-            responses: {
-                /** @description Uploaded product image metadata */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: {
-                                imageCover?: components["schemas"]["ProductImage"];
-                                images?: components["schemas"]["ProductImage"][];
-                            };
-                        };
-                    };
-                };
-                400: components["responses"]["ValidationError"];
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/products/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a product by ID */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Product document */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["Product"];
-                        };
-                    };
-                };
-                404: components["responses"]["NotFound"];
-            };
-        };
-        /** Update a product (admin/manager) */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        title?: string;
-                        description?: string;
-                        isFreeShipping?: boolean;
-                        imageCover?: components["schemas"]["ProductImage"];
-                        images?: components["schemas"]["ProductImage"][];
-                        price?: number;
-                        priceAfterDiscount?: number | null;
-                        stock?: number;
-                    };
-                };
-            };
-            responses: {
-                /** @description Updated product */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        post?: never;
-        /** Delete a product (admin/manager) */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Product deleted */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/reviews": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all reviews */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Page number */
-                    page?: components["parameters"]["PageQuery"];
-                    /** @description Results per page */
-                    limit?: components["parameters"]["LimitQuery"];
-                    /** @description Filter by product ID */
-                    product?: components["schemas"]["ObjectId"];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Paginated review list */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["PaginationMeta"] & {
-                            data?: components["schemas"]["Review"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Create a review (authenticated users) */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    /**
-                     * @example {
-                     *       "review": "Amazing phone, battery lasts 2 days!",
-                     *       "rating": 5,
-                     *       "product": "64f1a2b3c4d5e6f7a8b9c0d1"
-                     *     }
-                     */
-                    "application/json": {
-                        /** @example Excellent product! Highly recommend. */
-                        review: string;
-                        /** @example 5 */
-                        rating?: number;
-                        product: components["schemas"]["ObjectId"];
-                    };
-                };
-            };
-            responses: {
-                /** @description Review created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["Review"];
-                        };
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/reviews/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a review by ID */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Review document */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["Review"];
-                        };
-                    };
-                };
-                404: components["responses"]["NotFound"];
-            };
-        };
-        /** Update a review (owner only) */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        review?: string;
-                        rating?: number;
-                    };
-                };
-            };
-            responses: {
-                /** @description Updated review */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        post?: never;
-        /** Delete a review (owner or admin) */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Review deleted */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/wishlist": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get the current user wishlist */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Wishlist with populated products */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "success",
-                         *       "data": [
-                         *         {
-                         *           "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
-                         *           "title": "Samsung Galaxy S24 Ultra",
-                         *           "ratingsAverage": 4.7
-                         *         }
-                         *       ]
-                         *     }
-                         */
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Add a product to the wishlist */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    /**
-                     * @example {
-                     *       "productId": "64f1a2b3c4d5e6f7a8b9c0d1"
-                     *     }
-                     */
-                    "application/json": {
-                        productId: components["schemas"]["ObjectId"];
-                    };
-                };
-            };
-            responses: {
-                /** @description Updated wishlist IDs */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "success",
-                         *       "message": "Product added successfully to your wishlist",
-                         *       "data": [
-                         *         "64f1a2b3c4d5e6f7a8b9c0d1"
-                         *       ]
-                         *     }
-                         */
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/wishlist/{productId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Remove a product from the wishlist */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    productId: components["schemas"]["ObjectId"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Updated wishlist after removal */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "success",
-                         *       "message": "Product removed successfully from your wishlist",
-                         *       "data": []
-                         *     }
-                         */
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/addresses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get the current user saved addresses */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description User addresses */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example success */
-                            status?: string;
-                            /** @example 2 */
-                            results?: number;
-                            data?: components["schemas"]["Address"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Add a new saved address */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    /**
-                     * @example {
-                     *       "phone": "+201012345678",
-                     *       "city": "Cairo",
-                     *       "governorate": "Cairo Governorate",
-                     *       "firstName": "Ahmed",
-                     *       "lastName": "Hassan",
-                     *       "address": "123 Nile Street",
-                     *       "apartment": "Apt 4B"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["Address"];
-                };
-            };
-            responses: {
-                /** @description Updated addresses list */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "success",
-                         *       "message": "Address added successfully",
-                         *       "data": [
-                         *         {
-                         *           "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
-                         *           "phone": "+201012345678",
-                         *           "city": "Cairo",
-                         *           "governorate": "Cairo Governorate",
-                         *           "firstName": "Ahmed",
-                         *           "lastName": "Hassan"
-                         *         }
-                         *       ]
-                         *     }
-                         */
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/addresses/{addressId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a specific address */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    addressId: components["schemas"]["ObjectId"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Address document */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        /** Update a specific address */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    addressId: components["schemas"]["ObjectId"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        address?: string;
-                        phone?: string;
-                        city?: string;
-                        governorate?: string;
-                        apartment?: string;
-                        firstName?: string;
-                        lastName?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Updated address */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "success",
-                         *       "message": "Address updated successfully"
-                         *     }
-                         */
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        post?: never;
-        /** Remove a saved address */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    addressId: components["schemas"]["ObjectId"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Updated addresses list after removal */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "success",
-                         *       "message": "Address removed successfully",
-                         *       "data": []
-                         *     }
-                         */
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/contacts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List active contact messages (admin/manager) */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Paginated contact messages */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["PaginationMeta"] & {
-                            data?: components["schemas"]["Contact"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Submit a contact message */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        /** Format: email */
-                        email: string;
-                        /** @enum {string} */
-                        subject: "product" | "order" | "feedback" | "partnership" | "other";
-                        message: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Contact message created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["Contact"];
-                        };
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/contacts/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a contact message by ID (admin/manager) */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Contact message */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["Contact"];
-                        };
-                    };
-                };
-            };
-        };
-        /** Update a contact message (admin/manager) */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        name?: string;
-                        /** Format: email */
-                        email?: string;
-                        /** @enum {string} */
-                        subject?: "product" | "order" | "feedback" | "partnership" | "other";
-                        message?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Updated contact message */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        post?: never;
-        /** Soft-delete a contact message (admin/manager) */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Contact message soft-deleted */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/contacts/{id}/toggle-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Change a contact message status (admin/manager) */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        status: "open" | "closed";
-                    };
-                };
-            };
-            responses: {
-                /** @description Updated contact message status */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/coupons": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all coupons (admin/manager) */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Page number */
-                    page?: components["parameters"]["PageQuery"];
-                    /** @description Results per page */
-                    limit?: components["parameters"]["LimitQuery"];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Paginated coupon list */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["PaginationMeta"] & {
-                            data?: components["schemas"]["Coupon"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Create a coupon (admin/manager) */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example SUMMER10 */
-                        name: string;
-                        /**
-                         * Format: date-time
-                         * @example 2025-12-31T23:59:59.000Z
-                         */
-                        expire: string;
-                        /** @example 10 */
-                        discount: number;
-                        /** @default true */
-                        active?: boolean;
-                    };
-                };
-            };
-            responses: {
-                /** @description Coupon created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/coupons/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a coupon by ID */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Coupon document */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["Coupon"];
-                        };
-                    };
-                };
-                404: components["responses"]["NotFound"];
-            };
-        };
-        /** Update a coupon (admin/manager) */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        name?: string;
-                        /** Format: date-time */
-                        expire?: string;
-                        discount?: number;
-                        active?: boolean;
-                    };
-                };
-            };
-            responses: {
-                /** @description Updated coupon */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        post?: never;
-        /** Delete a coupon (admin/manager) */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Coupon deleted */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/cart": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get the current user cart */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Cart document */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example success */
-                            status?: string;
-                            /** @example 2 */
-                            numOfCartItems?: number;
-                            data?: components["schemas"]["Cart"];
-                        };
-                    };
-                };
-                /** @description No cart found for this user */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        put?: never;
-        /** Add a product to the cart */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        productId: components["schemas"]["ObjectId"];
-                        /** @example 2 */
-                        quantity: number;
-                    };
-                };
-            };
-            responses: {
-                /** @description Updated cart */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "success",
-                         *       "message": "Product added successfully to your cart",
-                         *       "numOfCartItems": 3
-                         *     }
-                         */
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        /** Clear the entire cart */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Cart cleared */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/cart/applyCoupon": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Apply a discount coupon to the cart */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example SUMMER10 */
-                        couponName: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Coupon applied */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "success",
-                         *       "coupon": "SUMMER10",
-                         *       "numOfCartItems": 2
-                         *     }
-                         */
-                        "application/json": unknown;
-                    };
-                };
-                /** @description Coupon invalid or expired */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "fail",
-                         *       "message": "Coupon is invalid or has expired"
-                         *     }
-                         */
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/cart/{productId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Update a cart item quantity by product ID */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    productId: components["schemas"]["ObjectId"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example 3 */
-                        quantity: number;
-                    };
-                };
-            };
-            responses: {
-                /** @description Updated cart */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                404: components["responses"]["NotFound"];
-            };
-        };
-        post?: never;
-        /** Remove a cart item by product ID */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    productId: components["schemas"]["ObjectId"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Updated cart after removal */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List orders — users see own, admins/managers see all */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Page number */
-                    page?: components["parameters"]["PageQuery"];
-                    /** @description Results per page */
-                    limit?: components["parameters"]["LimitQuery"];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Paginated order list */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["PaginationMeta"] & {
-                            data?: components["schemas"]["Order"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/orders/{cartId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create a cash order from the active cart
-         * @description Uses the authenticated user's cart and the selected governorate's configured
-         *     shappingPrice. The city must belong to that governorate. Creates the order,
-         *     reserves stock, and removes the cart in one MongoDB transaction. Requires
-         *     a replica set or sharded MongoDB deployment. Retrying a consumed cart returns 404.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description The user active cart ID */
-                    cartId: components["schemas"]["ObjectId"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    /**
-                     * @example {
-                     *       "shippingAddress": {
-                     *         "phone": "+201012345678",
-                     *         "city": "507f1f77bcf86cd799439011",
-                     *         "governorate": "507f1f77bcf86cd799439012",
-                     *         "fullName": "Ahmed Hassan",
-                     *         "address": "123 Nile Street"
-                     *       }
-                     *     }
-                     */
-                    "application/json": {
-                        shippingAddress: components["schemas"]["ShippingAddress"];
-                    };
-                };
-            };
-            responses: {
-                /** @description Order created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example success */
-                            status?: string;
-                            data?: components["schemas"]["Order"];
-                        };
-                    };
-                };
-                /** @description Invalid address, mismatched city/governorate, or empty cart */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                401: components["responses"]["Unauthorized"];
-                /** @description The caller's role cannot create a cash order */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Cart not found, already consumed, owned by another user, or governorate not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Insufficient stock, invalid cart totals/quantities, changed cart, or unavailable delivery pricing */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Checkout unavailable because MongoDB does not support transactions */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/orders/checkout-session/{cartId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create a Stripe checkout session for the active cart */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    cartId: components["schemas"]["ObjectId"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        shippingAddress: components["schemas"]["ShippingAddress"];
-                    };
-                };
-            };
-            responses: {
-                /** @description Stripe checkout session URL returned */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "success",
-                         *       "session": {
-                         *         "url": "https://checkout.stripe.com/pay/cs_test_a1b2c3..."
-                         *       }
-                         *     }
-                         */
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/orders/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a specific order by ID */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Order document */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data?: components["schemas"]["Order"];
-                        };
-                    };
-                };
-                404: components["responses"]["NotFound"];
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/orders/{id}/pay": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Mark an order as paid (admin/manager) */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Order marked as paid with paidAt timestamp */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "success",
-                         *       "data": {
-                         *         "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
-                         *         "isPaid": true,
-                         *         "paidAt": "2024-08-27T14:30:00.000Z"
-                         *       }
-                         *     }
-                         */
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/orders/{id}/deliver": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Mark an order as delivered (admin/manager) */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description MongoDB document ObjectId */
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Order marked as delivered with deliveredAt timestamp */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "status": "success",
-                         *       "data": {
-                         *         "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
-                         *         "isDelivered": true,
-                         *         "deliveredAt": "2024-08-28T10:00:00.000Z"
-                         *       }
-                         *     }
-                         */
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-}
-export type webhooks = Record<string, never>;
-export interface components {
-    schemas: {
-        /** @example 64f1a2b3c4d5e6f7a8b9c0d1 */
-        ObjectId: string;
-        Timestamp: {
-            /**
-             * Format: date-time
-             * @example 2024-01-15T10:30:00.000Z
-             */
-            createdAt?: string;
-            /**
-             * Format: date-time
-             * @example 2024-01-20T14:45:00.000Z
-             */
-            updatedAt?: string;
-        };
-        ErrorResponse: {
-            /**
-             * @example fail
-             * @enum {string}
-             */
-            status: "fail" | "error";
-            /** @example No document found for this id: 64f1a2b3c4d5e6f7a8b9c0d1 */
-            message: string;
-        };
-        ValidationErrorResponse: {
-            /** @example fail */
-            status: string;
-            errors: {
-                /** @example email */
-                field?: string;
-                /** @example email must be a valid email address */
-                message?: string;
-            }[];
-        };
-        PaginationMeta: {
-            /** @example 10 */
-            results?: number;
-            paginationResult?: {
-                /** @example 1 */
-                currentPage?: number;
-                /** @example 10 */
-                limit?: number;
-                /** @example 5 */
-                numberOfPages?: number;
-                /** @example 2 */
-                next?: number | null;
-                /** @example null */
-                prev?: number | null;
-            };
-        };
-        Address: {
-            _id?: components["schemas"]["ObjectId"];
-            /** @example 123 Nile Street */
-            address?: string;
-            /** @example +201012345678 */
-            phone: string;
-            /** @example Cairo */
-            city: string;
-            /** @example Cairo Governorate */
-            governorate: string;
-            /** @example Apt 4B */
-            apartment?: string;
-            /** @example Ahmed */
-            firstName: string;
-            /** @example Hassan */
-            lastName: string;
-        };
-        Contact: components["schemas"]["Timestamp"] & {
-            _id?: components["schemas"]["ObjectId"];
+    get?: never;
+    put?: never;
+    /** Register a new user account */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
             /** @example Ahmed Hassan */
             name: string;
             /**
@@ -3121,153 +32,2396 @@ export interface components {
              */
             email: string;
             /**
-             * @example order
-             * @enum {string}
+             * Format: password
+             * @example secret123
              */
-            subject: "product" | "order" | "feedback" | "partnership" | "other";
-            /** @example I need help with my recent order. */
-            message: string;
+            password: string;
             /**
-             * @example open
-             * @enum {string}
+             * Format: password
+             * @example secret123
              */
-            status: "open" | "closed";
+            passwordConfirm: string;
+            /** @example +201012345678 */
+            phone?: string;
+          };
         };
-        User: components["schemas"]["Timestamp"] & {
-            _id?: components["schemas"]["ObjectId"];
-            /** @example Ahmed Hassan */
-            name: string;
-            /** @example ahmed-hassan */
-            slug?: string;
+      };
+      responses: {
+        /** @description Account created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "data": {
+             *         "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
+             *         "name": "Ahmed Hassan",
+             *         "email": "ahmed@example.com",
+             *         "role": "user",
+             *         "wishlist": [],
+             *         "addresses": [],
+             *         "createdAt": "2024-01-15T10:30:00.000Z",
+             *         "updatedAt": "2024-01-15T10:30:00.000Z"
+             *       },
+             *       "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+             *     }
+             */
+            "application/json": components["schemas"]["AuthResponse"];
+          };
+        };
+        422: components["responses"]["UnprocessableEntity"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/auth/login": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Log in and receive a JWT */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
             /**
              * Format: email
              * @example ahmed@example.com
              */
             email: string;
-            /** @example +201012345678 */
-            phone?: string | null;
-            /** @example https://cdn.example.com/users/avatar.jpg */
-            image?: string | null;
+            /**
+             * Format: password
+             * @example secret123
+             */
+            password: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Successful login */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AuthResponse"];
+          };
+        };
+        /** @description Invalid credentials */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "fail",
+             *       "message": "Incorrect email or password"
+             *     }
+             */
+            "application/json": components["schemas"]["ErrorResponse"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/auth/google": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Authenticate with a Google ID token */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @example eyJhbGciOiJSUzI1NiIsImtpZCI6... */
+            id_token: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Authenticated — user created if first login */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AuthResponse"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/auth/forgotPasswords": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Request a 6-digit password reset code by email */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /**
+             * Format: email
+             * @example ahmed@example.com
+             */
+            email: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Reset code sent to email */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "Success",
+             *       "message": "Reset code sent to your email"
+             *     }
+             */
+            "application/json": unknown;
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/auth/verifyResetCode": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Verify the 6-digit password reset code */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @example 482910 */
+            resetCode: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Code verified */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "Success"
+             *     }
+             */
+            "application/json": unknown;
+          };
+        };
+        /** @description Invalid or expired code */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "fail",
+             *       "message": "Reset code is invalid or has expired"
+             *     }
+             */
+            "application/json": components["schemas"]["ErrorResponse"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/auth/resetPassword": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Set a new password after code verification */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /**
+             * Format: email
+             * @example ahmed@example.com
+             */
+            email: string;
+            /**
+             * Format: password
+             * @example newSecret456
+             */
+            newPassword: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Password updated — new JWT issued */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+             *     }
+             */
+            "application/json": unknown;
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/users": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List all users (admin only) */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Page number */
+          page?: components["parameters"]["PageQuery"];
+          /** @description Results per page */
+          limit?: components["parameters"]["LimitQuery"];
+          /** @description Sort fields — prefix with - for descending */
+          sort?: components["parameters"]["SortQuery"];
+          /** @description Full-text search keyword */
+          keyword?: components["parameters"]["SearchQuery"];
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Paginated user list */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PaginationMeta"] & {
+              data?: components["schemas"]["User"][];
+            };
+          };
+        };
+        401: components["responses"]["Unauthorized"];
+        403: components["responses"]["Forbidden"];
+      };
+    };
+    put?: never;
+    /** Create a user (admin only) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @example Sara Ali */
+            name: string;
+            /**
+             * Format: email
+             * @example sara@example.com
+             */
+            email: string;
+            /**
+             * Format: password
+             * @example admin123
+             */
+            password: string;
+            /** @example admin123 */
+            passwordConfirm: string;
+            /** @example +201098765432 */
+            phone?: string;
             /**
              * @example user
              * @enum {string}
              */
-            role: "user" | "manager" | "admin";
-            wishlist?: components["schemas"]["ObjectId"][];
-            addresses?: components["schemas"]["Address"][];
+            role?: "user" | "manager" | "admin";
+          };
         };
-        Category: components["schemas"]["Timestamp"] & {
-            _id?: components["schemas"]["ObjectId"];
+      };
+      responses: {
+        /** @description User created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["User"];
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/users/getMe": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get the current logged-in user profile */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Current user document */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["User"];
+            };
+          };
+        };
+        401: components["responses"]["Unauthorized"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/users/updateMe": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update the current user name / email / phone / image */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @example Ahmed H. */
+            name?: string;
+            /**
+             * Format: email
+             * @example ahmed2@example.com
+             */
+            email?: string;
+            /** @example +201012345678 */
+            phone?: string;
+            /** @example https://cdn.example.com/users/new-avatar.jpg */
+            image?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Updated user */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @example success */
+              status?: string;
+              data?: {
+                user?: components["schemas"]["User"];
+              };
+            };
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/users/changeMyPassword": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Change current user password and receive a new JWT */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /**
+             * Format: password
+             * @example oldSecret123
+             */
+            currentPassword: string;
+            /**
+             * Format: password
+             * @example newSecret456
+             */
+            password: string;
+            /** @example newSecret456 */
+            passwordConfirm: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Password changed and new JWT issued */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["User"];
+              token?: string;
+            };
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/users/deleteMe": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Soft-delete the current logged-in user */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description User soft-deleted (isDeleted set to true) */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/users/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a user by ID (admin only) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description User document */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["User"];
+            };
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /** Update a user by ID (admin only) */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            name?: string;
+            /** Format: email */
+            email?: string;
+            phone?: string;
+            /** @enum {string} */
+            role?: "user" | "manager" | "admin";
+            isDeleted?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Updated user */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["User"];
+            };
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Delete a user by ID (admin only) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description User deleted */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/users/change-password/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Change a user password by ID (admin only, current password required) */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** Format: password */
+            currentPassword: string;
+            /**
+             * Format: password
+             * @example newAdminSet123
+             */
+            password: string;
+            /** @example newAdminSet123 */
+            passwordConfirm: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Password updated */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["User"];
+            };
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/categories": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List all categories */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Page number */
+          page?: components["parameters"]["PageQuery"];
+          /** @description Results per page */
+          limit?: components["parameters"]["LimitQuery"];
+          /** @description Sort fields — prefix with - for descending */
+          sort?: components["parameters"]["SortQuery"];
+          /** @description Comma-separated fields to include */
+          fields?: components["parameters"]["FieldsQuery"];
+          /** @description Full-text search keyword */
+          keyword?: components["parameters"]["SearchQuery"];
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Paginated category list */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "results": 2,
+             *       "paginationResult": {
+             *         "currentPage": 1,
+             *         "limit": 10,
+             *         "numberOfPages": 1
+             *       },
+             *       "data": [
+             *         {
+             *           "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
+             *           "name": "Electronics",
+             *           "slug": "electronics",
+             *           "image": null,
+             *           "createdAt": "2024-01-10T08:00:00.000Z",
+             *           "updatedAt": "2024-01-10T08:00:00.000Z"
+             *         },
+             *         {
+             *           "_id": "64f1a2b3c4d5e6f7a8b9c0d2",
+             *           "name": "Clothing",
+             *           "slug": "clothing",
+             *           "image": "https://cdn.example.com/categories/clothing.jpg",
+             *           "createdAt": "2024-01-11T08:00:00.000Z",
+             *           "updatedAt": "2024-01-11T08:00:00.000Z"
+             *         }
+             *       ]
+             *     }
+             */
+            "application/json": components["schemas"]["PaginationMeta"] & {
+              data?: components["schemas"]["Category"][];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create a category (admin/manager) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "multipart/form-data": {
             /** @example Electronics */
             name: string;
-            /** @example electronics */
-            slug?: string;
-            /** @example https://cdn.example.com/categories/electronics.jpg */
-            image?: string | null;
+            /** Format: binary */
+            image?: string;
+          };
         };
-        SubCategory: components["schemas"]["Timestamp"] & {
-            _id?: components["schemas"]["ObjectId"];
+      };
+      responses: {
+        /** @description Category created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Category"];
+            };
+          };
+        };
+        401: components["responses"]["Unauthorized"];
+        403: components["responses"]["Forbidden"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/categories/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a category by ID */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Category document */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Category"];
+            };
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /** Update a category (admin/manager) */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "multipart/form-data": {
+            name?: string;
+            /** Format: binary */
+            image?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Updated category */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    post?: never;
+    /** Delete a category (admin/manager) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Category deleted */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/subcategories": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List all sub-categories */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Page number */
+          page?: components["parameters"]["PageQuery"];
+          /** @description Results per page */
+          limit?: components["parameters"]["LimitQuery"];
+          /** @description Sort fields — prefix with - for descending */
+          sort?: components["parameters"]["SortQuery"];
+          /** @description Full-text search keyword */
+          keyword?: components["parameters"]["SearchQuery"];
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Paginated sub-category list */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PaginationMeta"] & {
+              data?: components["schemas"]["SubCategory"][];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create a sub-category (admin/manager) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
             /** @example Smartphones */
             name: string;
-            /** @example smartphones */
-            slug?: string;
-            category: components["schemas"]["ObjectId"] | components["schemas"]["Category"];
+            category: components["schemas"]["ObjectId"];
+          };
         };
-        Brand: components["schemas"]["Timestamp"] & {
-            _id?: components["schemas"]["ObjectId"];
+      };
+      responses: {
+        /** @description Sub-category created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/subcategories/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a sub-category by ID */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Sub-category document */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /** Update a sub-category (admin/manager) */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            name?: string;
+            category?: components["schemas"]["ObjectId"];
+          };
+        };
+      };
+      responses: {
+        /** @description Updated sub-category */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    post?: never;
+    /** Delete a sub-category (admin/manager) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Sub-category deleted */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/brands": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List all brands */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Page number */
+          page?: components["parameters"]["PageQuery"];
+          /** @description Results per page */
+          limit?: components["parameters"]["LimitQuery"];
+          /** @description Sort fields — prefix with - for descending */
+          sort?: components["parameters"]["SortQuery"];
+          /** @description Full-text search keyword */
+          keyword?: components["parameters"]["SearchQuery"];
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Paginated brand list */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PaginationMeta"] & {
+              data?: components["schemas"]["Brand"][];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create a brand (admin/manager) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "multipart/form-data": {
             /** @example Samsung */
             name: string;
-            /** @example samsung */
-            slug?: string;
-            /** @example https://cdn.example.com/brands/samsung.png */
-            image?: string | null;
+            /** Format: binary */
+            image?: string;
+          };
         };
-        ProductImage: {
-            /** @example https://cdn.example.com/products/phone-black-front.jpg */
-            url: string;
-            /** @example cloudinary-id-123 */
-            id?: string | null;
-            /** @example Black phone front view */
-            alt?: string | null;
+      };
+      responses: {
+        /** @description Brand created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
         };
-        Product: components["schemas"]["Timestamp"] & {
-            _id?: components["schemas"]["ObjectId"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/brands/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a brand by ID */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Brand document */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Brand"];
+            };
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /** Update a brand (admin/manager) */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "multipart/form-data": {
+            name?: string;
+            /** Format: binary */
+            image?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Updated brand */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    post?: never;
+    /** Delete a brand (admin/manager) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Brand deleted */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/products": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List products with filtering, sorting, and pagination */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Page number */
+          page?: components["parameters"]["PageQuery"];
+          /** @description Results per page */
+          limit?: components["parameters"]["LimitQuery"];
+          /** @description Sort fields — prefix with - for descending */
+          sort?: components["parameters"]["SortQuery"];
+          /** @description Comma-separated fields to include */
+          fields?: components["parameters"]["FieldsQuery"];
+          /** @description Full-text search keyword */
+          keyword?: components["parameters"]["SearchQuery"];
+          /** @description Filter by category ID */
+          category?: components["schemas"]["ObjectId"];
+          /** @description Filter by brand ID */
+          brand?: components["schemas"]["ObjectId"];
+          /**
+           * @description Minimum ratings average
+           * @example 4
+           */
+          "ratingsAverage[gte]"?: number;
+          /** @description Filter by free shipping */
+          isFreeShipping?: boolean;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Paginated product list */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PaginationMeta"] & {
+              data?: components["schemas"]["Product"][];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create a product (admin/manager) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
             /** @example Samsung Galaxy S24 Ultra */
             title: string;
-            /** @example samsung-galaxy-s24-ultra */
-            slug: string;
-            /** @example The ultimate Samsung flagship with a 200MP camera. */
+            /** @example Flagship phone with 200MP camera. */
             description: string;
-            imageCover: {
-                /** @example https://cdn.example.com/products/s24ultra-cover.jpg */
-                url: string;
-                id?: string | null;
-            };
-            category: components["schemas"]["ObjectId"] | components["schemas"]["Category"];
-            subcategory?: (components["schemas"]["ObjectId"] | components["schemas"]["SubCategory"])[];
-            brand?: (components["schemas"]["ObjectId"] | components["schemas"]["Brand"]) | null;
-            /** @example 4.7 */
-            ratingsAverage?: number | null;
-            /** @example 234 */
-            ratingsQuantity?: number;
-            /** @example false */
+            /** @example 64f1a2b3c4d5e6f7a8b9c0d1 */
+            category: string;
+            /** @example 64f1a2b3c4d5e6f7a8b9c0d2 */
+            brand?: string;
+            /** @default false */
             isFreeShipping?: boolean;
-            images?: components["schemas"]["ProductImage"][];
-            /** @example 999.99 */
+            imageCover: components["schemas"]["ProductImage"];
+            images: components["schemas"]["ProductImage"][];
             price: number;
-            /** @example 849.99 */
             priceAfterDiscount?: number | null;
-            /** @example 150 */
             stock: number;
-            /** @example 48 */
-            sold?: number;
+          };
         };
-        Review: components["schemas"]["Timestamp"] & {
-            _id?: components["schemas"]["ObjectId"];
-            /** @example Absolutely love this phone. Battery life is incredible. */
+      };
+      responses: {
+        /** @description Product created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Product"];
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/products/images": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Upload and optimize product images (admin/manager)
+     * @description Upload a cover image and up to five gallery images. Use the returned image objects
+     *     in the JSON body of POST /products or PUT /products/{id}.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "multipart/form-data": {
+            /** Format: binary */
+            imageCover?: string;
+            images?: string[];
+          };
+        };
+      };
+      responses: {
+        /** @description Uploaded product image metadata */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: {
+                imageCover?: components["schemas"]["ProductImage"];
+                images?: components["schemas"]["ProductImage"][];
+              };
+            };
+          };
+        };
+        400: components["responses"]["ValidationError"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/products/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a product by ID */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Product document */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Product"];
+            };
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /** Update a product (admin/manager) */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            title?: string;
+            description?: string;
+            isFreeShipping?: boolean;
+            imageCover?: components["schemas"]["ProductImage"];
+            images?: components["schemas"]["ProductImage"][];
+            price?: number;
+            priceAfterDiscount?: number | null;
+            stock?: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Updated product */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    post?: never;
+    /** Delete a product (admin/manager) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Product deleted */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/reviews": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List all reviews */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Page number */
+          page?: components["parameters"]["PageQuery"];
+          /** @description Results per page */
+          limit?: components["parameters"]["LimitQuery"];
+          /** @description Filter by product ID */
+          product?: components["schemas"]["ObjectId"];
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Paginated review list */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PaginationMeta"] & {
+              data?: components["schemas"]["Review"][];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create a review (authenticated users) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          /**
+           * @example {
+           *       "review": "Amazing phone, battery lasts 2 days!",
+           *       "rating": 5,
+           *       "product": "64f1a2b3c4d5e6f7a8b9c0d1"
+           *     }
+           */
+          "application/json": {
+            /** @example Excellent product! Highly recommend. */
             review: string;
             /** @example 5 */
             rating?: number;
-            user: components["schemas"]["ObjectId"] | {
-                _id?: components["schemas"]["ObjectId"];
-                /** @example Ahmed Hassan */
-                name?: string;
-                image?: string | null;
+            product: components["schemas"]["ObjectId"];
+          };
+        };
+      };
+      responses: {
+        /** @description Review created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Review"];
             };
-            product: components["schemas"]["ObjectId"];
+          };
         };
-        CartItem: {
-            product: components["schemas"]["ObjectId"];
-            /** @example Samsung Galaxy S24 Ultra */
-            title: string;
-            /** @example https://cdn.example.com/products/s24ultra-cover.jpg */
-            image?: string | null;
-            /** @example 2 */
-            quantity: number;
-            /** @example 999.99 */
-            price: number;
-            /** @example 849.99 */
-            priceAfterDiscount?: number | null;
-            /** @example 1999.98 */
-            readonly subtotal?: number;
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/reviews/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a review by ID */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
         };
-        Cart: components["schemas"]["Timestamp"] & {
-            _id?: components["schemas"]["ObjectId"];
-            user?: components["schemas"]["ObjectId"];
-            items?: components["schemas"]["CartItem"][];
-            /** @example 1999.98 */
-            subtotal?: number;
-            /** @example 200 */
-            discount?: number;
-            /** @example 1799.98 */
-            totalPriceAfterDiscount?: number;
-            /** @example SUMMER10 */
-            coupon?: string | null;
-            /** @example 10 */
-            couponValue?: number | null;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Review document */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Review"];
+            };
+          };
         };
-        Coupon: components["schemas"]["Timestamp"] & {
-            _id?: components["schemas"]["ObjectId"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /** Update a review (owner only) */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            review?: string;
+            rating?: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Updated review */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    post?: never;
+    /** Delete a review (owner or admin) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Review deleted */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/wishlist": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get the current user wishlist */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Wishlist with populated products */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "success",
+             *       "data": [
+             *         {
+             *           "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
+             *           "title": "Samsung Galaxy S24 Ultra",
+             *           "ratingsAverage": 4.7
+             *         }
+             *       ]
+             *     }
+             */
+            "application/json": unknown;
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Add a product to the wishlist */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          /**
+           * @example {
+           *       "productId": "64f1a2b3c4d5e6f7a8b9c0d1"
+           *     }
+           */
+          "application/json": {
+            productId: components["schemas"]["ObjectId"];
+          };
+        };
+      };
+      responses: {
+        /** @description Updated wishlist IDs */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "success",
+             *       "message": "Product added successfully to your wishlist",
+             *       "data": [
+             *         "64f1a2b3c4d5e6f7a8b9c0d1"
+             *       ]
+             *     }
+             */
+            "application/json": unknown;
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/wishlist/{productId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove a product from the wishlist */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          productId: components["schemas"]["ObjectId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Updated wishlist after removal */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "success",
+             *       "message": "Product removed successfully from your wishlist",
+             *       "data": []
+             *     }
+             */
+            "application/json": unknown;
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/governments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List public governorates */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Governorates */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PaginationMeta"] & {
+              data?: components["schemas"]["Governorate"][];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/cities": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List public cities */
+    get: {
+      parameters: {
+        query?: {
+          government_id?: components["schemas"]["ObjectId"];
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Cities */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PaginationMeta"] & {
+              data?: components["schemas"]["City"][];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/addresses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get the current user saved addresses */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description User addresses */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @example success */
+              status?: string;
+              /** @example 2 */
+              results?: number;
+              data?: components["schemas"]["Address"][];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Add a new saved address */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          /**
+           * @example {
+           *       "phone": "+201012345678",
+           *       "city": "Cairo",
+           *       "governorate": "Cairo Governorate",
+           *       "firstName": "Ahmed",
+           *       "lastName": "Hassan",
+           *       "address": "123 Nile Street",
+           *       "apartment": "Apt 4B"
+           *     }
+           */
+          "application/json": components["schemas"]["Address"];
+        };
+      };
+      responses: {
+        /** @description Updated addresses list */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "success",
+             *       "message": "Address added successfully",
+             *       "data": [
+             *         {
+             *           "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
+             *           "phone": "+201012345678",
+             *           "city": "Cairo",
+             *           "governorate": "Cairo Governorate",
+             *           "firstName": "Ahmed",
+             *           "lastName": "Hassan"
+             *         }
+             *       ]
+             *     }
+             */
+            "application/json": unknown;
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/addresses/{addressId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a specific address */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          addressId: components["schemas"]["ObjectId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Address document */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    /** Update a specific address */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          addressId: components["schemas"]["ObjectId"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            address?: string;
+            phone?: string;
+            city?: string;
+            governorate?: string;
+            apartment?: string;
+            firstName?: string;
+            lastName?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Updated address */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "success",
+             *       "message": "Address updated successfully"
+             *     }
+             */
+            "application/json": unknown;
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Remove a saved address */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          addressId: components["schemas"]["ObjectId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Updated addresses list after removal */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "success",
+             *       "message": "Address removed successfully",
+             *       "data": []
+             *     }
+             */
+            "application/json": unknown;
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/contacts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List active contact messages (admin/manager) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Paginated contact messages */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PaginationMeta"] & {
+              data?: components["schemas"]["Contact"][];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Submit a contact message */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            name: string;
+            /** Format: email */
+            email: string;
+            /** @enum {string} */
+            subject: "product" | "order" | "feedback" | "partnership" | "other";
+            message: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Contact message created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Contact"];
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/contacts/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a contact message by ID (admin/manager) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Contact message */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Contact"];
+            };
+          };
+        };
+      };
+    };
+    /** Update a contact message (admin/manager) */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            name?: string;
+            /** Format: email */
+            email?: string;
+            /** @enum {string} */
+            subject?:
+              "product" | "order" | "feedback" | "partnership" | "other";
+            message?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Updated contact message */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    post?: never;
+    /** Soft-delete a contact message (admin/manager) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Contact message soft-deleted */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/contacts/{id}/toggle-status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Change a contact message status (admin/manager) */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            status: "open" | "closed";
+          };
+        };
+      };
+      responses: {
+        /** @description Updated contact message status */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/coupons": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List all coupons (admin/manager) */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Page number */
+          page?: components["parameters"]["PageQuery"];
+          /** @description Results per page */
+          limit?: components["parameters"]["LimitQuery"];
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Paginated coupon list */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PaginationMeta"] & {
+              data?: components["schemas"]["Coupon"][];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Create a coupon (admin/manager) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
             /** @example SUMMER10 */
             name: string;
             /**
@@ -3277,176 +2431,1122 @@ export interface components {
             expire: string;
             /** @example 10 */
             discount: number;
-            /**
-             * @default true
-             * @example true
-             */
-            active: boolean;
+            /** @default true */
+            active?: boolean;
+          };
         };
-        ShippingAddress: {
-            /** @example 123 Nile Street */
-            address: string;
-            /** @example +201012345678 */
-            phone: string;
-            city: components["schemas"]["ObjectId"];
-            governorate: components["schemas"]["ObjectId"];
-            /** @example Apt 4B */
-            apartment?: string | null;
-            /** @example Ahmed Hassan */
-            fullName: string;
-            /** @default false */
-            isDefault: boolean;
+      };
+      responses: {
+        /** @description Coupon created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
         };
-        /** @description Address snapshot with populated city and governorate references. */
-        OrderShippingAddress: {
-            address?: string;
-            apartment?: string;
-            fullName?: string;
-            phone?: string;
-            isDefault?: boolean;
-            city?: {
-                _id?: components["schemas"]["ObjectId"];
-                name?: string;
-            };
-            governorate?: {
-                _id?: components["schemas"]["ObjectId"];
-                name?: string;
-            };
-        };
-        Order: components["schemas"]["Timestamp"] & {
-            _id?: components["schemas"]["ObjectId"];
-            /** @example A1B2C3D4E5 */
-            publicId?: string;
-            user: components["schemas"]["ObjectId"] | {
-                _id?: components["schemas"]["ObjectId"];
-                name?: string;
-                email?: string;
-                phone?: string | null;
-            };
-            cartItems: components["schemas"]["CartItem"][];
-            shippingAddress: components["schemas"]["OrderShippingAddress"];
-            /**
-             * @default 0
-             * @example 0
-             */
-            taxPrice: number;
-            /**
-             * @default 0
-             * @example 0
-             */
-            shippingPrice: number;
-            /** @example 1999.98 */
-            subtotal?: number;
-            /** @example 1999.98 */
-            totalOrderPrice?: number;
-            /**
-             * @example cash
-             * @enum {string}
-             */
-            paymentMethodType?: "cash" | "card";
-            /**
-             * @default false
-             * @example false
-             */
-            isPaid: boolean;
-            /** Format: date-time */
-            paidAt?: string | null;
-            /**
-             * @default false
-             * @example false
-             */
-            isDelivered: boolean;
-            /** Format: date-time */
-            deliveredAt?: string | null;
-        };
-        AuthResponse: {
-            data?: components["schemas"]["User"];
-            /** @example eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9... */
-            token?: string;
-        };
+      };
     };
-    responses: {
-        /** @description Not authenticated */
-        Unauthorized: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                /**
-                 * @example {
-                 *       "status": "fail",
-                 *       "message": "You are not logged in. Please login to get access"
-                 *     }
-                 */
-                "application/json": components["schemas"]["ErrorResponse"];
-            };
-        };
-        /** @description Authenticated but not authorized */
-        Forbidden: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                /**
-                 * @example {
-                 *       "status": "fail",
-                 *       "message": "You are not allowed to perform this action"
-                 *     }
-                 */
-                "application/json": components["schemas"]["ErrorResponse"];
-            };
-        };
-        /** @description Resource not found */
-        NotFound: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                /**
-                 * @example {
-                 *       "status": "fail",
-                 *       "message": "No document found for this id: 64f1a2b3c4d5e6f7a8b9c0d1"
-                 *     }
-                 */
-                "application/json": components["schemas"]["ErrorResponse"];
-            };
-        };
-        /** @description Validation error */
-        ValidationError: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["ValidationErrorResponse"];
-            };
-        };
-        /** @description Validation error */
-        UnprocessableEntity: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["ValidationErrorResponse"];
-            };
-        };
-    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/coupons/{id}": {
     parameters: {
-        /** @description MongoDB document ObjectId */
-        IdParam: components["schemas"]["ObjectId"];
-        /** @description Page number */
-        PageQuery: number;
-        /** @description Results per page */
-        LimitQuery: number;
-        /** @description Sort fields — prefix with - for descending */
-        SortQuery: string;
-        /** @description Comma-separated fields to include */
-        FieldsQuery: string;
-        /** @description Full-text search keyword */
-        SearchQuery: string;
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    /** Get a coupon by ID */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Coupon document */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Coupon"];
+            };
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /** Update a coupon (admin/manager) */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            name?: string;
+            /** Format: date-time */
+            expire?: string;
+            discount?: number;
+            active?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Updated coupon */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    post?: never;
+    /** Delete a coupon (admin/manager) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Coupon deleted */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/cart": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get the current user cart */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Cart document */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @example success */
+              status?: string;
+              /** @example 2 */
+              numOfCartItems?: number;
+              data?: components["schemas"]["Cart"];
+            };
+          };
+        };
+        /** @description No cart found for this user */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    /** Add a product to the cart */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            productId: components["schemas"]["ObjectId"];
+            /** @example 2 */
+            quantity: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Updated cart */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "success",
+             *       "message": "Product added successfully to your cart",
+             *       "numOfCartItems": 3
+             *     }
+             */
+            "application/json": unknown;
+          };
+        };
+      };
+    };
+    /** Clear the entire cart */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Cart cleared */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/cart/applyCoupon": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Apply a discount coupon to the cart */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @example SUMMER10 */
+            couponName: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Coupon applied */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "success",
+             *       "coupon": "SUMMER10",
+             *       "numOfCartItems": 2
+             *     }
+             */
+            "application/json": unknown;
+          };
+        };
+        /** @description Coupon invalid or expired */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "fail",
+             *       "message": "Coupon is invalid or has expired"
+             *     }
+             */
+            "application/json": components["schemas"]["ErrorResponse"];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/cart/{productId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update a cart item quantity by product ID */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          productId: components["schemas"]["ObjectId"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @example 3 */
+            quantity: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Updated cart */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    post?: never;
+    /** Remove a cart item by product ID */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          productId: components["schemas"]["ObjectId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Updated cart after removal */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List orders — users see own, admins/managers see all */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Page number */
+          page?: components["parameters"]["PageQuery"];
+          /** @description Results per page */
+          limit?: components["parameters"]["LimitQuery"];
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Paginated order list */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PaginationMeta"] & {
+              data?: components["schemas"]["Order"][];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/orders/{cartId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a cash order from the active cart
+     * @description Uses the authenticated user's cart and the selected governorate's configured
+     *     shappingPrice. The city must belong to that governorate. Creates the order,
+     *     reserves stock, and removes the cart in one MongoDB transaction. Requires
+     *     a replica set or sharded MongoDB deployment. Retrying a consumed cart returns 404.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description The user active cart ID */
+          cartId: components["schemas"]["ObjectId"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          /**
+           * @example {
+           *       "shippingAddress": {
+           *         "phone": "+201012345678",
+           *         "city": "507f1f77bcf86cd799439011",
+           *         "governorate": "507f1f77bcf86cd799439012",
+           *         "fullName": "Ahmed Hassan",
+           *         "address": "123 Nile Street"
+           *       }
+           *     }
+           */
+          "application/json": {
+            shippingAddress: components["schemas"]["ShippingAddress"];
+          };
+        };
+      };
+      responses: {
+        /** @description Order created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @example success */
+              status?: string;
+              data?: components["schemas"]["Order"];
+            };
+          };
+        };
+        /** @description Invalid address, mismatched city/governorate, or empty cart */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ErrorResponse"];
+          };
+        };
+        401: components["responses"]["Unauthorized"];
+        /** @description The caller's role cannot create a cash order */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Cart not found, already consumed, owned by another user, or governorate not found */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ErrorResponse"];
+          };
+        };
+        /** @description Insufficient stock, invalid cart totals/quantities, changed cart, or unavailable delivery pricing */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ErrorResponse"];
+          };
+        };
+        /** @description Checkout unavailable because MongoDB does not support transactions */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ErrorResponse"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/orders/checkout-session/{cartId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create a Stripe checkout session for the active cart */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          cartId: components["schemas"]["ObjectId"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            shippingAddress: components["schemas"]["ShippingAddress"];
+          };
+        };
+      };
+      responses: {
+        /** @description Stripe checkout session URL returned */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "success",
+             *       "session": {
+             *         "url": "https://checkout.stripe.com/pay/cs_test_a1b2c3..."
+             *       }
+             *     }
+             */
+            "application/json": unknown;
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/orders/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a specific order by ID */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Order document */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Order"];
+            };
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/orders/{id}/pay": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Mark an order as paid (admin/manager) */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Order marked as paid with paidAt timestamp */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "success",
+             *       "data": {
+             *         "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
+             *         "isPaid": true,
+             *         "paidAt": "2024-08-27T14:30:00.000Z"
+             *       }
+             *     }
+             */
+            "application/json": unknown;
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/orders/{id}/deliver": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Mark an order as delivered (admin/manager) */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description MongoDB document ObjectId */
+          id: components["parameters"]["IdParam"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Order marked as delivered with deliveredAt timestamp */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            /**
+             * @example {
+             *       "status": "success",
+             *       "data": {
+             *         "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
+             *         "isDelivered": true,
+             *         "deliveredAt": "2024-08-28T10:00:00.000Z"
+             *       }
+             *     }
+             */
+            "application/json": unknown;
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+  schemas: {
+    /** @example 64f1a2b3c4d5e6f7a8b9c0d1 */
+    ObjectId: string;
+    Timestamp: {
+      /**
+       * Format: date-time
+       * @example 2024-01-15T10:30:00.000Z
+       */
+      createdAt?: string;
+      /**
+       * Format: date-time
+       * @example 2024-01-20T14:45:00.000Z
+       */
+      updatedAt?: string;
+    };
+    ErrorResponse: {
+      /**
+       * @example fail
+       * @enum {string}
+       */
+      status: "fail" | "error";
+      /** @example No document found for this id: 64f1a2b3c4d5e6f7a8b9c0d1 */
+      message: string;
+    };
+    ValidationErrorResponse: {
+      /** @example fail */
+      status: string;
+      errors: {
+        /** @example email */
+        field?: string;
+        /** @example email must be a valid email address */
+        message?: string;
+      }[];
+    };
+    PaginationMeta: {
+      /** @example 10 */
+      results?: number;
+      paginationResult?: {
+        /** @example 1 */
+        currentPage?: number;
+        /** @example 10 */
+        limit?: number;
+        /** @example 5 */
+        numberOfPages?: number;
+        /** @example 2 */
+        next?: number | null;
+        /** @example null */
+        prev?: number | null;
+      };
+    };
+    Governorate: {
+      _id: components["schemas"]["ObjectId"];
+      name: string;
+    };
+    City: {
+      _id: components["schemas"]["ObjectId"];
+      name: string;
+      government_id: components["schemas"]["ObjectId"];
+    };
+    Address: {
+      _id?: components["schemas"]["ObjectId"];
+      /** @example 123 Nile Street */
+      address?: string;
+      /** @example +201012345678 */
+      phone: string;
+      /** @example Cairo */
+      city: string;
+      /** @example Cairo Governorate */
+      governorate: string;
+      /** @example Apt 4B */
+      apartment?: string;
+      /** @example Ahmed */
+      firstName: string;
+      /** @example Hassan */
+      lastName: string;
+    };
+    Contact: components["schemas"]["Timestamp"] & {
+      _id?: components["schemas"]["ObjectId"];
+      /** @example Ahmed Hassan */
+      name: string;
+      /**
+       * Format: email
+       * @example ahmed@example.com
+       */
+      email: string;
+      /**
+       * @example order
+       * @enum {string}
+       */
+      subject: "product" | "order" | "feedback" | "partnership" | "other";
+      /** @example I need help with my recent order. */
+      message: string;
+      /**
+       * @example open
+       * @enum {string}
+       */
+      status: "open" | "closed";
+    };
+    User: components["schemas"]["Timestamp"] & {
+      _id?: components["schemas"]["ObjectId"];
+      /** @example Ahmed Hassan */
+      name: string;
+      /** @example ahmed-hassan */
+      slug?: string;
+      /**
+       * Format: email
+       * @example ahmed@example.com
+       */
+      email: string;
+      /** @example +201012345678 */
+      phone?: string | null;
+      /** @example https://cdn.example.com/users/avatar.jpg */
+      image?: string | null;
+      /**
+       * @example user
+       * @enum {string}
+       */
+      role: "user" | "manager" | "admin";
+      wishlist?: components["schemas"]["ObjectId"][];
+      addresses?: components["schemas"]["Address"][];
+    };
+    Category: components["schemas"]["Timestamp"] & {
+      _id?: components["schemas"]["ObjectId"];
+      /** @example Electronics */
+      name: string;
+      /** @example electronics */
+      slug?: string;
+      /** @example https://cdn.example.com/categories/electronics.jpg */
+      image?: string | null;
+    };
+    SubCategory: components["schemas"]["Timestamp"] & {
+      _id?: components["schemas"]["ObjectId"];
+      /** @example Smartphones */
+      name: string;
+      /** @example smartphones */
+      slug?: string;
+      category:
+        components["schemas"]["ObjectId"] | components["schemas"]["Category"];
+    };
+    Brand: components["schemas"]["Timestamp"] & {
+      _id?: components["schemas"]["ObjectId"];
+      /** @example Samsung */
+      name: string;
+      /** @example samsung */
+      slug?: string;
+      /** @example https://cdn.example.com/brands/samsung.png */
+      image?: string | null;
+    };
+    ProductImage: {
+      /** @example https://cdn.example.com/products/phone-black-front.jpg */
+      url: string;
+      /** @example cloudinary-id-123 */
+      id?: string | null;
+      /** @example Black phone front view */
+      alt?: string | null;
+    };
+    Product: components["schemas"]["Timestamp"] & {
+      _id?: components["schemas"]["ObjectId"];
+      /** @example Samsung Galaxy S24 Ultra */
+      title: string;
+      /** @example samsung-galaxy-s24-ultra */
+      slug: string;
+      /** @example The ultimate Samsung flagship with a 200MP camera. */
+      description: string;
+      imageCover: {
+        /** @example https://cdn.example.com/products/s24ultra-cover.jpg */
+        url: string;
+        id?: string | null;
+      };
+      category:
+        components["schemas"]["ObjectId"] | components["schemas"]["Category"];
+      subcategory?: (
+        components["schemas"]["ObjectId"] | components["schemas"]["SubCategory"]
+      )[];
+      brand?:
+        | (components["schemas"]["ObjectId"] | components["schemas"]["Brand"])
+        | null;
+      /** @example 4.7 */
+      ratingsAverage?: number | null;
+      /** @example 234 */
+      ratingsQuantity?: number;
+      /** @example false */
+      isFreeShipping?: boolean;
+      images?: components["schemas"]["ProductImage"][];
+      /** @example 999.99 */
+      price: number;
+      /** @example 849.99 */
+      priceAfterDiscount?: number | null;
+      /** @example 150 */
+      stock: number;
+      /** @example 48 */
+      sold?: number;
+    };
+    Review: components["schemas"]["Timestamp"] & {
+      _id?: components["schemas"]["ObjectId"];
+      /** @example Absolutely love this phone. Battery life is incredible. */
+      review: string;
+      /** @example 5 */
+      rating?: number;
+      user:
+        | components["schemas"]["ObjectId"]
+        | {
+            _id?: components["schemas"]["ObjectId"];
+            /** @example Ahmed Hassan */
+            name?: string;
+            image?: string | null;
+          };
+      product: components["schemas"]["ObjectId"];
+    };
+    CartItem: {
+      product: components["schemas"]["ObjectId"];
+      /** @example Samsung Galaxy S24 Ultra */
+      title: string;
+      /** @example https://cdn.example.com/products/s24ultra-cover.jpg */
+      image?: string | null;
+      /** @example 2 */
+      quantity: number;
+      /** @example 999.99 */
+      price: number;
+      /** @example 849.99 */
+      priceAfterDiscount?: number | null;
+      /** @example 1999.98 */
+      readonly subtotal?: number;
+    };
+    Cart: components["schemas"]["Timestamp"] & {
+      _id?: components["schemas"]["ObjectId"];
+      user?: components["schemas"]["ObjectId"];
+      items?: components["schemas"]["CartItem"][];
+      /** @example 1999.98 */
+      subtotal?: number;
+      /** @example 200 */
+      discount?: number;
+      /** @example 1799.98 */
+      totalPriceAfterDiscount?: number;
+      /** @example SUMMER10 */
+      coupon?: string | null;
+      /** @example 10 */
+      couponValue?: number | null;
+    };
+    Coupon: components["schemas"]["Timestamp"] & {
+      _id?: components["schemas"]["ObjectId"];
+      /** @example SUMMER10 */
+      name: string;
+      /**
+       * Format: date-time
+       * @example 2025-12-31T23:59:59.000Z
+       */
+      expire: string;
+      /** @example 10 */
+      discount: number;
+      /**
+       * @default true
+       * @example true
+       */
+      active: boolean;
+    };
+    ShippingAddress: {
+      /** @example 123 Nile Street */
+      address: string;
+      /** @example +201012345678 */
+      phone: string;
+      city: components["schemas"]["ObjectId"];
+      governorate: components["schemas"]["ObjectId"];
+      /** @example Apt 4B */
+      apartment?: string | null;
+      /** @example Ahmed Hassan */
+      fullName: string;
+      /** @default false */
+      isDefault: boolean;
+    };
+    /** @description Address snapshot with populated city and governorate references. */
+    OrderShippingAddress: {
+      address?: string;
+      apartment?: string;
+      fullName?: string;
+      phone?: string;
+      isDefault?: boolean;
+      city?: {
+        _id?: components["schemas"]["ObjectId"];
+        name?: string;
+      };
+      governorate?: {
+        _id?: components["schemas"]["ObjectId"];
+        name?: string;
+      };
+    };
+    Order: components["schemas"]["Timestamp"] & {
+      _id?: components["schemas"]["ObjectId"];
+      /** @example A1B2C3D4E5 */
+      publicId?: string;
+      user:
+        | components["schemas"]["ObjectId"]
+        | {
+            _id?: components["schemas"]["ObjectId"];
+            name?: string;
+            email?: string;
+            phone?: string | null;
+          };
+      cartItems: components["schemas"]["CartItem"][];
+      shippingAddress: components["schemas"]["OrderShippingAddress"];
+      /**
+       * @default 0
+       * @example 0
+       */
+      taxPrice: number;
+      /**
+       * @default 0
+       * @example 0
+       */
+      shippingPrice: number;
+      /** @example 1999.98 */
+      subtotal?: number;
+      /** @example 1999.98 */
+      totalOrderPrice?: number;
+      /**
+       * @example cash
+       * @enum {string}
+       */
+      paymentMethodType?: "cash" | "card";
+      /**
+       * @default false
+       * @example false
+       */
+      isPaid: boolean;
+      /** Format: date-time */
+      paidAt?: string | null;
+      /**
+       * @default false
+       * @example false
+       */
+      isDelivered: boolean;
+      /** Format: date-time */
+      deliveredAt?: string | null;
+    };
+    AuthResponse: {
+      data?: components["schemas"]["User"];
+      /** @example eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9... */
+      token?: string;
+    };
+  };
+  responses: {
+    /** @description Not authenticated */
+    Unauthorized: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        /**
+         * @example {
+         *       "status": "fail",
+         *       "message": "You are not logged in. Please login to get access"
+         *     }
+         */
+        "application/json": components["schemas"]["ErrorResponse"];
+      };
+    };
+    /** @description Authenticated but not authorized */
+    Forbidden: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        /**
+         * @example {
+         *       "status": "fail",
+         *       "message": "You are not allowed to perform this action"
+         *     }
+         */
+        "application/json": components["schemas"]["ErrorResponse"];
+      };
+    };
+    /** @description Resource not found */
+    NotFound: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        /**
+         * @example {
+         *       "status": "fail",
+         *       "message": "No document found for this id: 64f1a2b3c4d5e6f7a8b9c0d1"
+         *     }
+         */
+        "application/json": components["schemas"]["ErrorResponse"];
+      };
+    };
+    /** @description Validation error */
+    ValidationError: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["ValidationErrorResponse"];
+      };
+    };
+    /** @description Validation error */
+    UnprocessableEntity: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["ValidationErrorResponse"];
+      };
+    };
+  };
+  parameters: {
+    /** @description MongoDB document ObjectId */
+    IdParam: components["schemas"]["ObjectId"];
+    /** @description Page number */
+    PageQuery: number;
+    /** @description Results per page */
+    LimitQuery: number;
+    /** @description Sort fields — prefix with - for descending */
+    SortQuery: string;
+    /** @description Comma-separated fields to include */
+    FieldsQuery: string;
+    /** @description Full-text search keyword */
+    SearchQuery: string;
+  };
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type $defs = Record<string, never>;
 export type operations = Record<string, never>;

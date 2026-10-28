@@ -53,5 +53,6 @@ export const demoOrdersSchema = z.array(demoOrderSchema).max(50);
 export type ContactDetails = z.infer<typeof contactSchema>;
 export type ShippingAddress = z.infer<typeof addressSchema>;
 export type SavedAddress = z.infer<typeof savedAddressSchema>;
+export type AddressBookEntry = z.infer<typeof addressBookEntrySchema>;
 export type AccountDetails = z.infer<typeof accountSchema>;
 export type DemoOrder = z.infer<typeof demoOrderSchema>;

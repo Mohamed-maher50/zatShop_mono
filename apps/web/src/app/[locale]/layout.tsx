@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { Noto_Kufi_Arabic, Manrope } from "next/font/google";
 import { notFound } from "next/navigation";
 import { CartProvider } from "@/features/cart";
+import { ReactQueryProvider } from "@/providers/ReactQueryProvider";
 import { routing } from "@/i18n/routing";
 
 const arabic = Noto_Kufi_Arabic({
@@ -42,7 +43,9 @@ export default async function LocaleLayout({
     >
       <body className="bg-background">
         <NextIntlClientProvider>
-          <CartProvider>{children}</CartProvider>
+          <ReactQueryProvider>
+            <CartProvider>{children}</CartProvider>
+          </ReactQueryProvider>
         </NextIntlClientProvider>
       </body>
     </html>

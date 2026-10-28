@@ -221,6 +221,7 @@
       "apartment": "الشقة / الطابق (اختياري)",
       "city": "المدينة",
       "governorate": "المحافظة",
+      "selectGovernorateFirst": "اختر المحافظة أولاً",
       "postalCode": "الرمز البريدي (اختياري)",
       "country": "الدولة",
       "countryName": "مصر",
