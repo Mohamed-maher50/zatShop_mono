@@ -16,17 +16,20 @@ import {
 import { validate } from "../middlewares/requestValidation.js";
 
 const governmentRoute = express.Router();
+governmentRoute.route("/").get(getGovernments);
+governmentRoute
+  .route("/:id")
+  .get(validate({ params: governmentParamsSchema }), getGovernment);
+
 governmentRoute.use(
   authController.auth,
   authController.allowedTo("admin", "manager"),
 );
 governmentRoute
   .route("/")
-  .get(getGovernments)
   .post(validate({ body: createGovernmentSchema }), createGovernment);
 governmentRoute
   .route("/:id")
-  .get(validate({ params: governmentParamsSchema }), getGovernment)
   .delete(validate({ params: governmentParamsSchema }), deleteGovernment)
   .put(
     validate({

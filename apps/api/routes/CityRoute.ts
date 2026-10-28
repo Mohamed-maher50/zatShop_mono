@@ -17,17 +17,18 @@ import {
 } from "../schemas/city/city-request.schema.js";
 
 const citiesRoute = express.Router();
+citiesRoute.route("/").get(getCitys);
+citiesRoute.route("/:id").get(validate({ params: cityParamsSchema }), getCity);
+
 citiesRoute.use(
   authController.auth,
   authController.allowedTo("admin", "manager"),
 );
 citiesRoute
   .route("/")
-  .get(getCitys)
   .post(validate({ body: createCityRequestSchema }), createCity);
 citiesRoute
   .route("/:id")
-  .get(validate({ params: cityParamsSchema }), getCity)
   .delete(validate({ params: cityParamsSchema }), deleteCity)
   .put(
     validate({ body: updateCityRequestSchema, params: cityParamsSchema }),
