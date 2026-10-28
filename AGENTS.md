@@ -14,6 +14,7 @@ work being done; do not load every reference pre-emptively.
 | Start work that changes a module, feature, or app                                    | [module branch workflow](.agents/references/module-branches.md)                |
 | Change a form, server action, request payload, webhook payload, or domain input type | [validation and actions](.agents/references/validation-and-actions.md)         |
 | Change next-intl, message keys, locale files, or API/UI shared copy                  | [localization](.agents/references/localization.md)                             |
+| Create or change a client form, including search and filter inputs                   | [React Hook Form](.agents/references/react-hook-form.md)                       |
 | Move legacy code or complete verification                                            | [migration and verification](.agents/references/migration-and-verification.md) |
 | Diagnose any technical issue or integration failure                                  | [systematic debugging](.agents/skills/systematic-debugging/SKILL.md)           |
 | Write or change code that defines behavior, interfaces, or module structure          | [codebase design](.agents/skills/codebase-design/SKILL.md)                     |

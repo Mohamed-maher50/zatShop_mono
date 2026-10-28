@@ -1,78 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Form } from "@/components/ui/form";
-import { useAccount } from "../hooks/use-account";
-import { addressBookEntrySchema } from "../schemas/account.schema";
-import type { AddressBookEntry, SavedAddress } from "../schemas/account.schema";
+import { useAddressBookForm } from "../hooks/use-address-book-form";
 import { AddressFields } from "./account-fields";
 import { AddressCard } from "./address-card";
 
-function getAddressBookEntry(address?: SavedAddress): AddressBookEntry {
-  return {
-    label: address?.label ?? "",
-    address: address?.address ?? "",
-    apartment: address?.apartment ?? "",
-    city: address?.city ?? "",
-    governorate: address?.governorate ?? "",
-    postalCode: address?.postalCode ?? "",
-  };
-}
-
 export function AddressBook() {
   const t = useTranslations("account.addressBook");
-  const account = useAccount();
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
-  const [makeDefault, setMakeDefault] = useState(false);
-  const [message, setMessage] = useState("");
-  const editing = account.addresses.find((item) => item.id === editingId);
-  const form = useForm<AddressBookEntry>({
-    resolver: zodResolver(addressBookEntrySchema),
-    defaultValues: getAddressBookEntry(),
-  });
-
-  function save(values: AddressBookEntry) {
-    const address = {
-      address: values.address,
-      apartment: values.apartment,
-      city: values.city,
-      governorate: values.governorate,
-      postalCode: values.postalCode,
-    };
-    const persisted = account.saveAddress(address, {
-      id: editingId ?? undefined,
-      label: values.label,
-      makeDefault,
-    });
-    form.reset(getAddressBookEntry());
-    setEditingId(null);
-    setOpen(false);
-    setMessage(persisted ? t("saveSuccess") : t("saveSessionOnly"));
-  }
-
-  function startCreating() {
-    setEditingId(null);
-    setMakeDefault(false);
-    form.reset(getAddressBookEntry());
-    setOpen(true);
-  }
-
-  function startEditing(id: string) {
-    const address = account.addresses.find((item) => item.id === id);
-    if (!address) return;
-
-    setEditingId(id);
-    setMakeDefault(id === account.defaultAddressId);
-    form.reset(getAddressBookEntry(address));
-    setOpen(true);
-  }
+  const addressBook = useAddressBookForm();
+  const { account, editing, form } = addressBook;
 
   return (
     <section className="space-y-6 border p-6 sm:p-8">
@@ -87,7 +27,7 @@ export function AddressBook() {
           type="button"
           variant="outline"
           className="rounded-none text-xs"
-          onClick={startCreating}
+          onClick={addressBook.startCreating}
         >
           {t("addAddress")}
         </Button>
@@ -98,9 +38,9 @@ export function AddressBook() {
             key={item.id}
             address={item}
             isDefault={item.id === account.defaultAddressId}
-            onEdit={startEditing}
+            onEdit={addressBook.startEditing}
             onMakeDefault={(id) =>
-              setMessage(
+              addressBook.setMessage(
                 account.setDefaultAddress(id)
                   ? t("defaultSuccess")
                   : t("defaultSessionOnly"),
@@ -109,10 +49,10 @@ export function AddressBook() {
           />
         ))}
       </div>
-      {(open || account.addresses.length === 0) && (
+      {(addressBook.open || account.addresses.length === 0) && (
         <Form {...form}>
           <form
-            onSubmit={form.handleSubmit(save)}
+            onSubmit={form.handleSubmit(addressBook.save)}
             noValidate
             className="border-t pt-6"
           >
@@ -150,9 +90,13 @@ export function AddressBook() {
             />
             <label className="mt-5 flex items-center gap-3 text-xs">
               <Checkbox
-                checked={makeDefault || account.addresses.length === 0}
+                checked={
+                  addressBook.makeDefault || account.addresses.length === 0
+                }
                 disabled={account.addresses.length === 0}
-                onCheckedChange={(checked) => setMakeDefault(checked === true)}
+                onCheckedChange={(checked) =>
+                  addressBook.setMakeDefault(checked === true)
+                }
               />
               {t("useAsDefault")}
             </label>
@@ -170,11 +114,7 @@ export function AddressBook() {
                   type="button"
                   variant="outline"
                   className="rounded-none text-xs"
-                  onClick={() => {
-                    setOpen(false);
-                    setEditingId(null);
-                    form.reset(getAddressBookEntry());
-                  }}
+                  onClick={addressBook.cancel}
                 >
                   {t("cancel")}
                 </Button>
@@ -183,9 +123,9 @@ export function AddressBook() {
           </form>
         </Form>
       )}
-      {message && (
+      {addressBook.message && (
         <p role="status" className="bg-muted p-4 text-xs leading-6">
-          {message}
+          {addressBook.message}
         </p>
       )}
     </section>
