@@ -391,7 +391,7 @@ export function AddressBookFields({ form }: AddressBookFieldsProps) {
                 }}
               >
                 <FormControl>
-                  <SelectTrigger className="h-11 w-full rounded-none">
+                  <SelectTrigger className="h-11 w-full rounded-none border-border bg-background shadow-none">
                     <SelectValue placeholder={t("governorate")} />
                   </SelectTrigger>
                 </FormControl>
@@ -421,7 +421,7 @@ export function AddressBookFields({ form }: AddressBookFieldsProps) {
                 disabled={!governorateId || cities.isPending}
               >
                 <FormControl>
-                  <SelectTrigger className="h-11 w-full rounded-none data-[disabled]:border-dashed data-[disabled]:bg-muted data-[disabled]:opacity-100">
+                  <SelectTrigger className="h-11 w-full rounded-none border-border bg-background shadow-none data-[disabled]:border-dashed data-[disabled]:bg-muted data-[disabled]:opacity-100">
                     <SelectValue
                       placeholder={
                         governorateId ? t("city") : t("selectGovernorateFirst")
