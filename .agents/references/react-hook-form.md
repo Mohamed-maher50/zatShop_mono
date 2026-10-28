@@ -13,8 +13,8 @@ account settings, authentication, checkout, contact, search, and filters.
 - Put state transitions, initial values, submit behavior, resets, and external
   navigation in a feature-local hook named `use<Feature>Form`.
 - Keep the view/component focused on presentation: render `Form`,
-  `FormField`, `FormControl`, and `FormMessage`, then delegate submission to
-  the hook's returned form object.
+  `FormField`, `FormControl`, `FormLabel`, and `FormMessage`, then delegate
+  submission to the hook's returned form object.
 - Use `form.reset(values)` when an editor changes record or opens a new form.
 - Use `form.handleSubmit(onSubmit)` on the HTML `<form>` element. The element
   remains necessary for accessibility and keyboard submission; it is not a
@@ -43,9 +43,10 @@ return { form, onSubmit: form.handleSubmit(submit), reset: form.reset };
 
 ## UI rules
 
-- Use `FormField` for controlled shadcn controls and `FormMessage` for the
-  associated validation message.
-- Mark invalid field containers with `data-invalid` and controls with
-  `aria-invalid` when using lower-level field primitives.
+- Use `FormField`, `FormControl`, `FormLabel`, and `FormMessage` for controls
+  managed by React Hook Form.
+- Use `Field`, `FieldGroup`, and `FieldLabel` for layout. Use `FieldError` for
+  aggregated or lower-level errors. Mark invalid `Field` containers with
+  `data-invalid` and their controls with `aria-invalid`.
 - Keep a form hook within its feature; do not create one global hook that
   collects unrelated business rules.

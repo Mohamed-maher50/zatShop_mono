@@ -4,7 +4,14 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Form } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { useAddressBookForm } from "../hooks/use-address-book-form";
 import { AddressFields } from "./account-fields";
 import { AddressCard } from "./address-card";
@@ -59,30 +66,25 @@ export function AddressBook() {
             <h3 className="mb-5 text-sm font-medium">
               {editing ? t("editAddress") : t("addDeliveryAddress")}
             </h3>
-            <label className="mb-5 block text-xs">
-              {t("addressName")}
-              <Input
-                {...form.register("label")}
-                placeholder={t("addressNamePlaceholder")}
-                maxLength={40}
-                required
-                aria-invalid={!!form.formState.errors.label}
-                aria-describedby={
-                  form.formState.errors.label
-                    ? "address-label-error"
-                    : undefined
-                }
-                className="mt-2 rounded-none"
-              />
-              {form.formState.errors.label && (
-                <span
-                  id="address-label-error"
-                  className="mt-2 block text-destructive"
-                >
-                  {t("invalidAddressName")}
-                </span>
+            <FormField
+              control={form.control}
+              name="label"
+              render={({ field }) => (
+                <FormItem className="mb-5">
+                  <FormLabel>{t("addressName")}</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      placeholder={t("addressNamePlaceholder")}
+                      maxLength={40}
+                      required
+                      className="rounded-none"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
               )}
-            </label>
+            />
             <AddressFields
               values={editing}
               invalidFields={Object.keys(form.formState.errors)}

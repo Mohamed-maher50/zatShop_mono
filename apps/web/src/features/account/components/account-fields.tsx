@@ -1,4 +1,10 @@
 import { Input } from "@/components/ui/input";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { useTranslations } from "next-intl";
 import type { UseFormRegister } from "react-hook-form";
 import type {
@@ -89,11 +95,14 @@ export function ContactFields({ values, errors = {} }: AccountFieldsProps) {
   const t = useTranslations("account.fields");
 
   return (
-    <div className="grid gap-5 sm:grid-cols-2">
+    <FieldGroup className="grid gap-5 sm:grid-cols-2">
       {contactFields.map((field) => (
-        <label key={field.name} className="grid gap-2 text-xs">
-          {t(field.label)}
+        <Field key={field.name} className="text-xs">
+          <FieldLabel htmlFor={`contact-${field.name}`}>
+            {t(field.label)}
+          </FieldLabel>
           <Input
+            id={`contact-${field.name}`}
             name={field.name}
             type={field.type}
             autoComplete={field.autoComplete}
@@ -107,16 +116,13 @@ export function ContactFields({ values, errors = {} }: AccountFieldsProps) {
             className="h-11 rounded-none border-border shadow-none"
           />
           {errors[field.name] && (
-            <span
-              id={`error-${field.name}`}
-              className="text-[11px] text-destructive"
-            >
+            <FieldError>
               {t("invalidField", { field: t(field.label) })}
-            </span>
+            </FieldError>
           )}
-        </label>
+        </Field>
       ))}
-    </div>
+    </FieldGroup>
   );
 }
 export function AddressFields({
@@ -128,11 +134,20 @@ export function AddressFields({
   const t = useTranslations("account.fields");
 
   return (
-    <div className="grid gap-5 sm:grid-cols-2">
+    <FieldGroup className="grid gap-5 sm:grid-cols-2">
       {addressFields.map((field) => (
-        <label key={field.name} className="grid gap-2 text-xs">
-          {t(field.label)}
+        <Field
+          key={field.name}
+          className="text-xs"
+          data-invalid={
+            !!errors[field.name] || invalidFields?.includes(field.name)
+          }
+        >
+          <FieldLabel htmlFor={`address-${field.name}`}>
+            {t(field.label)}
+          </FieldLabel>
           <Input
+            id={`address-${field.name}`}
             name={field.name}
             {...register?.(field.name)}
             autoComplete={field.autoComplete}
@@ -150,24 +165,22 @@ export function AddressFields({
             className="h-11 rounded-none border-border shadow-none"
           />
           {(errors[field.name] || invalidFields?.includes(field.name)) && (
-            <span
-              id={`error-${field.name}`}
-              className="text-[11px] text-destructive"
-            >
+            <FieldError>
               {t("invalidField", { field: t(field.label) })}
-            </span>
+            </FieldError>
           )}
-        </label>
+        </Field>
       ))}
-      <label className="grid gap-2 text-xs">
-        {t("country")}
+      <Field className="text-xs">
+        <FieldLabel htmlFor="address-country">{t("country")}</FieldLabel>
         <Input
+          id="address-country"
           value={t("countryName")}
           autoComplete="country-name"
           readOnly
           className="h-11 rounded-none border-border bg-muted shadow-none"
         />
-      </label>
-    </div>
+      </Field>
+    </FieldGroup>
   );
 }
