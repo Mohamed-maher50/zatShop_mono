@@ -18,8 +18,21 @@ import { AddressCard } from "./address-card";
 
 export function AddressBook() {
   const t = useTranslations("account.addressBook");
-  const addressBook = useAddressBookForm();
-  const { account, editing, form } = addressBook;
+  const {
+    account,
+    cancel,
+    editing,
+    form,
+    makeDefault,
+    message,
+    open,
+    save,
+    setEditor,
+    setMakeDefault,
+    setMessage,
+    startCreating,
+    startEditing,
+  } = useAddressBookForm();
 
   return (
     <section className="space-y-6 border p-6 sm:p-8">
@@ -34,7 +47,7 @@ export function AddressBook() {
           type="button"
           variant="outline"
           className="rounded-none text-xs"
-          onClick={addressBook.startCreating}
+          onClick={startCreating}
         >
           {t("addAddress")}
         </Button>
@@ -45,9 +58,9 @@ export function AddressBook() {
             key={item.id}
             address={item}
             isDefault={item.id === account.defaultAddressId}
-            onEdit={addressBook.startEditing}
+            onEdit={startEditing}
             onMakeDefault={(id) =>
-              addressBook.setMessage(
+              setMessage(
                 account.setDefaultAddress(id)
                   ? t("defaultSuccess")
                   : t("defaultSessionOnly"),
@@ -56,10 +69,11 @@ export function AddressBook() {
           />
         ))}
       </div>
-      {(addressBook.open || account.addresses.length === 0) && (
+      {(open || account.addresses.length === 0) && (
         <Form {...form}>
           <form
-            onSubmit={form.handleSubmit(addressBook.save)}
+            ref={setEditor}
+            onSubmit={form.handleSubmit(save)}
             noValidate
             className="border-t pt-6"
           >
@@ -92,13 +106,9 @@ export function AddressBook() {
             />
             <label className="mt-5 flex items-center gap-3 text-xs">
               <Checkbox
-                checked={
-                  addressBook.makeDefault || account.addresses.length === 0
-                }
+                checked={makeDefault || account.addresses.length === 0}
                 disabled={account.addresses.length === 0}
-                onCheckedChange={(checked) =>
-                  addressBook.setMakeDefault(checked === true)
-                }
+                onCheckedChange={(checked) => setMakeDefault(checked === true)}
               />
               {t("useAsDefault")}
             </label>
@@ -116,7 +126,7 @@ export function AddressBook() {
                   type="button"
                   variant="outline"
                   className="rounded-none text-xs"
-                  onClick={addressBook.cancel}
+                  onClick={cancel}
                 >
                   {t("cancel")}
                 </Button>
@@ -125,9 +135,9 @@ export function AddressBook() {
           </form>
         </Form>
       )}
-      {addressBook.message && (
+      {message && (
         <p role="status" className="bg-muted p-4 text-xs leading-6">
-          {addressBook.message}
+          {message}
         </p>
       )}
     </section>

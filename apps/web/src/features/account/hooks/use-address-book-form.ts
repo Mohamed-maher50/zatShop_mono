@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
@@ -26,12 +26,22 @@ export function useAddressBookForm() {
   const [open, setOpen] = useState(false);
   const [makeDefault, setMakeDefault] = useState(false);
   const [message, setMessage] = useState("");
+  const [editor, setEditor] = useState<HTMLFormElement | null>(null);
   const form = useForm<AddressBookEntry>({
     resolver: zodResolver(addressBookEntrySchema),
     defaultValues: getAddressBookEntry(),
   });
 
   const editing = account.addresses.find((item) => item.id === editingId);
+
+  useEffect(() => {
+    if (!open || !editor) return;
+
+    editor.scrollIntoView({ behavior: "smooth", block: "start" });
+    editor.querySelector<HTMLInputElement>("input")?.focus({
+      preventScroll: true,
+    });
+  }, [editor, open]);
 
   function save(values: AddressBookEntry) {
     const persisted = account.saveAddress(
@@ -83,6 +93,7 @@ export function useAddressBookForm() {
     save,
     setMakeDefault,
     setMessage,
+    setEditor,
     startCreating,
     startEditing,
   };
