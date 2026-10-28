@@ -213,6 +213,7 @@
   },
   "account": {
     "fields": {
+      "fullName": "الاسم بالكامل",
       "firstName": "الاسم الأول",
       "lastName": "اسم العائلة",
       "emailAddress": "البريد الإلكتروني",

@@ -1,13 +1,34 @@
+"use client";
+
 import { Input } from "@/components/ui/input";
 import { apiQuery } from "@/lib/api.lib";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useTranslations } from "next-intl";
-import type { UseFormRegister } from "react-hook-form";
+import {
+  useWatch,
+  type UseFormRegister,
+  type UseFormReturn,
+} from "react-hook-form";
 import type {
   AddressBookEntry,
   ContactDetails,
@@ -18,10 +39,15 @@ interface AccountFieldsProps {
   values?: Partial<ContactDetails & ShippingAddress>;
   errors?: Record<string, string[] | undefined>;
   invalidFields?: readonly string[];
-  register?: UseFormRegister<AddressBookEntry>;
+  register?: UseFormRegister<LegacyAddressForm>;
   governorateValue?: string;
   onGovernorateChange?: (value: string) => void;
 }
+
+type LegacyAddressForm = Pick<
+  ShippingAddress,
+  "address" | "apartment" | "city" | "governorate" | "postalCode"
+>;
 const contactFields = [
   {
     name: "firstName",
@@ -243,6 +269,203 @@ export function AddressFields({
           className="h-11 rounded-none border-border bg-muted shadow-none"
         />
       </Field>
+    </FieldGroup>
+  );
+}
+
+interface AddressBookFieldsProps {
+  form: UseFormReturn<AddressBookEntry>;
+}
+
+export function AddressBookFields({ form }: AddressBookFieldsProps) {
+  const t = useTranslations("account.fields");
+  const tBook = useTranslations("account.addressBook");
+  const governorateId = useWatch({
+    control: form.control,
+    name: "governorate",
+  });
+  const governorates = apiQuery.useQuery("get", "/governments");
+  const cities = apiQuery.useQuery(
+    "get",
+    "/cities",
+    { params: { query: { government_id: governorateId } } },
+    { enabled: Boolean(governorateId) },
+  );
+
+  return (
+    <FieldGroup className="grid gap-5 sm:grid-cols-2">
+      <FormField
+        control={form.control}
+        name="fullName"
+        render={({ field }) => (
+          <Field className="text-xs">
+            <FormItem>
+              <FormLabel>{t("fullName")}</FormLabel>
+              <FormControl>
+                <Input
+                  {...field}
+                  autoComplete="name"
+                  maxLength={200}
+                  className="h-11 rounded-none border-border shadow-none"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </Field>
+        )}
+      />
+      <FormField
+        control={form.control}
+        name="phone"
+        render={({ field }) => (
+          <Field className="text-xs">
+            <FormItem>
+              <FormLabel>{t("phoneNumber")}</FormLabel>
+              <FormControl>
+                <Input
+                  {...field}
+                  autoComplete="tel"
+                  inputMode="tel"
+                  maxLength={20}
+                  className="h-11 rounded-none border-border shadow-none"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </Field>
+        )}
+      />
+      <FormField
+        control={form.control}
+        name="address"
+        render={({ field }) => (
+          <Field className="text-xs sm:col-span-2">
+            <FormItem>
+              <FormLabel>{t("streetAddress")}</FormLabel>
+              <FormControl>
+                <Input
+                  {...field}
+                  autoComplete="address-line1"
+                  maxLength={300}
+                  className="h-11 rounded-none border-border shadow-none"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </Field>
+        )}
+      />
+      <FormField
+        control={form.control}
+        name="apartment"
+        render={({ field }) => (
+          <Field className="text-xs">
+            <FormItem>
+              <FormLabel>{t("apartment")}</FormLabel>
+              <FormControl>
+                <Input
+                  {...field}
+                  value={field.value ?? ""}
+                  autoComplete="address-line2"
+                  maxLength={100}
+                  className="h-11 rounded-none border-border shadow-none"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </Field>
+        )}
+      />
+      <FormField
+        control={form.control}
+        name="governorate"
+        render={({ field }) => (
+          <Field className="text-xs">
+            <FormItem>
+              <FormLabel>{t("governorate")}</FormLabel>
+              <Select
+                value={field.value}
+                onValueChange={(value) => {
+                  field.onChange(value);
+                  form.setValue("city", "", { shouldDirty: true });
+                }}
+              >
+                <FormControl>
+                  <SelectTrigger className="h-11 min-h-11 w-full rounded-none border-border bg-background px-3 py-1 text-base shadow-none md:text-sm">
+                    <SelectValue placeholder={t("governorate")} />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {governorates.data?.data?.map((item) => (
+                    <SelectItem key={item._id} value={item._id}>
+                      {item.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          </Field>
+        )}
+      />
+      <FormField
+        control={form.control}
+        name="city"
+        render={({ field }) => (
+          <Field className="text-xs" data-disabled={!governorateId}>
+            <FormItem>
+              <FormLabel>{t("city")}</FormLabel>
+              <Select
+                value={field.value}
+                onValueChange={field.onChange}
+                disabled={!governorateId || cities.isPending}
+              >
+                <FormControl>
+                  <SelectTrigger className="h-11 min-h-11 w-full rounded-none border-border bg-background px-3 py-1 text-base shadow-none md:text-sm data-[disabled]:border-dashed data-[disabled]:bg-muted data-[disabled]:opacity-100">
+                    <SelectValue
+                      placeholder={
+                        governorateId ? t("city") : t("selectGovernorateFirst")
+                      }
+                    />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {cities.data?.data?.map((item) => (
+                    <SelectItem key={item._id} value={item._id}>
+                      {item.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {!governorateId && (
+                <p className="text-xs text-muted-foreground">
+                  {t("selectGovernorateFirst")}
+                </p>
+              )}
+              <FormMessage />
+            </FormItem>
+          </Field>
+        )}
+      />
+      <FormField
+        control={form.control}
+        name="isDefault"
+        render={({ field }) => (
+          <Field className="text-xs sm:col-span-2" orientation="horizontal">
+            <FormItem className="flex items-center gap-3 space-y-0">
+              <FormControl>
+                <Checkbox
+                  checked={field.value === true}
+                  onCheckedChange={field.onChange}
+                />
+              </FormControl>
+              <FormLabel className="font-normal">
+                {tBook("useAsDefault")}
+              </FormLabel>
+            </FormItem>
+          </Field>
+        )}
+      />
     </FieldGroup>
   );
 }

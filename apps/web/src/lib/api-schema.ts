@@ -2015,12 +2015,12 @@ export interface paths {
           /**
            * @example {
            *       "phone": "+201012345678",
-           *       "city": "Cairo",
-           *       "governorate": "Cairo Governorate",
-           *       "firstName": "Ahmed",
-           *       "lastName": "Hassan",
+           *       "city": "507f1f77bcf86cd799439011",
+           *       "governorate": "507f1f77bcf86cd799439010",
+           *       "fullName": "Ahmed Hassan",
            *       "address": "123 Nile Street",
-           *       "apartment": "Apt 4B"
+           *       "apartment": "Apt 4B",
+           *       "isDefault": true
            *     }
            */
           "application/json": components["schemas"]["Address"];
@@ -2041,10 +2041,9 @@ export interface paths {
              *         {
              *           "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
              *           "phone": "+201012345678",
-             *           "city": "Cairo",
-             *           "governorate": "Cairo Governorate",
-             *           "firstName": "Ahmed",
-             *           "lastName": "Hassan"
+             *           "city": "507f1f77bcf86cd799439011",
+             *           "governorate": "507f1f77bcf86cd799439010",
+             *           "fullName": "Ahmed Hassan"
              *         }
              *       ]
              *     }
@@ -2103,11 +2102,11 @@ export interface paths {
           "application/json": {
             address?: string;
             phone?: string;
-            city?: string;
-            governorate?: string;
+            city?: components["schemas"]["ObjectId"];
+            governorate?: components["schemas"]["ObjectId"];
             apartment?: string;
-            firstName?: string;
-            lastName?: string;
+            fullName?: string;
+            isDefault?: boolean;
           };
         };
       };
@@ -3187,19 +3186,17 @@ export interface components {
     Address: {
       _id?: components["schemas"]["ObjectId"];
       /** @example 123 Nile Street */
-      address?: string;
+      address: string;
       /** @example +201012345678 */
       phone: string;
-      /** @example Cairo */
-      city: string;
-      /** @example Cairo Governorate */
-      governorate: string;
+      city: components["schemas"]["ObjectId"];
+      governorate: components["schemas"]["ObjectId"];
       /** @example Apt 4B */
       apartment?: string;
-      /** @example Ahmed */
-      firstName: string;
-      /** @example Hassan */
-      lastName: string;
+      /** @example Ahmed Hassan */
+      fullName: string;
+      /** @default false */
+      isDefault: boolean;
     };
     Contact: components["schemas"]["Timestamp"] & {
       _id?: components["schemas"]["ObjectId"];

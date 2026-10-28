@@ -1,20 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form } from "@/components/ui/form";
 import { useAddressBookForm } from "../hooks/use-address-book-form";
-import { AddressFields } from "./account-fields";
+import { AddressBookFields } from "./account-fields";
 import { AddressCard } from "./address-card";
 
 export function AddressBook() {
@@ -24,17 +14,14 @@ export function AddressBook() {
     cancel,
     editing,
     form,
-    makeDefault,
     message,
     open,
     save,
     setEditor,
-    setMakeDefault,
     setMessage,
     startCreating,
     startEditing,
   } = useAddressBookForm();
-  const governorate = useWatch({ control: form.control, name: "governorate" });
 
   return (
     <section className="space-y-6 border p-6 sm:p-8">
@@ -59,7 +46,7 @@ export function AddressBook() {
           <AddressCard
             key={item.id}
             address={item}
-            isDefault={item.id === account.defaultAddressId}
+            isDefault={item.isDefault === true}
             onEdit={startEditing}
             onMakeDefault={(id) =>
               setMessage(
@@ -82,48 +69,7 @@ export function AddressBook() {
               <h3 className="mb-5 text-sm font-medium">
                 {editing ? t("editAddress") : t("addDeliveryAddress")}
               </h3>
-              <FormField
-                control={form.control}
-                name="label"
-                render={({ field }) => (
-                  <FormItem className="mb-5">
-                    <FormLabel>{t("addressName")}</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder={t("addressNamePlaceholder")}
-                        maxLength={40}
-                        required
-                        className="rounded-none"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <AddressFields
-                values={editing}
-                invalidFields={Object.keys(form.formState.errors)}
-                register={form.register}
-                governorateValue={governorate}
-                onGovernorateChange={(value) => {
-                  form.setValue("governorate", value, { shouldValidate: true });
-                  form.setValue("city", "", {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                }}
-              />
-              <label className="mt-5 flex items-center gap-3 text-xs">
-                <Checkbox
-                  checked={makeDefault || account.addresses.length === 0}
-                  disabled={account.addresses.length === 0}
-                  onCheckedChange={(checked) =>
-                    setMakeDefault(checked === true)
-                  }
-                />
-                {t("useAsDefault")}
-              </label>
+              <AddressBookFields form={form} />
               {Object.keys(form.formState.errors).length > 0 && (
                 <p role="alert" className="mt-4 text-xs text-destructive">
                   {t("validationError")}

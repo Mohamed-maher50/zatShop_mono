@@ -90,3 +90,29 @@ test("the first new address becomes default and empty books do not resurrect old
     null,
   );
 });
+
+test("saved addresses retain the backend location identifiers and delivery contact", () => {
+  const result = saveBookAddress(
+    { details: null, address: null },
+    {
+      address: "12 Example Street",
+      apartment: "Floor 2",
+      city: "507f1f77bcf86cd799439011",
+      governorate: "507f1f77bcf86cd799439010",
+      postalCode: "",
+    },
+    {
+      id: "api-address",
+      label: "Ahmed Hassan",
+      fullName: "Ahmed Hassan",
+      isDefault: true,
+      phone: "+201012345678",
+    },
+  );
+
+  assert.equal(result.addresses?.[0]?.fullName, "Ahmed Hassan");
+  assert.equal(result.addresses?.[0]?.phone, "+201012345678");
+  assert.equal(result.addresses?.[0]?.governorate, "507f1f77bcf86cd799439010");
+  assert.equal(result.addresses?.[0]?.city, "507f1f77bcf86cd799439011");
+  assert.equal(result.defaultAddressId, "api-address");
+});

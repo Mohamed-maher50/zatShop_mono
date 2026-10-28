@@ -34,7 +34,14 @@ export function useAccount() {
   const { addresses, defaultAddress } = getAddressBook(account.value);
   function saveAddress(
     address: ShippingAddress,
-    options: { id?: string; label?: string; makeDefault?: boolean } = {},
+    options: {
+      id?: string;
+      label?: string;
+      fullName?: string;
+      phone?: string;
+      isDefault?: boolean;
+      makeDefault?: boolean;
+    } = {},
   ) {
     const id = options.id ?? crypto.randomUUID();
     return account.update((current) =>

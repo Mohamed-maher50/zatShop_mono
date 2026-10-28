@@ -144,7 +144,7 @@ components:
 
     Address:
       type: object
-      required: [phone, city, governorate, firstName, lastName]
+      required: [address, city, fullName, governorate, phone]
       properties:
         _id:
           $ref: "#/components/schemas/ObjectId"
@@ -155,20 +155,18 @@ components:
           type: string
           example: "+201012345678"
         city:
-          type: string
-          example: "Cairo"
+          $ref: "#/components/schemas/ObjectId"
         governorate:
-          type: string
-          example: "Cairo Governorate"
+          $ref: "#/components/schemas/ObjectId"
         apartment:
           type: string
           example: "Apt 4B"
-        firstName:
+        fullName:
           type: string
-          example: "Ahmed"
-        lastName:
-          type: string
-          example: "Hassan"
+          example: "Ahmed Hassan"
+        isDefault:
+          type: boolean
+          default: false
 
     Contact:
       allOf:
@@ -2016,12 +2014,12 @@ paths:
               $ref: "#/components/schemas/Address"
             example:
               phone: "+201012345678"
-              city: "Cairo"
-              governorate: "Cairo Governorate"
-              firstName: "Ahmed"
-              lastName: "Hassan"
+              city: "507f1f77bcf86cd799439011"
+              governorate: "507f1f77bcf86cd799439010"
+              fullName: "Ahmed Hassan"
               address: "123 Nile Street"
               apartment: "Apt 4B"
+              isDefault: true
       responses:
         "200":
           description: Updated addresses list
@@ -2033,10 +2031,9 @@ paths:
                 data:
                   - _id: "64f1a2b3c4d5e6f7a8b9c0d1"
                     phone: "+201012345678"
-                    city: "Cairo"
-                    governorate: "Cairo Governorate"
-                    firstName: "Ahmed"
-                    lastName: "Hassan"
+                    city: "507f1f77bcf86cd799439011"
+                    governorate: "507f1f77bcf86cd799439010"
+                    fullName: "Ahmed Hassan"
 
   /addresses/{addressId}:
     get:
@@ -2076,15 +2073,15 @@ paths:
                 phone:
                   type: string
                 city:
-                  type: string
+                  $ref: "#/components/schemas/ObjectId"
                 governorate:
-                  type: string
+                  $ref: "#/components/schemas/ObjectId"
                 apartment:
                   type: string
-                firstName:
+                fullName:
                   type: string
-                lastName:
-                  type: string
+                isDefault:
+                  type: boolean
       responses:
         "200":
           description: Updated address

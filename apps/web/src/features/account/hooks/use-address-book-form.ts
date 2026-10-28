@@ -10,12 +10,13 @@ import { useAccount } from "./use-account";
 
 function getAddressBookEntry(address?: SavedAddress): AddressBookEntry {
   return {
-    label: address?.label ?? "",
+    fullName: address?.fullName ?? "",
     address: address?.address ?? "",
     apartment: address?.apartment ?? "",
     city: address?.city ?? "",
     governorate: address?.governorate ?? "",
-    postalCode: address?.postalCode ?? "",
+    isDefault: address?.isDefault ?? false,
+    phone: address?.phone ?? "",
   };
 }
 
@@ -24,7 +25,6 @@ export function useAddressBookForm() {
   const account = useAccount();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-  const [makeDefault, setMakeDefault] = useState(false);
   const [message, setMessage] = useState("");
   const [editor, setEditor] = useState<HTMLDivElement | null>(null);
   const form = useForm<AddressBookEntry>({
@@ -47,12 +47,19 @@ export function useAddressBookForm() {
     const persisted = account.saveAddress(
       {
         address: values.address,
-        apartment: values.apartment,
+        apartment: values.apartment ?? "",
         city: values.city,
         governorate: values.governorate,
-        postalCode: values.postalCode,
+        postalCode: "",
       },
-      { id: editingId ?? undefined, label: values.label, makeDefault },
+      {
+        id: editingId ?? crypto.randomUUID(),
+        label: values.fullName,
+        fullName: values.fullName,
+        isDefault: values.isDefault === true,
+        makeDefault: values.isDefault === true,
+        phone: values.phone,
+      },
     );
     form.reset(getAddressBookEntry());
     setEditingId(null);
@@ -62,7 +69,6 @@ export function useAddressBookForm() {
 
   function startCreating() {
     setEditingId(null);
-    setMakeDefault(false);
     form.reset(getAddressBookEntry());
     setOpen(true);
   }
@@ -71,7 +77,6 @@ export function useAddressBookForm() {
     const address = account.addresses.find((item) => item.id === id);
     if (!address) return;
     setEditingId(id);
-    setMakeDefault(id === account.defaultAddressId);
     form.reset(getAddressBookEntry(address));
     setOpen(true);
   }
@@ -87,11 +92,9 @@ export function useAddressBookForm() {
     cancel,
     editing,
     form,
-    makeDefault,
     message,
     open,
     save,
-    setMakeDefault,
     setMessage,
     setEditor,
     startCreating,
