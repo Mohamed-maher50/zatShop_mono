@@ -76,3 +76,4 @@ Component boundary. Existing feature exports are listed in each feature's
 | Component              | Source                                                        | Purpose and key props                                       | Import                |
 | ---------------------- | ------------------------------------------------------------- | ----------------------------------------------------------- | --------------------- |
 | `CatalogueFilterPanel` | `src/features/products/components/catalogue-filter-panel.tsx` | Client-side catalogue filter sidebar; `basePath`, `result`. | `@/features/products` |
+| `AddressBookFields`    | `src/features/account/components/account-fields.tsx`          | Client-side RHF fields matching the address API; `form`.    | Account address book  |

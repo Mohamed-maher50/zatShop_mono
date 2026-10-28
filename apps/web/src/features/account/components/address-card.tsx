@@ -24,7 +24,9 @@ export function AddressCard({
   return (
     <div className="flex min-w-0 flex-col border p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="break-words text-sm font-medium">{address.label}</h3>
+        <h3 className="break-words text-sm font-medium">
+          {address.fullName || address.label}
+        </h3>
         {isDefault && (
           <Badge variant="secondary" className="rounded-none text-[9px]">
             {t("default")}
@@ -39,6 +41,12 @@ export function AddressCard({
         {address.postalCode && `, ${address.postalCode}`}
         <br />
         {t("country")}
+        {address.phone && (
+          <>
+            <br />
+            {address.phone}
+          </>
+        )}
       </p>
       <div className="mt-auto flex flex-wrap gap-4">
         <Button

@@ -213,6 +213,7 @@
   },
   "account": {
     "fields": {
+      "fullName": "Full name",
       "firstName": "First name",
       "lastName": "Last name",
       "emailAddress": "Email address",

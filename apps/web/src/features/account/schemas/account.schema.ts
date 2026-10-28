@@ -28,11 +28,39 @@ export const addressSchema = z.object({
     .max(12)
     .regex(/^[\w -]*$/, "Enter a valid postal code."),
 });
+
+const objectIdSchema = z
+  .string()
+  .regex(/^[a-f\d]{24}$/i, "Select a valid location.");
+
+// This mirrors packages/zod/src/address/address.schema.ts, the request body
+// accepted by POST /addresses.
+export const apiAddressSchema = z.object({
+  address: z
+    .string()
+    .trim()
+    .min(5, "Enter your street and building number.")
+    .max(300),
+  apartment: z.string().trim().max(100).optional(),
+  city: objectIdSchema,
+  fullName: z.string().trim().min(3, "Enter your full name.").max(200),
+  governorate: objectIdSchema,
+  isDefault: z.boolean(),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^01[0125]\d{8}$/, "Enter a valid Egyptian phone number."),
+});
 export const savedAddressSchema = addressSchema.extend({
   id: z.string().min(1).max(80),
   label: z.string().trim().min(1, "Give this address a name.").max(40),
+  // Browser-only metadata keeps the legacy checkout demo compatible while the
+  // address book already submits the backend contract above.
+  fullName: z.string().trim().max(200).optional(),
+  phone: z.string().trim().max(20).optional(),
+  isDefault: z.boolean().optional(),
 });
-export const addressBookEntrySchema = savedAddressSchema.omit({ id: true });
+export const addressBookEntrySchema = apiAddressSchema;
 export const accountSchema = z.object({
   details: contactSchema.nullable(),
   address: addressSchema.nullable(),
@@ -53,6 +81,6 @@ export const demoOrdersSchema = z.array(demoOrderSchema).max(50);
 export type ContactDetails = z.infer<typeof contactSchema>;
 export type ShippingAddress = z.infer<typeof addressSchema>;
 export type SavedAddress = z.infer<typeof savedAddressSchema>;
-export type AddressBookEntry = z.infer<typeof addressBookEntrySchema>;
+export type AddressBookEntry = z.infer<typeof apiAddressSchema>;
 export type AccountDetails = z.infer<typeof accountSchema>;
 export type DemoOrder = z.infer<typeof demoOrderSchema>;

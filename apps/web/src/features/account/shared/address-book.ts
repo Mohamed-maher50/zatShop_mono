@@ -26,9 +26,13 @@ export function updateAddressBook(
     addresses.find((item) => item.id === defaultAddressId) ??
     addresses[0] ??
     null;
+  const updatedAddresses = addresses.map((item) => ({
+    ...item,
+    isDefault: item.id === defaultAddress?.id,
+  }));
   return {
     ...account,
-    addresses,
+    addresses: updatedAddresses,
     defaultAddressId: defaultAddress?.id ?? null,
     address: defaultAddress
       ? {
@@ -48,6 +52,9 @@ export function saveBookAddress(
   options: {
     id: string;
     label?: string;
+    fullName?: string;
+    phone?: string;
+    isDefault?: boolean;
     makeDefault?: boolean;
     matchExisting?: boolean;
   },
@@ -68,6 +75,9 @@ export function saveBookAddress(
     id: existing?.id ?? options.id,
     label:
       options.label ?? existing?.label ?? `Address ${addresses.length + 1}`,
+    fullName: options.fullName ?? existing?.fullName ?? "",
+    phone: options.phone ?? existing?.phone ?? "",
+    isDefault: options.isDefault ?? existing?.isDefault ?? false,
   };
   const updated = existing
     ? addresses.map((item) => (item.id === existing.id ? entry : item))
@@ -75,6 +85,6 @@ export function saveBookAddress(
   return updateAddressBook(
     account,
     updated,
-    options.makeDefault ? entry.id : defaultAddress?.id,
+    options.makeDefault || entry.isDefault ? entry.id : defaultAddress?.id,
   );
 }
