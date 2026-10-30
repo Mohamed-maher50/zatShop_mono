@@ -48,7 +48,7 @@ export function DashboardTableFilters({
   return (
     <Form {...form}>
       <form
-        className="mb-4 flex flex-col gap-3 rounded-lg border border-border bg-card p-3 sm:flex-row sm:flex-wrap sm:items-end"
+        className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
         onSubmit={onSubmit}
       >
         <div className="flex items-center gap-2 text-sm font-medium text-foreground sm:pb-2">

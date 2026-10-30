@@ -118,6 +118,7 @@
   /* Borders / Forms / Focus */
   --border: #3f3f46;
   --input: #27272a;
+  --input-border: #3f3f46;
   --ring: #e4e4e7;
 
   /* Charts */
@@ -190,6 +191,7 @@
   /* Borders / Inputs / Rings */
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-input-border: var(--input-border);
   --color-ring: var(--ring);
 
   /* Charts */
