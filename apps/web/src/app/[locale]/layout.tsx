@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { CartProvider } from "@/features/cart";
 import { ReactQueryProvider } from "@/providers/ReactQueryProvider";
 import { routing } from "@/i18n/routing";
+import { DirectionProvider } from "@/components/ui";
 
 const arabic = Noto_Kufi_Arabic({
   subsets: ["arabic"],
@@ -42,11 +43,13 @@ export default async function LocaleLayout({
       className={`${arabic.variable} ${english.variable} bg-background`}
     >
       <body className="bg-background">
-        <NextIntlClientProvider>
-          <ReactQueryProvider>
-            <CartProvider>{children}</CartProvider>
-          </ReactQueryProvider>
-        </NextIntlClientProvider>
+        <DirectionProvider direction={dir}>
+          <NextIntlClientProvider>
+            <ReactQueryProvider>
+              <CartProvider>{children}</CartProvider>
+            </ReactQueryProvider>
+          </NextIntlClientProvider>
+        </DirectionProvider>
       </body>
     </html>
   );

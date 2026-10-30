@@ -1,8 +1,9 @@
 import type React from "react";
+import { DashboardShell } from "@/features/dashboard";
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <main className="min-h-screen bg-background">{children}</main>;
+  return <DashboardShell>{children}</DashboardShell>;
 }

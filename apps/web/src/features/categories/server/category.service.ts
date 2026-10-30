@@ -27,8 +27,8 @@ export function listCategories(): CategorySummary[] {
   }));
 }
 
-export async function listApiCategories() {
-  return getCategories();
+export async function listApiCategories(page: number, limit: number) {
+  return getCategories(page, limit);
 }
 
 export function getCategory(slug: string) {

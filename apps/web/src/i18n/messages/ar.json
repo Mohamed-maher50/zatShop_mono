@@ -28,6 +28,28 @@
   },
   "dashboard": {
     "name": "لوحة التحكم",
+    "table": {
+      "name": "الاسم",
+      "slug": "المعرّف",
+      "empty": "لا توجد سجلات.",
+      "pagination": "الصفحة {current} من {count} · الإجمالي {total}",
+      "previous": "الصفحة السابقة",
+      "next": "الصفحة التالية",
+      "goToPage": "الانتقال إلى الصفحة {page}",
+      "jumpForward": "الانتقال للأمام",
+      "jumpBackward": "الانتقال للخلف",
+      "loading": "جارٍ تحميل البيانات"
+    },
+    "navigation": {
+      "main": "تنقل لوحة التحكم",
+      "workspace": "مساحة العمل",
+      "catalog": "الكتالوج",
+      "management": "الإدارة",
+      "account": "الحساب",
+      "signOut": "تسجيل الخروج",
+      "toggle": "طي القائمة الجانبية أو توسيعها",
+      "open": "فتح القائمة"
+    },
     "welcomeBack": "مرحبًا بعودتك. إليك آخر ما يحدث في متجرك.",
     "kpis": {
       "totalRevenue": "إجمالي المبيعات",
@@ -66,6 +88,18 @@
       "office-supplies": "أدوات مكتبية",
       "accessories": "إكسسوارات",
       "electrical-appliances": "أجهزة كهربائية"
+    },
+    "form": {
+      "trigger": "إضافة تصنيف",
+      "title": "إنشاء تصنيف",
+      "description": "أضف مجموعة باسم وصورة لمتجرك.",
+      "nameLabel": "الاسم",
+      "imageLabel": "الصورة",
+      "submit": "إنشاء تصنيف",
+      "submitting": "جارٍ إنشاء التصنيف…",
+      "success": "تم إنشاء التصنيف.",
+      "submitError": "تعذر إنشاء التصنيف. حاول مرة أخرى.",
+      "authenticationRequired": "جلسة الدخول لا تحتوي على رمز وصول للواجهة البرمجية. سجل الدخول مرة أخرى."
     }
   },
   "products": {
@@ -84,7 +118,24 @@
   },
   "coupons": {
     "title": "الكوبونات",
-    "subtitle": "أنشئ وأدر رموز الخصم."
+    "subtitle": "أنشئ وأدر رموز الخصم.",
+    "form": {
+      "trigger": "إضافة كوبون",
+      "title": "إنشاء كوبون",
+      "description": "حدد رمز الخصم ووقت إتاحته للعملاء.",
+      "nameLabel": "الرمز",
+      "discountLabel": "الخصم",
+      "typeLabel": "نوع الخصم",
+      "percentage": "نسبة مئوية",
+      "fixed": "قيمة ثابتة",
+      "expireLabel": "تاريخ الانتهاء",
+      "activeLabel": "الكوبون نشط",
+      "submit": "إنشاء كوبون",
+      "submitting": "جارٍ إنشاء الكوبون…",
+      "success": "تم إنشاء الكوبون.",
+      "submitError": "تعذر إنشاء الكوبون. حاول مرة أخرى.",
+      "authenticationRequired": "جلسة الدخول لا تحتوي على رمز وصول للواجهة البرمجية. سجل الدخول مرة أخرى."
+    }
   },
   "orders": {
     "title": "الطلبات",
