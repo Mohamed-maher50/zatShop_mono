@@ -8,6 +8,7 @@ work being done; do not load every reference pre-emptively.
 | Work                                                                                 | Read                                                                           |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | Add or change a page, layout, loading/error boundary, or route handler               | [routing reference](.agents/references/nextjs-routing.md)                      |
+| Add or change a dashboard page backed by a large or paginated data table             | [dashboard table pages](.agents/references/dashboard-table-pages.md)           |
 | Create or restructure a feature, component, hook, view, server service, or export    | [feature boundaries](.agents/references/feature-boundaries.md)                 |
 | Add, rename, move, or remove a component in `apps/web`                               | [component catalog](.agents/references/shared-components.md)                   |
 | Add, rename, move, or remove module exports in `apps/web`                            | [module index rules](.agents/references/module-indexes.md)                     |

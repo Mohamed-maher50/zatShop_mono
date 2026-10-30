@@ -130,6 +130,10 @@ components:
           $ref: "#/components/schemas/ObjectId"
         name:
           type: string
+        code:
+          type: string
+        shappingPrice:
+          type: number
 
     City:
       type: object
@@ -140,7 +144,11 @@ components:
         name:
           type: string
         government_id:
-          $ref: "#/components/schemas/ObjectId"
+          oneOf:
+            - $ref: "#/components/schemas/ObjectId"
+            - $ref: "#/components/schemas/Governorate"
+        isActive:
+          type: boolean
 
     Address:
       type: object
@@ -948,6 +956,12 @@ paths:
         - $ref: "#/components/parameters/LimitQuery"
         - $ref: "#/components/parameters/SortQuery"
         - $ref: "#/components/parameters/SearchQuery"
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [user, manager, admin]
+          description: Filter by user role
       responses:
         "200":
           description: Paginated user list
@@ -1362,6 +1376,11 @@ paths:
         - $ref: "#/components/parameters/LimitQuery"
         - $ref: "#/components/parameters/SortQuery"
         - $ref: "#/components/parameters/SearchQuery"
+        - name: category
+          in: query
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+          description: Filter by category ID
       responses:
         "200":
           description: Paginated sub-category list
@@ -1759,11 +1778,19 @@ paths:
       parameters:
         - $ref: "#/components/parameters/PageQuery"
         - $ref: "#/components/parameters/LimitQuery"
+        - $ref: "#/components/parameters/SortQuery"
         - name: product
           in: query
           schema:
             $ref: "#/components/schemas/ObjectId"
           description: Filter by product ID
+        - name: rating
+          in: query
+          schema:
+            type: number
+            minimum: 1
+            maximum: 5
+          description: Filter by rating
       responses:
         "200":
           description: Paginated review list
@@ -1938,6 +1965,11 @@ paths:
     get:
       tags: [Locations]
       summary: List public governorates
+      parameters:
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/LimitQuery"
+        - $ref: "#/components/parameters/SortQuery"
+        - $ref: "#/components/parameters/SearchQuery"
       responses:
         "200":
           description: Governorates
@@ -1958,6 +1990,10 @@ paths:
       tags: [Locations]
       summary: List public cities
       parameters:
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/LimitQuery"
+        - $ref: "#/components/parameters/SortQuery"
+        - $ref: "#/components/parameters/SearchQuery"
         - name: government_id
           in: query
           schema:
@@ -2150,6 +2186,21 @@ paths:
       summary: List active contact messages (admin/manager)
       security:
         - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/LimitQuery"
+        - $ref: "#/components/parameters/SortQuery"
+        - $ref: "#/components/parameters/SearchQuery"
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, closed]
+        - name: subject
+          in: query
+          schema:
+            type: string
+            enum: [product, order, feedback, partnership, other]
       responses:
         "200":
           description: Paginated contact messages
@@ -2253,6 +2304,12 @@ paths:
       parameters:
         - $ref: "#/components/parameters/PageQuery"
         - $ref: "#/components/parameters/LimitQuery"
+        - $ref: "#/components/parameters/SortQuery"
+        - $ref: "#/components/parameters/SearchQuery"
+        - name: active
+          in: query
+          schema:
+            type: boolean
       responses:
         "200":
           description: Paginated coupon list
@@ -2526,6 +2583,15 @@ paths:
       parameters:
         - $ref: "#/components/parameters/PageQuery"
         - $ref: "#/components/parameters/LimitQuery"
+        - $ref: "#/components/parameters/SortQuery"
+        - name: isPaid
+          in: query
+          schema:
+            type: boolean
+        - name: isDelivered
+          in: query
+          schema:
+            type: boolean
       responses:
         "200":
           description: Paginated order list

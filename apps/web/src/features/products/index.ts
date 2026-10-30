@@ -17,3 +17,5 @@ export type {
   CatalogueSort,
 } from "./types/catalogue.types";
 export { filterCatalogue } from "./shared/filter-catalogue";
+export { useProductsTable } from "./hooks/use-products-table";
+export { DashboardProductsView } from "./views/dashboard-products-view";
