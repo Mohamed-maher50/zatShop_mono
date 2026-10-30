@@ -1,81 +1,93 @@
-import { PageContainer, PageHeader, PageTitle, Paragraph } from "@/components";
-import type { components } from "@/lib/api.lib";
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+
+import { DataTable } from "@/components";
+import {
+  CustomPagination,
+  DashboardTableFilters,
+  TablePageLayout,
+  useDataTableQueryParams,
+} from "@/features/dashboard";
+import type {
+  DashboardTableFilter,
+  DashboardTableFilterKey,
+} from "@/features/dashboard";
 import { DashboardCategoryCreateDialog } from "../components/dashboard-category-create-dialog";
-import { DashboardCategoriesDataTable } from "../components/dashboard-categories-data-table";
+import { useCategoriesTable } from "../hooks/use-categories-table";
 
-type ApiCategory = components["schemas"]["Category"];
+const filterKeys = ["keyword"] satisfies DashboardTableFilterKey[];
 
-interface DashboardCategoriesViewProps {
-  categoryCount: string;
-  categoryNames: Record<string, string>;
-  categories: ApiCategory[];
-  emptyMessage: string;
-  nameLabel: string;
-  slugLabel: string;
-  page: number;
-  pageCount: number;
-  total: number;
-  paginationLabel: string;
-  previousLabel: string;
-  nextLabel: string;
-  pageLabelTemplate: string;
-  jumpForwardLabel: string;
-  jumpBackwardLabel: string;
-  subtitle: string;
-  title: string;
-}
+export function DashboardCategoriesView() {
+  const locale = useLocale();
+  const t = useTranslations("categories");
+  const tableT = useTranslations("dashboard.table");
+  const tableParams = useDataTableQueryParams({ filterKeys });
+  const categoriesTable = useCategoriesTable({
+    labels: {
+      createdAt: t("table.createdAt"),
+      name: t("table.name"),
+      slug: t("table.slug"),
+    },
+    locale,
+    query: tableParams.query,
+  });
+  const filters: DashboardTableFilter[] = [
+    {
+      key: "keyword",
+      label: t("table.search"),
+      placeholder: t("table.search"),
+      type: "search",
+    },
+  ];
 
-export function DashboardCategoriesView({
-  categoryCount,
-  categoryNames,
-  categories,
-  emptyMessage,
-  nameLabel,
-  slugLabel,
-  page,
-  pageCount,
-  total,
-  paginationLabel,
-  previousLabel,
-  nextLabel,
-  pageLabelTemplate,
-  jumpForwardLabel,
-  jumpBackwardLabel,
-  subtitle,
-  title,
-}: DashboardCategoriesViewProps) {
   return (
-    <PageContainer variant="dashboard">
-      <PageHeader
-        variant="dashboard"
-        className="flex items-start justify-between gap-4"
-      >
-        <div>
-          <PageTitle variant="dashboard">{title}</PageTitle>
-          <Paragraph muted className="mt-2 leading-normal md:text-base">
-            {subtitle}
-          </Paragraph>
-        </div>
-        <DashboardCategoryCreateDialog />
-      </PageHeader>
-
-      <p className="mb-3 text-sm text-muted-foreground">{categoryCount}</p>
-      <DashboardCategoriesDataTable
-        categories={categories}
-        categoryNames={categoryNames}
-        emptyMessage={emptyMessage}
-        nameLabel={nameLabel}
-        slugLabel={slugLabel}
-        page={page}
-        pageCount={pageCount}
-        total={total}
-        paginationLabel={paginationLabel}
-        previousLabel={previousLabel}
-        nextLabel={nextLabel}
-        pageLabelTemplate={pageLabelTemplate}
-        jumpForwardLabel={jumpForwardLabel}
-        jumpBackwardLabel={jumpBackwardLabel}
+    <TablePageLayout
+      actions={<DashboardCategoryCreateDialog />}
+      subtitle={t("subTitle")}
+      title={t("title")}
+    >
+      <DashboardTableFilters
+        allLabel={tableT("all")}
+        applyLabel={tableT("apply")}
+        clearLabel={tableT("clear")}
+        filters={filters}
+        form={tableParams.form}
+        label={tableT("filters")}
+        onReset={tableParams.reset}
+        onSubmit={tableParams.onSubmit}
       />
-    </PageContainer>
+      <div className="flex flex-col gap-4">
+        <DataTable
+          columns={categoriesTable.columns}
+          data={categoriesTable.rows}
+          emptyMessage={tableT("empty")}
+          errorMessage={categoriesTable.error ? tableT("error") : undefined}
+          getRowId={(category, index) =>
+            category._id ?? category.slug ?? `${category.name}-${index}`
+          }
+          loading={categoriesTable.loading}
+          loadingLabel={tableT("loading")}
+          sorting={tableParams.sorting}
+          onSortingChange={tableParams.setSorting}
+        />
+        <CustomPagination
+          disabled={categoriesTable.fetching}
+          nextLabel={tableT("next")}
+          page={tableParams.page}
+          pageCount={categoriesTable.pageCount}
+          pageSize={tableParams.pageSize}
+          pageSizeLabel={tableT("pageSize")}
+          previousLabel={tableT("previous")}
+          summary={tableT("pagination", {
+            count: categoriesTable.pageCount,
+            current: tableParams.page,
+            total: categoriesTable.rowCount,
+          })}
+          onPageChange={tableParams.setPage}
+          onPageSizeChange={tableParams.setPageSize}
+        />
+      </div>
+    </TablePageLayout>
   );
 }

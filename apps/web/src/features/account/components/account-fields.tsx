@@ -1,7 +1,7 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import { apiQuery } from "@/lib/api.lib";
+import { apiQuery } from "@/lib";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,

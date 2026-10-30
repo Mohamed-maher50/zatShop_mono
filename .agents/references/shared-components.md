@@ -42,6 +42,16 @@ Use `@/components/ui` for existing base controls such as `Button`, `Card`,
 catalog and export it from both `src/components/ui/index.ts` and
 `src/components/index.ts`.
 
+## Shared data tables
+
+All shared table rendering components are exported from `@/components`.
+
+| Component           | Source                          | Purpose and key props                                                                                            | Import         |
+| ------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------- |
+| `DataTable`         | `src/components/data-table.tsx` | Generic controlled server-sorted table; `columns`, `data`, `sorting`, `onSortingChange`, loading/error messages. | `@/components` |
+| `DataTableSkeleton` | `src/components/data-table.tsx` | Route-level table loading placeholder; `columns`, `rows`, `loadingLabel`.                                        | `@/components` |
+| `EmptyMessage`      | `src/components/data-table.tsx` | Accessible empty or error message used by table surfaces; `message`.                                             | `@/components` |
+
 ## Feature cards
 
 Cards stay in their owning feature and are imported through that feature's
@@ -73,7 +83,21 @@ same format as the feature cards table, and note whether it needs a Client
 Component boundary. Existing feature exports are listed in each feature's
 `index.ts`; use that entry point when importing from another feature.
 
-| Component              | Source                                                        | Purpose and key props                                       | Import                |
-| ---------------------- | ------------------------------------------------------------- | ----------------------------------------------------------- | --------------------- |
-| `CatalogueFilterPanel` | `src/features/products/components/catalogue-filter-panel.tsx` | Client-side catalogue filter sidebar; `basePath`, `result`. | `@/features/products` |
-| `AddressBookFields`    | `src/features/account/components/account-fields.tsx`          | Client-side RHF fields matching the address API; `form`.    | Account address book  |
+| Component                    | Source                                                              | Purpose and key props                                                                              | Import                     |
+| ---------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------- |
+| `CatalogueFilterPanel`       | `src/features/products/components/catalogue-filter-panel.tsx`       | Client-side catalogue filter sidebar; `basePath`, `result`.                                        | `@/features/products`      |
+| `AddressBookFields`          | `src/features/account/components/account-fields.tsx`                | Client-side RHF fields matching the address API; `form`.                                           | Account address book       |
+| `TablePageLayout`            | `src/features/dashboard/components/table-page-layout.tsx`           | Dashboard table page frame; `title`, `subtitle`, `actions`, `children`.                            | `@/features/dashboard`     |
+| `DashboardTableFilters`      | `src/features/dashboard/components/dashboard-table-filters.tsx`     | Client URL-backed table filter form; filter definitions, RHF `form`, submit/reset callbacks.       | `@/features/dashboard`     |
+| `CustomPagination`           | `src/features/dashboard/components/custom-pagination.tsx`           | Pagination rendered outside the table; page, page count, page size, summary, and change callbacks. | `@/features/dashboard`     |
+| `DashboardUsersView`         | `src/features/users/views/dashboard-users-view.tsx`                 | Route-sized users table composition; Client Component.                                             | `@/features/users`         |
+| `DashboardProductsView`      | `src/features/products/views/dashboard-products-view.tsx`           | Route-sized products table composition; Client Component.                                          | `@/features/products`      |
+| `DashboardOrdersView`        | `src/features/orders/views/dashboard-orders-view.tsx`               | Route-sized orders table composition; Client Component.                                            | `@/features/orders`        |
+| `DashboardCategoriesView`    | `src/features/categories/views/dashboard-categories-view.tsx`       | Route-sized categories table composition; Client Component.                                        | `@/features/categories`    |
+| `DashboardBrandsView`        | `src/features/brands/views/dashboard-brands-view.tsx`               | Route-sized brands table composition; Client Component.                                            | `@/features/brands`        |
+| `DashboardSubcategoriesView` | `src/features/subcategories/views/dashboard-subcategories-view.tsx` | Route-sized subcategories table composition; Client Component.                                     | `@/features/subcategories` |
+| `DashboardReviewsView`       | `src/features/reviews/views/dashboard-reviews-view.tsx`             | Route-sized reviews table composition; Client Component.                                           | `@/features/reviews`       |
+| `DashboardCouponsView`       | `src/features/coupons/views/dashboard-coupons-view.tsx`             | Route-sized coupons table composition; Client Component.                                           | `@/features/coupons`       |
+| `DashboardContactsView`      | `src/features/contacts/views/dashboard-contacts-view.tsx`           | Route-sized contact messages table composition; Client Component.                                  | `@/features/contacts`      |
+| `DashboardGovernmentsView`   | `src/features/governments/views/dashboard-governments-view.tsx`     | Route-sized governorates table composition; Client Component.                                      | `@/features/governments`   |
+| `DashboardCitiesView`        | `src/features/cities/views/dashboard-cities-view.tsx`               | Route-sized cities table composition; Client Component.                                            | `@/features/cities`        |

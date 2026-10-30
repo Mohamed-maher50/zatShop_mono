@@ -38,7 +38,15 @@
       "goToPage": "Go to page {page}",
       "jumpForward": "Jump forward",
       "jumpBackward": "Jump backward",
-      "loading": "Loading data"
+      "loading": "Loading data",
+      "error": "Unable to load records.",
+      "filters": "Filters",
+      "all": "All",
+      "apply": "Apply",
+      "clear": "Clear",
+      "pageSize": "Rows per page",
+      "yes": "Yes",
+      "no": "No"
     },
     "navigation": {
       "main": "Dashboard navigation",
@@ -79,6 +87,12 @@
     "title": "Categories",
     "subTitle": "Manage the collections available in your store.",
     "count": "{count, plural, =0 {No categories} =1 {# category} other {# categories}}",
+    "table": {
+      "name": "Name",
+      "slug": "Slug",
+      "createdAt": "Created",
+      "search": "Search categories"
+    },
     "names": {
       "home-tools": "Home tools",
       "beauty-products": "Beauty products",
@@ -104,21 +118,52 @@
   },
   "products": {
     "products": "Products",
-    "subtitle": "Manage your store's products."
+    "subtitle": "Manage your store's products.",
+    "table": {
+      "title": "Product",
+      "price": "Price",
+      "stock": "Stock",
+      "rating": "Rating",
+      "createdAt": "Created",
+      "search": "Search products"
+    }
   },
   "users": {
     "title": "Users",
     "subtitle": "Manage customer and staff accounts.",
-    "addButton": "Add user"
+    "addButton": "Add user",
+    "table": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "createdAt": "Created",
+      "search": "Search users",
+      "user": "User",
+      "manager": "Manager",
+      "admin": "Admin"
+    }
   },
   "brands": {
     "title": "Brands",
     "subTitle": "Manage product brands.",
-    "subtitle": "Create and organize the brands available in your store."
+    "subtitle": "Create and organize the brands available in your store.",
+    "table": {
+      "name": "Name",
+      "slug": "Slug",
+      "createdAt": "Created",
+      "search": "Search brands"
+    }
   },
   "coupons": {
     "title": "Coupons",
     "subtitle": "Create and manage discount codes.",
+    "table": {
+      "name": "Code",
+      "discount": "Discount",
+      "expire": "Expires",
+      "active": "Active",
+      "search": "Search coupons"
+    },
     "form": {
       "trigger": "Add coupon",
       "title": "Create coupon",
@@ -139,7 +184,74 @@
   },
   "orders": {
     "title": "Orders",
-    "subtitle": "Track and manage customer orders."
+    "subtitle": "Track and manage customer orders.",
+    "table": {
+      "publicId": "Order",
+      "customer": "Customer",
+      "total": "Total",
+      "paid": "Paid",
+      "delivered": "Delivered"
+    }
+  },
+  "subcategories": {
+    "title": "Subcategories",
+    "subtitle": "Manage the product types within each category.",
+    "table": {
+      "name": "Name",
+      "slug": "Slug",
+      "category": "Category",
+      "createdAt": "Created",
+      "search": "Search subcategories"
+    }
+  },
+  "reviews": {
+    "title": "Reviews",
+    "subtitle": "Review customer feedback across your product catalogue.",
+    "table": {
+      "review": "Review",
+      "rating": "Rating",
+      "customer": "Customer",
+      "createdAt": "Created"
+    }
+  },
+  "contacts": {
+    "title": "Contact messages",
+    "subtitle": "Track and respond to messages received through the contact form.",
+    "table": {
+      "name": "Name",
+      "email": "Email",
+      "subject": "Subject",
+      "status": "Status",
+      "message": "Message",
+      "search": "Search messages",
+      "open": "Open",
+      "closed": "Closed",
+      "product": "Product",
+      "order": "Order",
+      "feedback": "Feedback",
+      "partnership": "Partnership",
+      "other": "Other"
+    }
+  },
+  "governments": {
+    "title": "Governorates",
+    "subtitle": "Manage delivery governorates and their shipping prices.",
+    "table": {
+      "name": "Name",
+      "code": "Code",
+      "shippingPrice": "Shipping price",
+      "search": "Search governorates"
+    }
+  },
+  "cities": {
+    "title": "Cities",
+    "subtitle": "Manage the cities available for delivery.",
+    "table": {
+      "name": "Name",
+      "government": "Governorate",
+      "active": "Active",
+      "search": "Search cities"
+    }
   },
   "storefront": {
     "announcement": "EVERYDAY OBJECTS. A LITTLE MORE MEANING.",

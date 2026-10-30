@@ -380,6 +380,8 @@ export interface paths {
           sort?: components["parameters"]["SortQuery"];
           /** @description Full-text search keyword */
           keyword?: components["parameters"]["SearchQuery"];
+          /** @description Filter by user role */
+          role?: "user" | "manager" | "admin";
         };
         header?: never;
         path?: never;
@@ -1021,6 +1023,8 @@ export interface paths {
           sort?: components["parameters"]["SortQuery"];
           /** @description Full-text search keyword */
           keyword?: components["parameters"]["SearchQuery"];
+          /** @description Filter by category ID */
+          category?: components["schemas"]["ObjectId"];
         };
         header?: never;
         path?: never;
@@ -1596,8 +1600,12 @@ export interface paths {
           page?: components["parameters"]["PageQuery"];
           /** @description Results per page */
           limit?: components["parameters"]["LimitQuery"];
+          /** @description Sort fields — prefix with - for descending */
+          sort?: components["parameters"]["SortQuery"];
           /** @description Filter by product ID */
           product?: components["schemas"]["ObjectId"];
+          /** @description Filter by rating */
+          rating?: number;
         };
         header?: never;
         path?: never;
@@ -1899,7 +1907,16 @@ export interface paths {
     /** List public governorates */
     get: {
       parameters: {
-        query?: never;
+        query?: {
+          /** @description Page number */
+          page?: components["parameters"]["PageQuery"];
+          /** @description Results per page */
+          limit?: components["parameters"]["LimitQuery"];
+          /** @description Sort fields — prefix with - for descending */
+          sort?: components["parameters"]["SortQuery"];
+          /** @description Full-text search keyword */
+          keyword?: components["parameters"]["SearchQuery"];
+        };
         header?: never;
         path?: never;
         cookie?: never;
@@ -1938,6 +1955,14 @@ export interface paths {
     get: {
       parameters: {
         query?: {
+          /** @description Page number */
+          page?: components["parameters"]["PageQuery"];
+          /** @description Results per page */
+          limit?: components["parameters"]["LimitQuery"];
+          /** @description Sort fields — prefix with - for descending */
+          sort?: components["parameters"]["SortQuery"];
+          /** @description Full-text search keyword */
+          keyword?: components["parameters"]["SearchQuery"];
           government_id?: components["schemas"]["ObjectId"];
         };
         header?: never;
@@ -2174,7 +2199,18 @@ export interface paths {
     /** List active contact messages (admin/manager) */
     get: {
       parameters: {
-        query?: never;
+        query?: {
+          /** @description Page number */
+          page?: components["parameters"]["PageQuery"];
+          /** @description Results per page */
+          limit?: components["parameters"]["LimitQuery"];
+          /** @description Sort fields — prefix with - for descending */
+          sort?: components["parameters"]["SortQuery"];
+          /** @description Full-text search keyword */
+          keyword?: components["parameters"]["SearchQuery"];
+          status?: "open" | "closed";
+          subject?: "product" | "order" | "feedback" | "partnership" | "other";
+        };
         header?: never;
         path?: never;
         cookie?: never;
@@ -2389,6 +2425,11 @@ export interface paths {
           page?: components["parameters"]["PageQuery"];
           /** @description Results per page */
           limit?: components["parameters"]["LimitQuery"];
+          /** @description Sort fields — prefix with - for descending */
+          sort?: components["parameters"]["SortQuery"];
+          /** @description Full-text search keyword */
+          keyword?: components["parameters"]["SearchQuery"];
+          active?: boolean;
         };
         header?: never;
         path?: never;
@@ -2791,6 +2832,10 @@ export interface paths {
           page?: components["parameters"]["PageQuery"];
           /** @description Results per page */
           limit?: components["parameters"]["LimitQuery"];
+          /** @description Sort fields — prefix with - for descending */
+          sort?: components["parameters"]["SortQuery"];
+          isPaid?: boolean;
+          isDelivered?: boolean;
         };
         header?: never;
         path?: never;
@@ -3177,11 +3222,16 @@ export interface components {
     Governorate: {
       _id: components["schemas"]["ObjectId"];
       name: string;
+      code?: string;
+      shappingPrice?: number;
     };
     City: {
       _id: components["schemas"]["ObjectId"];
       name: string;
-      government_id: components["schemas"]["ObjectId"];
+      government_id:
+        | components["schemas"]["ObjectId"]
+        | components["schemas"]["Governorate"];
+      isActive?: boolean;
     };
     Address: {
       _id?: components["schemas"]["ObjectId"];

@@ -8,3 +8,4 @@ export { ResetPasswordForm } from "./components/public/ResetNewPasswordForm";
 export { SigninForm } from "./components/public/SigninForm";
 export { SignupForm } from "./components/public/SignupForm";
 export { VerificationForm } from "./components/public/VerificationForm";
+export { useAccessToken } from "./hooks/use-access-token";
