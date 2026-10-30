@@ -1,4 +1,6 @@
 // Public entry point for shared UI components.
+export { DataTable, DataTableSkeleton, EmptyMessage } from "./data-table";
+export type { DataTableColumn, DataTableFeatures } from "./data-table";
 export {
   ContentContainer,
   PageBreadcrumb,
@@ -114,6 +116,7 @@ export {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  DirectionProvider,
   Drawer,
   DrawerPortal,
   DrawerOverlay,
@@ -208,6 +211,7 @@ export {
   MenubarSubTrigger,
   MenubarSubContent,
   useDebounce,
+  useDirection,
   MultipleSelector,
   NativeSelect,
   NativeSelectOptGroup,

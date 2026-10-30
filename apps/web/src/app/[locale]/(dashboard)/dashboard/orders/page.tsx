@@ -1,9 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { EmptyMessage } from "@/components";
 
 export default function OrdersPage() {
   const t = useTranslations("orders");
+  const tableT = useTranslations("dashboard.table");
 
   return (
     <div className="p-8">
@@ -14,9 +16,9 @@ export default function OrdersPage() {
         <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
       </div>
 
-      <p className="rounded-xl border border-border bg-card p-6 text-muted-foreground">
-        {t("subtitle")}
-      </p>
+      <div className="rounded-lg border border-border bg-card">
+        <EmptyMessage message={tableT("empty")} />
+      </div>
     </div>
   );
 }

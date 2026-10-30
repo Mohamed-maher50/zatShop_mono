@@ -1,25 +1,36 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import {
+  EmptyMessage,
+  PageContainer,
+  PageHeader,
+  PageTitle,
+  Paragraph,
+} from "@/components";
+import { DashboardCouponCreateDialog } from "@/features/coupons";
 
 export default function CouponsPage() {
   const t = useTranslations("coupons");
+  const tableT = useTranslations("dashboard.table");
 
   return (
-    <div className="p-8 overflow-hidden">
-      <div className="mb-8">
-        <div className="flex items-center justify-between mb-2">
-          <div>
-            <h1 className="text-3xl font-bold text-foreground text-balance">
-              {t("title")}
-            </h1>
-            <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
-          </div>
+    <PageContainer variant="dashboard">
+      <PageHeader
+        variant="dashboard"
+        className="flex items-start justify-between gap-4"
+      >
+        <div>
+          <PageTitle variant="dashboard">{t("title")}</PageTitle>
+          <Paragraph muted className="mt-2 leading-normal md:text-base">
+            {t("subtitle")}
+          </Paragraph>
         </div>
+        <DashboardCouponCreateDialog />
+      </PageHeader>
+      <div className="rounded-lg border border-border bg-card">
+        <EmptyMessage message={tableT("empty")} />
       </div>
-      <p className="rounded-xl border border-border bg-card p-6 text-muted-foreground">
-        {t("subtitle")}
-      </p>
-    </div>
+    </PageContainer>
   );
 }

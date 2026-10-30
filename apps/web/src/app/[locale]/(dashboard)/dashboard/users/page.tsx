@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { DialogTrigger } from "@/components/ui/dialog";
 
 export default function UsersPage() {
   const t = useTranslations("users");
@@ -19,12 +18,10 @@ export default function UsersPage() {
             </h1>
             <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
           </div>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="h-4 w-4 mr-2" />
-              {t("addButton")}
-            </Button>
-          </DialogTrigger>
+          <Button>
+            <Plus className="h-4 w-4 mr-2" />
+            {t("addButton")}
+          </Button>
         </div>
       </div>
     </div>

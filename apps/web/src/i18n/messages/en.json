@@ -28,6 +28,28 @@
   },
   "dashboard": {
     "name": "Dashboard",
+    "table": {
+      "name": "Name",
+      "slug": "Slug",
+      "empty": "No records found.",
+      "pagination": "Page {current} of {count} · {total} total",
+      "previous": "Previous page",
+      "next": "Next page",
+      "goToPage": "Go to page {page}",
+      "jumpForward": "Jump forward",
+      "jumpBackward": "Jump backward",
+      "loading": "Loading data"
+    },
+    "navigation": {
+      "main": "Dashboard navigation",
+      "workspace": "Workspace",
+      "catalog": "Catalog",
+      "management": "Management",
+      "account": "Account",
+      "signOut": "Sign out",
+      "toggle": "Toggle sidebar",
+      "open": "Open navigation"
+    },
     "welcomeBack": "Welcome back. Here's what's happening with your store.",
     "kpis": {
       "totalRevenue": "Total revenue",
@@ -66,6 +88,18 @@
       "office-supplies": "Office supplies",
       "accessories": "Accessories",
       "electrical-appliances": "Electrical appliances"
+    },
+    "form": {
+      "trigger": "Add category",
+      "title": "Create category",
+      "description": "Add a named collection with an image for your store.",
+      "nameLabel": "Name",
+      "imageLabel": "Image",
+      "submit": "Create category",
+      "submitting": "Creating category…",
+      "success": "Category created.",
+      "submitError": "Unable to create the category. Please try again.",
+      "authenticationRequired": "Your session is missing an API access token. Please sign in again."
     }
   },
   "products": {
@@ -84,7 +118,24 @@
   },
   "coupons": {
     "title": "Coupons",
-    "subtitle": "Create and manage discount codes."
+    "subtitle": "Create and manage discount codes.",
+    "form": {
+      "trigger": "Add coupon",
+      "title": "Create coupon",
+      "description": "Set a discount code and when customers can use it.",
+      "nameLabel": "Code",
+      "discountLabel": "Discount",
+      "typeLabel": "Discount type",
+      "percentage": "Percentage",
+      "fixed": "Fixed amount",
+      "expireLabel": "Expires at",
+      "activeLabel": "Coupon is active",
+      "submit": "Create coupon",
+      "submitting": "Creating coupon…",
+      "success": "Coupon created.",
+      "submitError": "Unable to create the coupon. Please try again.",
+      "authenticationRequired": "Your session is missing an API access token. Please sign in again."
+    }
   },
   "orders": {
     "title": "Orders",

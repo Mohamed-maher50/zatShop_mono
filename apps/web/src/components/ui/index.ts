@@ -126,6 +126,7 @@ export {
   DialogTitle,
   DialogTrigger,
 } from "./dialog";
+export { DirectionProvider, useDirection } from "./direction";
 export {
   Drawer,
   DrawerPortal,
