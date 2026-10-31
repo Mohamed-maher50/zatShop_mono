@@ -9,7 +9,6 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader,
   AlertDialogTitle, Button,
 } from "@/components/ui";
-import { useAccessToken } from "@/features/auth";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 
@@ -18,17 +17,14 @@ type Order = components["schemas"]["Order"];
 export function DashboardOrderActions({ order }: { order: Order }) {
   const t = useTranslations("orders.actions");
   const [action, setAction] = useState<"pay" | "deliver" | null>(null);
-  const { accessToken } = useAccessToken();
   const queryClient = useQueryClient();
   const payOrder = apiQuery.useMutation("patch", "/orders/{id}/pay");
   const deliverOrder = apiQuery.useMutation("patch", "/orders/{id}/deliver");
   const pending = payOrder.isPending || deliverOrder.isPending;
 
   async function update() {
-    if (!accessToken) throw new Error(t("authenticationRequired"));
     if (!order._id || !action) throw new Error(t("submitError"));
     const request = {
-      headers: { Authorization: `Bearer ${accessToken}` },
       params: { path: { id: order._id } },
     };
     if (action === "pay") await payOrder.mutateAsync(request);

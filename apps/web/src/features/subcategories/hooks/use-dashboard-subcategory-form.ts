@@ -6,7 +6,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useAccessToken } from "@/features/auth";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 import { dashboardSubcategorySchema, type DashboardSubcategoryInput } from "../schemas/dashboard-subcategory.schema";
@@ -24,7 +23,6 @@ function formValues(subcategory?: Subcategory): DashboardSubcategoryInput {
 
 export function useDashboardSubcategoryForm(subcategory: Subcategory | undefined, onSuccess: () => void) {
   const t = useTranslations("subcategories.form");
-  const { accessToken } = useAccessToken();
   const queryClient = useQueryClient();
   const createSubcategory = apiQuery.useMutation("post", "/subcategories");
   const updateSubcategory = apiQuery.useMutation("put", "/subcategories/{id}");
@@ -41,15 +39,13 @@ export function useDashboardSubcategoryForm(subcategory: Subcategory | undefined
   }, [subcategory, form]);
 
   async function submit(values: DashboardSubcategoryInput) {
-    if (!accessToken) throw new Error(t("authenticationRequired"));
     const body = { name: values.name, category: values.category };
-    const headers = { Authorization: `Bearer ${accessToken}` };
     if (subcategory?._id) {
       await updateSubcategory.mutateAsync({
-        body, headers, params: { path: { id: subcategory._id } },
+        body, params: { path: { id: subcategory._id } },
       });
     } else {
-      await createSubcategory.mutateAsync({ body, headers });
+      await createSubcategory.mutateAsync({ body });
     }
     await queryClient.invalidateQueries({ queryKey: ["get", "/subcategories"] });
     form.reset(formValues());

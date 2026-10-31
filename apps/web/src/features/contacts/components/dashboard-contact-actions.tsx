@@ -12,7 +12,6 @@ import {
   DialogTitle, Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
   Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea,
 } from "@/components/ui";
-import { useAccessToken } from "@/features/auth";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 import { useDashboardContactForm } from "../hooks/use-dashboard-contact-form";
@@ -25,27 +24,22 @@ export function DashboardContactActions({ contact }: { contact: Contact }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const { form, onSubmit } = useDashboardContactForm(contact, () => setEditOpen(false));
-  const { accessToken } = useAccessToken();
   const queryClient = useQueryClient();
   const statusMutation = apiQuery.useMutation("patch", "/contacts/{id}/toggle-status");
   const deletion = apiQuery.useMutation("delete", "/contacts/{id}");
 
   async function changeStatus() {
-    if (!accessToken) throw new Error(t("authenticationRequired"));
     if (!contact._id) throw new Error(t("submitError"));
     await statusMutation.mutateAsync({
       body: { status: contact.status === "open" ? "closed" : "open" },
-      headers: { Authorization: `Bearer ${accessToken}` },
       params: { path: { id: contact._id } },
     });
     await queryClient.invalidateQueries({ queryKey: ["get", "/contacts"] });
   }
 
   async function remove() {
-    if (!accessToken) throw new Error(t("authenticationRequired"));
     if (!contact._id) throw new Error(t("submitError"));
     await deletion.mutateAsync({
-      headers: { Authorization: `Bearer ${accessToken}` },
       params: { path: { id: contact._id } },
     });
     await queryClient.invalidateQueries({ queryKey: ["get", "/contacts"] });

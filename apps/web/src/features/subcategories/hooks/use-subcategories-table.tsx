@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 
 import type { DataTableColumn } from "@/components";
-import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
@@ -31,14 +30,10 @@ export function useSubcategoriesTable({
   locale: string;
   query: DashboardTableQuery;
 }) {
-  const { accessToken, loading: authenticationLoading } = useAccessToken();
   const subcategoriesQuery = apiQuery.useQuery(
     "get",
     "/subcategories",
     {
-      headers: accessToken
-        ? { Authorization: `Bearer ${accessToken}` }
-        : undefined,
       params: {
         query: {
           category: query.category,
@@ -49,7 +44,6 @@ export function useSubcategoriesTable({
         },
       },
     },
-    { enabled: !authenticationLoading },
   );
   const dateFormatter = useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }),
@@ -102,7 +96,7 @@ export function useSubcategoriesTable({
     columns,
     error: subcategoriesQuery.error,
     fetching: subcategoriesQuery.isFetching,
-    loading: authenticationLoading || subcategoriesQuery.isPending,
+    loading: subcategoriesQuery.isPending,
     pageCount: subcategoriesQuery.data?.paginationResult?.numberOfPages ?? 0,
     rowCount: subcategoriesQuery.data?.results ?? 0,
     rows: subcategoriesQuery.data?.data ?? emptySubcategories,

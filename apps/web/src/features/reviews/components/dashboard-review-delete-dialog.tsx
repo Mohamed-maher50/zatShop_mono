@@ -10,7 +10,6 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader,
   AlertDialogTitle, Button,
 } from "@/components/ui";
-import { useAccessToken } from "@/features/auth";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 
@@ -19,15 +18,12 @@ type Review = components["schemas"]["Review"];
 export function DashboardReviewDeleteDialog({ review }: { review: Review }) {
   const t = useTranslations("reviews.form");
   const [open, setOpen] = useState(false);
-  const { accessToken } = useAccessToken();
   const queryClient = useQueryClient();
   const deletion = apiQuery.useMutation("delete", "/reviews/{id}");
 
   async function remove() {
-    if (!accessToken) throw new Error(t("authenticationRequired"));
     if (!review._id) throw new Error(t("submitError"));
     await deletion.mutateAsync({
-      headers: { Authorization: `Bearer ${accessToken}` },
       params: { path: { id: review._id } },
     });
     await queryClient.invalidateQueries({ queryKey: ["get", "/reviews"] });

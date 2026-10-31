@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 
 import type { DataTableColumn } from "@/components";
-import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
@@ -28,15 +27,11 @@ export function useReviewsTable({
   locale: string;
   query: DashboardTableQuery;
 }) {
-  const { accessToken, loading: authenticationLoading } = useAccessToken();
   const rating = Number(query.rating);
   const reviewsQuery = apiQuery.useQuery(
     "get",
     "/reviews",
     {
-      headers: accessToken
-        ? { Authorization: `Bearer ${accessToken}` }
-        : undefined,
       params: {
         query: {
           limit: query.limit,
@@ -50,7 +45,6 @@ export function useReviewsTable({
         },
       },
     },
-    { enabled: !authenticationLoading },
   );
   const dateFormatter = useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }),
@@ -102,7 +96,7 @@ export function useReviewsTable({
     columns,
     error: reviewsQuery.error,
     fetching: reviewsQuery.isFetching,
-    loading: authenticationLoading || reviewsQuery.isPending,
+    loading: reviewsQuery.isPending,
     pageCount: reviewsQuery.data?.paginationResult?.numberOfPages ?? 0,
     rowCount: reviewsQuery.data?.results ?? 0,
     rows: reviewsQuery.data?.data ?? emptyReviews,

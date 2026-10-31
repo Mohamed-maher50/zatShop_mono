@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 
 import type { DataTableColumn } from "@/components";
-import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
@@ -25,14 +24,10 @@ export function useGovernmentsTable({
   locale: string;
   query: DashboardTableQuery;
 }) {
-  const { accessToken, loading: authenticationLoading } = useAccessToken();
   const governmentsQuery = apiQuery.useQuery(
     "get",
     "/governments",
     {
-      headers: accessToken
-        ? { Authorization: `Bearer ${accessToken}` }
-        : undefined,
       params: {
         query: {
           keyword: query.keyword,
@@ -42,7 +37,6 @@ export function useGovernmentsTable({
         },
       },
     },
-    { enabled: !authenticationLoading },
   );
   const currencyFormatter = useMemo(
     () => new Intl.NumberFormat(locale, { currency: "EGP", style: "currency" }),
@@ -71,7 +65,7 @@ export function useGovernmentsTable({
     columns,
     error: governmentsQuery.error,
     fetching: governmentsQuery.isFetching,
-    loading: authenticationLoading || governmentsQuery.isPending,
+    loading: governmentsQuery.isPending,
     pageCount: governmentsQuery.data?.paginationResult?.numberOfPages ?? 0,
     rowCount: governmentsQuery.data?.results ?? 0,
     rows: governmentsQuery.data?.data ?? emptyGovernments,

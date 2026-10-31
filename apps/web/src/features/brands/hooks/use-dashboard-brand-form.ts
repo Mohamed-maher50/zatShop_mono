@@ -6,7 +6,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useAccessToken } from "@/features/auth";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 import { dashboardBrandSchema, type DashboardBrandInput } from "../schemas/dashboard-brand.schema";
@@ -15,7 +14,6 @@ type Brand = components["schemas"]["Brand"];
 
 export function useDashboardBrandForm(brand: Brand | undefined, onSuccess: () => void) {
   const t = useTranslations("brands.form");
-  const { accessToken } = useAccessToken();
   const queryClient = useQueryClient();
   const createBrand = apiQuery.useMutation("post", "/brands");
   const updateBrand = apiQuery.useMutation("put", "/brands/{id}");
@@ -29,20 +27,18 @@ export function useDashboardBrandForm(brand: Brand | undefined, onSuccess: () =>
   }, [brand, form]);
 
   async function submit(values: DashboardBrandInput) {
-    if (!accessToken) throw new Error(t("authenticationRequired"));
     const data = new FormData();
     data.set("name", values.name);
     if (values.image) data.set("image", values.image);
-    const headers = { Authorization: `Bearer ${accessToken}` };
     // OpenAPI represents binary files as strings; bodySerializer sends the File as multipart.
     const body = { name: values.name, image: values.image?.name };
     if (brand?._id) {
       await updateBrand.mutateAsync({
-        body, bodySerializer: () => data, headers,
+        body, bodySerializer: () => data,
         params: { path: { id: brand._id } },
       });
     } else {
-      await createBrand.mutateAsync({ body, bodySerializer: () => data, headers });
+      await createBrand.mutateAsync({ body, bodySerializer: () => data });
     }
     await queryClient.invalidateQueries({ queryKey: ["get", "/brands"] });
     form.reset({ name: "", image: undefined });
