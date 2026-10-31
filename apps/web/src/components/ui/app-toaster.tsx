@@ -10,6 +10,7 @@ import { Toaster } from "sonner";
 export function AppToaster() {
   return (
     <Toaster
+      className="app-toaster"
       closeButton
       position="top-center"
       toastOptions={{
@@ -18,6 +19,8 @@ export function AppToaster() {
           borderColor: "var(--border)",
           borderRadius: "var(--radius)",
           color: "var(--popover-foreground)",
+          fontFamily: "inherit",
+          boxShadow: "0 12px 32px -12px rgb(0 0 0 / 0.25)",
         },
       }}
       icons={{

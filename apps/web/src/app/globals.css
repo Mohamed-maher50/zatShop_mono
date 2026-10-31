@@ -302,3 +302,8 @@
     font-family: var(--font-Noto_Kufi_Arabic), sans-serif;
   }
 }
+
+[data-sonner-toaster].app-toaster[data-x-position="center"][data-y-position="top"] {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
