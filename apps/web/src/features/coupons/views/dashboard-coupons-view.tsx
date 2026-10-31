@@ -13,7 +13,7 @@ import type {
   DashboardTableFilter,
   DashboardTableFilterKey,
 } from "@/features/dashboard";
-import { DashboardCouponCreateDialog } from "../components/dashboard-coupon-create-dialog";
+import { DashboardCouponDialog } from "../components/dashboard-coupon-dialog";
 import { useCouponsTable } from "../hooks/use-coupons-table";
 
 const filterKeys = ["keyword", "active"] satisfies DashboardTableFilterKey[];
@@ -26,6 +26,7 @@ export function DashboardCouponsView() {
   const couponsTable = useCouponsTable({
     labels: {
       active: t("table.active"),
+      actions: t("table.actions"),
       discount: t("table.discount"),
       expire: t("table.expire"),
       name: t("table.name"),
@@ -54,7 +55,7 @@ export function DashboardCouponsView() {
   ];
   return (
     <TablePageLayout
-      actions={<DashboardCouponCreateDialog />}
+      actions={<DashboardCouponDialog />}
       subtitle={t("subtitle")}
       title={t("title")}
     >

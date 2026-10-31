@@ -35,6 +35,7 @@ export function DashboardContactsView() {
   const statuses = { closed: t("table.closed"), open: t("table.open") };
   const contactsTable = useContactsTable({
     labels: {
+      actions: t("table.actions"),
       email: t("table.email"),
       message: t("table.message"),
       name: t("table.name"),

@@ -8,12 +8,15 @@ import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
+import { DashboardUserDialog } from "../components/dashboard-user-dialog";
+import { DashboardUserDeleteDialog } from "../components/dashboard-user-delete-dialog";
 
 type ApiUser = components["schemas"]["User"];
 
 const emptyUsers: ApiUser[] = [];
 
 interface UsersTableLabels {
+  actions: string;
   admin: string;
   createdAt: string;
   email: string;
@@ -88,9 +91,20 @@ export function useUsersTable({ labels, locale, query }: UseUsersTableOptions) {
             ? dateFormatter.format(new Date(row.original.createdAt))
             : "-",
       },
+      {
+        id: "actions",
+        header: labels.actions,
+        cell: ({ row }) => (
+          <div className="flex items-center gap-1">
+            <DashboardUserDialog user={row.original} />
+            <DashboardUserDeleteDialog user={row.original} />
+          </div>
+        ),
+      },
     ],
     [
       dateFormatter,
+      labels.actions,
       labels.admin,
       labels.createdAt,
       labels.email,

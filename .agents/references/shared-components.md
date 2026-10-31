@@ -85,6 +85,21 @@ Component boundary. Existing feature exports are listed in each feature's
 
 | Component                    | Source                                                              | Purpose and key props                                                                              | Import                     |
 | ---------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------- |
+| `DashboardOrderActions` | `src/features/orders/components/dashboard-order-actions.tsx` | Confirm paid and delivered order status changes; `order`. Client component. | `@/features/orders` |
+| `DashboardContactActions` | `src/features/contacts/components/dashboard-contact-actions.tsx` | Edit message details, change status, and confirm deletion; `contact`. Client component. | `@/features/contacts` |
+| `DashboardReviewDeleteDialog` | `src/features/reviews/components/dashboard-review-delete-dialog.tsx` | Confirm deletion of a review; `review`. Client component. | `@/features/reviews` |
+| `DashboardProductActions` | `src/features/products/components/dashboard-product-actions.tsx` | Edit link and confirmed delete for a product; `product`. Client component. | `@/features/products` |
+| `DashboardProductEditorView` | `src/features/products/views/dashboard-product-editor-view.tsx` | Route-sized create/edit product form with image uploads; `productId`. Client component. | `@/features/products` |
+| `DashboardUserDialog` | `src/features/users/components/dashboard-user-dialog.tsx` | Create or edit a user; `user` selects edit mode and hides password fields. Client component. | `@/features/users` |
+| `DashboardUserDeleteDialog` | `src/features/users/components/dashboard-user-delete-dialog.tsx` | Confirm deleting a user; `user`. Client component. | `@/features/users` |
+| `DashboardSubcategoryDialog` | `src/features/subcategories/components/dashboard-subcategory-dialog.tsx` | Create or edit a subcategory with a parent category selector; `subcategory`. Client component. | `@/features/subcategories` |
+| `DashboardSubcategoryDeleteDialog` | `src/features/subcategories/components/dashboard-subcategory-delete-dialog.tsx` | Confirm deleting a subcategory; `subcategory`. Client component. | `@/features/subcategories` |
+| `DashboardBrandDialog` | `src/features/brands/components/dashboard-brand-dialog.tsx` | Create or edit a brand with optional replacement image; `brand`. Client component. | `@/features/brands` |
+| `DashboardBrandDeleteDialog` | `src/features/brands/components/dashboard-brand-delete-dialog.tsx` | Confirm deleting a brand; `brand`. Client component. | `@/features/brands` |
+| `DashboardCategoryDialog` | `src/features/categories/components/dashboard-category-dialog.tsx` | Create or edit a category with optional replacement image; `category`. Client component. | `@/features/categories` |
+| `DashboardCategoryDeleteDialog` | `src/features/categories/components/dashboard-category-delete-dialog.tsx` | Confirm deleting a category; `category`. Client component. | `@/features/categories` |
+| `DashboardCouponDialog` | `src/features/coupons/components/dashboard-coupon-dialog.tsx` | Create or edit a coupon with one form; `coupon` selects edit mode. Client component. | `@/features/coupons` |
+| `DashboardCouponDeleteDialog` | `src/features/coupons/components/dashboard-coupon-delete-dialog.tsx` | Confirm deleting a coupon; `coupon`. Client component. | `@/features/coupons` |
 | `CatalogueFilterPanel`       | `src/features/products/components/catalogue-filter-panel.tsx`       | Client-side catalogue filter sidebar; `basePath`, `result`.                                        | `@/features/products`      |
 | `AddressBookFields`          | `src/features/account/components/account-fields.tsx`                | Client-side RHF fields matching the address API; `form`.                                           | Account address book       |
 | `TablePageLayout`            | `src/features/dashboard/components/table-page-layout.tsx`           | Dashboard table page frame; `title`, `subtitle`, `actions`, `children`.                            | `@/features/dashboard`     |

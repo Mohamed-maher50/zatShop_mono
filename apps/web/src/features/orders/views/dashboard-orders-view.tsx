@@ -27,6 +27,7 @@ export function DashboardOrdersView() {
   const tableParams = useDataTableQueryParams({ filterKeys });
   const ordersTable = useOrdersTable({
     labels: {
+      actions: t("table.actions"),
       customer: t("table.customer"),
       delivered: t("table.delivered"),
       no: tableT("no"),

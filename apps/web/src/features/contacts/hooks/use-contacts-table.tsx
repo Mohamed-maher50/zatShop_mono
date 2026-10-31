@@ -8,10 +8,12 @@ import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
+import { DashboardContactActions } from "../components/dashboard-contact-actions";
 
 type ApiContact = components["schemas"]["Contact"];
 const emptyContacts: ApiContact[] = [];
 interface ContactsTableLabels {
+  actions: string;
   email: string;
   message: string;
   name: string;
@@ -89,8 +91,14 @@ export function useContactsTable({
           <span className="line-clamp-2 max-w-md">{row.original.message}</span>
         ),
       },
+      {
+        id: "actions",
+        header: labels.actions,
+        cell: ({ row }) => <DashboardContactActions contact={row.original} />,
+      },
     ],
     [
+      labels.actions,
       labels.email,
       labels.message,
       labels.name,

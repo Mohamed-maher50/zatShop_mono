@@ -43,7 +43,7 @@ const productShape = {
   images: z.array(productImageSchema).min(1, "يجب إدخال صورة واحدة على الأقل."),
   isFreeShipping: z.coerce.boolean().optional(),
   price: z.number().finite().min(0, "يجب ألا يقل السعر عن صفر."),
-  priceAfterDiscount: z.number().finite().min(0).optional(),
+  priceAfterDiscount: z.number().finite().min(0).nullable().optional(),
   ratingsAverage: z.number().min(1).max(5).optional(),
   ratingsQuantity: z.number().int().min(0).optional(),
   sold: z.number().int().min(0).optional(),
@@ -60,11 +60,11 @@ const validateDiscountedPrice = (
   {
     price,
     priceAfterDiscount,
-  }: { price: number | string; priceAfterDiscount?: number | string },
+  }: { price: number | string; priceAfterDiscount?: number | string | null },
   context: z.RefinementCtx,
 ): void => {
   if (
-    priceAfterDiscount !== undefined &&
+    priceAfterDiscount != null &&
     Number(priceAfterDiscount) >= Number(price)
   ) {
     context.addIssue({

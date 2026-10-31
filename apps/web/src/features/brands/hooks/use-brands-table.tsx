@@ -7,12 +7,15 @@ import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
+import { DashboardBrandDialog } from "../components/dashboard-brand-dialog";
+import { DashboardBrandDeleteDialog } from "../components/dashboard-brand-delete-dialog";
 
 type ApiBrand = components["schemas"]["Brand"];
 
 const emptyBrands: ApiBrand[] = [];
 
 interface BrandsTableLabels {
+  actions: string;
   createdAt: string;
   name: string;
   slug: string;
@@ -63,8 +66,18 @@ export function useBrandsTable({
             ? dateFormatter.format(new Date(row.original.createdAt))
             : "-",
       },
+      {
+        id: "actions",
+        header: labels.actions,
+        cell: ({ row }) => (
+          <div className="flex items-center gap-1">
+            <DashboardBrandDialog brand={row.original} />
+            <DashboardBrandDeleteDialog brand={row.original} />
+          </div>
+        ),
+      },
     ],
-    [dateFormatter, labels.createdAt, labels.name, labels.slug],
+    [dateFormatter, labels.actions, labels.createdAt, labels.name, labels.slug],
   );
 
   return {

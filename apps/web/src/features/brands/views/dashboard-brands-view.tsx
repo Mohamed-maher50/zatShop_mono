@@ -14,6 +14,7 @@ import type {
   DashboardTableFilterKey,
 } from "@/features/dashboard";
 import { useBrandsTable } from "../hooks/use-brands-table";
+import { DashboardBrandDialog } from "../components/dashboard-brand-dialog";
 
 const filterKeys = ["keyword"] satisfies DashboardTableFilterKey[];
 
@@ -24,6 +25,7 @@ export function DashboardBrandsView() {
   const tableParams = useDataTableQueryParams({ filterKeys });
   const brandsTable = useBrandsTable({
     labels: {
+      actions: t("table.actions"),
       createdAt: t("table.createdAt"),
       name: t("table.name"),
       slug: t("table.slug"),
@@ -41,7 +43,7 @@ export function DashboardBrandsView() {
   ];
 
   return (
-    <TablePageLayout subtitle={t("subtitle")} title={t("title")}>
+    <TablePageLayout actions={<DashboardBrandDialog />} subtitle={t("subtitle")} title={t("title")}>
       <DashboardTableFilters
         allLabel={tableT("all")}
         applyLabel={tableT("apply")}

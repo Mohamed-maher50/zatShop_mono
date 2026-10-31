@@ -7,12 +7,15 @@ import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
+import { DashboardSubcategoryDialog } from "../components/dashboard-subcategory-dialog";
+import { DashboardSubcategoryDeleteDialog } from "../components/dashboard-subcategory-delete-dialog";
 
 type ApiSubcategory = components["schemas"]["SubCategory"];
 
 const emptySubcategories: ApiSubcategory[] = [];
 
 interface SubcategoriesTableLabels {
+  actions: string;
   category: string;
   createdAt: string;
   name: string;
@@ -74,9 +77,20 @@ export function useSubcategoriesTable({
             ? dateFormatter.format(new Date(row.original.createdAt))
             : "-",
       },
+      {
+        id: "actions",
+        header: labels.actions,
+        cell: ({ row }) => (
+          <div className="flex items-center gap-1">
+            <DashboardSubcategoryDialog subcategory={row.original} />
+            <DashboardSubcategoryDeleteDialog subcategory={row.original} />
+          </div>
+        ),
+      },
     ],
     [
       dateFormatter,
+      labels.actions,
       labels.category,
       labels.createdAt,
       labels.name,

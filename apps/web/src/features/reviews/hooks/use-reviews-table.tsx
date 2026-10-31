@@ -7,10 +7,12 @@ import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
+import { DashboardReviewDeleteDialog } from "../components/dashboard-review-delete-dialog";
 
 type ApiReview = components["schemas"]["Review"];
 const emptyReviews: ApiReview[] = [];
 interface ReviewsTableLabels {
+  actions: string;
   createdAt: string;
   customer: string;
   rating: string;
@@ -81,9 +83,15 @@ export function useReviewsTable({
             ? dateFormatter.format(new Date(row.original.createdAt))
             : "-",
       },
+      {
+        id: "actions",
+        header: labels.actions,
+        cell: ({ row }) => <DashboardReviewDeleteDialog review={row.original} />,
+      },
     ],
     [
       dateFormatter,
+      labels.actions,
       labels.createdAt,
       labels.customer,
       labels.rating,

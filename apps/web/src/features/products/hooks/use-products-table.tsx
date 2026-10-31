@@ -7,10 +7,12 @@ import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
+import { DashboardProductActions } from "../components/dashboard-product-actions";
 
 type ApiProduct = components["schemas"]["Product"];
 const emptyProducts: ApiProduct[] = [];
 interface ProductsTableLabels {
+  actions: string;
   price: string;
   rating: string;
   stock: string;
@@ -70,8 +72,13 @@ export function useProductsTable({
         header: labels.rating,
         cell: ({ row }) => row.original.ratingsAverage ?? "-",
       },
+      {
+        id: "actions",
+        header: labels.actions,
+        cell: ({ row }) => <DashboardProductActions product={row.original} />,
+      },
     ],
-    [labels.price, labels.rating, labels.stock, labels.title, numberFormatter],
+    [labels.actions, labels.price, labels.rating, labels.stock, labels.title, numberFormatter],
   );
   return {
     columns,

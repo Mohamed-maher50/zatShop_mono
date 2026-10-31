@@ -22,7 +22,7 @@ export interface ProductEntity {
   isDeleted?: boolean;
   isFreeShipping?: boolean;
   price: number;
-  priceAfterDiscount?: number;
+  priceAfterDiscount?: number | null;
   ratingsAverage?: number;
   ratingsQuantity?: number;
   sold?: number;
@@ -82,9 +82,9 @@ const productSchema = new mongoose.Schema<ProductEntity>(
       type: Number,
       validate: {
         message: "validation.product.priceAfterDiscount.lessThanPrice",
-        validator(value?: number): boolean {
+        validator(value?: number | null): boolean {
           const { price } = this as unknown as { price?: number };
-          return value === undefined || price === undefined || value < price;
+          return value == null || price === undefined || value < price;
         },
       },
     },

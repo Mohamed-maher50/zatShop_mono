@@ -15,6 +15,7 @@ import type {
   DashboardTableFilterKey,
 } from "@/features/dashboard";
 import { useUsersTable } from "../hooks/use-users-table";
+import { DashboardUserDialog } from "../components/dashboard-user-dialog";
 
 const filterKeys = ["keyword", "role"] satisfies DashboardTableFilterKey[];
 
@@ -25,6 +26,7 @@ export function DashboardUsersView() {
   const tableParams = useDataTableQueryParams({ filterKeys });
   const usersTable = useUsersTable({
     labels: {
+      actions: t("table.actions"),
       admin: t("table.admin"),
       createdAt: t("table.createdAt"),
       email: t("table.email"),
@@ -59,7 +61,7 @@ export function DashboardUsersView() {
   );
 
   return (
-    <TablePageLayout subtitle={t("subtitle")} title={t("title")}>
+    <TablePageLayout actions={<DashboardUserDialog />} subtitle={t("subtitle")} title={t("title")}>
       <DashboardTableFilters
         allLabel={tableT("all")}
         applyLabel={tableT("apply")}

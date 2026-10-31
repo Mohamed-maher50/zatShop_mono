@@ -1,76 +1,79 @@
 "use client";
 
+import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { baseUrl } from "@/constants/api";
-import {
-  dashboardCouponSchema,
-  type DashboardCouponInput,
-} from "../schemas/dashboard-coupon.schema";
+import { useAccessToken } from "@/features/auth";
+import { apiQuery } from "@/lib";
+import type { components } from "@/lib";
+import { dashboardCouponSchema, type DashboardCouponInput } from "../schemas/dashboard-coupon.schema";
 
-const couponEndpoint = `${baseUrl.replace(/\/$/, "")}/coupons`;
+type Coupon = components["schemas"]["Coupon"];
 
-type SessionWithAccessToken = { accessToken?: string };
+function formValues(coupon?: Coupon): DashboardCouponInput {
+  const expire = coupon?.expire ? new Date(coupon.expire) : null;
+  const localExpire = expire
+    ? new Date(expire.getTime() - expire.getTimezoneOffset() * 60_000)
+        .toISOString()
+        .slice(0, 16)
+    : "";
+  return {
+    active: coupon?.active ?? true,
+    discount: coupon?.discount ?? 1,
+    expire: localExpire,
+    name: coupon?.name ?? "",
+  };
+}
 
-const defaultValues: DashboardCouponInput = {
-  active: true,
-  discount: 1,
-  expire: "",
-  name: "",
-  type: "percentage",
-};
-
-export function useDashboardCouponForm(onSuccess: () => void) {
-  const router = useRouter();
+export function useDashboardCouponForm(coupon: Coupon | undefined, onSuccess: () => void) {
   const t = useTranslations("coupons.form");
-  const { data: session } = useSession();
+  const { accessToken } = useAccessToken();
+  const queryClient = useQueryClient();
+  const createCoupon = apiQuery.useMutation("post", "/coupons");
+  const updateCoupon = apiQuery.useMutation("put", "/coupons/{id}");
   const form = useForm<DashboardCouponInput>({
     resolver: zodResolver(dashboardCouponSchema),
-    defaultValues,
+    defaultValues: formValues(coupon),
   });
 
+  useEffect(() => {
+    form.reset(formValues(coupon));
+  }, [coupon, form]);
+
   async function submit(values: DashboardCouponInput) {
-    const accessToken = (session as SessionWithAccessToken | null)?.accessToken;
-
-    if (!accessToken) {
-      throw new Error(t("authenticationRequired"));
+    if (!accessToken) throw new Error(t("authenticationRequired"));
+    const body = {
+      active: values.active,
+      discount: values.discount,
+      expire: new Date(values.expire).toISOString(),
+      name: values.name,
+    };
+    const headers = { Authorization: `Bearer ${accessToken}` };
+    if (coupon?._id) {
+      await updateCoupon.mutateAsync({
+        body,
+        headers,
+        params: { path: { id: coupon._id } },
+      });
+    } else {
+      await createCoupon.mutateAsync({ body, headers });
     }
-
-    const response = await fetch(couponEndpoint, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        active: values.active,
-        discount: values.discount,
-        expire: new Date(values.expire).toISOString(),
-        name: values.name,
-        type: values.type,
-      }),
-    });
-    const payload = await response.json().catch(() => undefined);
-
-    if (!response.ok) {
-      throw new Error(payload?.message ?? t("submitError"));
-    }
-
-    form.reset(defaultValues);
-    router.refresh();
+    await queryClient.invalidateQueries({ queryKey: ["get", "/coupons"] });
+    form.reset(formValues());
     onSuccess();
   }
 
-  function onSubmit(values: DashboardCouponInput) {
-    toast.promise(submit(values), {
+  async function onSubmit(values: DashboardCouponInput) {
+    const submission = submit(values);
+    toast.promise(submission, {
       loading: t("submitting"),
-      success: t("success"),
+      success: coupon ? t("updateSuccess") : t("success"),
       error: (error) => error.message ?? t("submitError"),
     });
+    await submission.catch(() => undefined);
   }
 
   return { form, onSubmit: form.handleSubmit(onSubmit) };

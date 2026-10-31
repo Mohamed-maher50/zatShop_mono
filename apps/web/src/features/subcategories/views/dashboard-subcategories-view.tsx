@@ -14,6 +14,7 @@ import type {
   DashboardTableFilterKey,
 } from "@/features/dashboard";
 import { useSubcategoriesTable } from "../hooks/use-subcategories-table";
+import { DashboardSubcategoryDialog } from "../components/dashboard-subcategory-dialog";
 
 const filterKeys = ["keyword"] satisfies DashboardTableFilterKey[];
 
@@ -24,6 +25,7 @@ export function DashboardSubcategoriesView() {
   const tableParams = useDataTableQueryParams({ filterKeys });
   const subcategoriesTable = useSubcategoriesTable({
     labels: {
+      actions: t("table.actions"),
       category: t("table.category"),
       createdAt: t("table.createdAt"),
       name: t("table.name"),
@@ -42,7 +44,7 @@ export function DashboardSubcategoriesView() {
   ];
 
   return (
-    <TablePageLayout subtitle={t("subtitle")} title={t("title")}>
+    <TablePageLayout actions={<DashboardSubcategoryDialog />} subtitle={t("subtitle")} title={t("title")}>
       <DashboardTableFilters
         allLabel={tableT("all")}
         applyLabel={tableT("apply")}

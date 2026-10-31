@@ -24,6 +24,7 @@ export function DashboardReviewsView() {
   const tableParams = useDataTableQueryParams({ filterKeys });
   const reviewsTable = useReviewsTable({
     labels: {
+      actions: t("table.actions"),
       createdAt: t("table.createdAt"),
       customer: t("table.customer"),
       rating: t("table.rating"),

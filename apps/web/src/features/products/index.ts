@@ -19,3 +19,7 @@ export type {
 export { filterCatalogue } from "./shared/filter-catalogue";
 export { useProductsTable } from "./hooks/use-products-table";
 export { DashboardProductsView } from "./views/dashboard-products-view";
+export { DashboardProductActions } from "./components/dashboard-product-actions";
+export { DashboardProductEditorView } from "./views/dashboard-product-editor-view";
+export { dashboardProductSchema } from "./schemas/dashboard-product.schema";
+export type { DashboardProductInput } from "./schemas/dashboard-product.schema";

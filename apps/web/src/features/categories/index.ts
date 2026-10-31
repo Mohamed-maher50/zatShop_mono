@@ -1,5 +1,6 @@
 export { CatalogCategoryCard } from "./components/catalog-category-card";
-export { DashboardCategoryCreateDialog } from "./components/dashboard-category-create-dialog";
+export { DashboardCategoryDialog } from "./components/dashboard-category-dialog";
+export { DashboardCategoryDeleteDialog } from "./components/dashboard-category-delete-dialog";
 export { catalogCategories, categoryScenes } from "./data/catalog-categories";
 export type {
   CatalogCategory,
