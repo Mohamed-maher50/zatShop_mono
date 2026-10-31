@@ -6,7 +6,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useAccessToken } from "@/features/auth";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 import { dashboardUserSchema, type DashboardUserInput } from "../schemas/dashboard-user.schema";
@@ -26,7 +25,6 @@ function formValues(user?: User): DashboardUserInput {
 
 export function useDashboardUserForm(user: User | undefined, onSuccess: () => void) {
   const t = useTranslations("users.form");
-  const { accessToken } = useAccessToken();
   const queryClient = useQueryClient();
   const createUser = apiQuery.useMutation("post", "/users");
   const updateUser = apiQuery.useMutation("put", "/users/{id}");
@@ -40,8 +38,6 @@ export function useDashboardUserForm(user: User | undefined, onSuccess: () => vo
   }, [user, form]);
 
   async function submit(values: DashboardUserInput) {
-    if (!accessToken) throw new Error(t("authenticationRequired"));
-    const headers = { Authorization: `Bearer ${accessToken}` };
     if (user?._id) {
       await updateUser.mutateAsync({
         body: {
@@ -50,7 +46,6 @@ export function useDashboardUserForm(user: User | undefined, onSuccess: () => vo
           phone: values.phone || undefined,
           role: values.role,
         },
-        headers,
         params: { path: { id: user._id } },
       });
     } else {
@@ -63,7 +58,6 @@ export function useDashboardUserForm(user: User | undefined, onSuccess: () => vo
           password: values.password,
           passwordConfirm: values.passwordConfirm,
         },
-        headers,
       });
     }
     await queryClient.invalidateQueries({ queryKey: ["get", "/users"] });

@@ -6,7 +6,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useAccessToken } from "@/features/auth";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 import { dashboardCouponSchema, type DashboardCouponInput } from "../schemas/dashboard-coupon.schema";
@@ -30,7 +29,6 @@ function formValues(coupon?: Coupon): DashboardCouponInput {
 
 export function useDashboardCouponForm(coupon: Coupon | undefined, onSuccess: () => void) {
   const t = useTranslations("coupons.form");
-  const { accessToken } = useAccessToken();
   const queryClient = useQueryClient();
   const createCoupon = apiQuery.useMutation("post", "/coupons");
   const updateCoupon = apiQuery.useMutation("put", "/coupons/{id}");
@@ -44,22 +42,19 @@ export function useDashboardCouponForm(coupon: Coupon | undefined, onSuccess: ()
   }, [coupon, form]);
 
   async function submit(values: DashboardCouponInput) {
-    if (!accessToken) throw new Error(t("authenticationRequired"));
     const body = {
       active: values.active,
       discount: values.discount,
       expire: new Date(values.expire).toISOString(),
       name: values.name,
     };
-    const headers = { Authorization: `Bearer ${accessToken}` };
     if (coupon?._id) {
       await updateCoupon.mutateAsync({
         body,
-        headers,
         params: { path: { id: coupon._id } },
       });
     } else {
-      await createCoupon.mutateAsync({ body, headers });
+      await createCoupon.mutateAsync({ body });
     }
     await queryClient.invalidateQueries({ queryKey: ["get", "/coupons"] });
     form.reset(formValues());

@@ -11,7 +11,6 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader,
   AlertDialogTitle, Button,
 } from "@/components/ui";
-import { useAccessToken } from "@/features/auth";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 
@@ -21,15 +20,12 @@ export function DashboardProductActions({ product }: { product: Product }) {
   const t = useTranslations("products.form");
   const locale = useLocale();
   const [open, setOpen] = useState(false);
-  const { accessToken } = useAccessToken();
   const queryClient = useQueryClient();
   const deletion = apiQuery.useMutation("delete", "/products/{id}");
 
   async function remove() {
-    if (!accessToken) throw new Error(t("authenticationRequired"));
     if (!product._id) throw new Error(t("submitError"));
     await deletion.mutateAsync({
-      headers: { Authorization: `Bearer ${accessToken}` },
       params: { path: { id: product._id } },
     });
     await queryClient.invalidateQueries({ queryKey: ["get", "/products"] });

@@ -10,7 +10,6 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader,
   AlertDialogTitle, Button,
 } from "@/components/ui";
-import { useAccessToken } from "@/features/auth";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 
@@ -19,15 +18,12 @@ type User = components["schemas"]["User"];
 export function DashboardUserDeleteDialog({ user }: { user: User }) {
   const t = useTranslations("users.form");
   const [open, setOpen] = useState(false);
-  const { accessToken } = useAccessToken();
   const queryClient = useQueryClient();
   const deletion = apiQuery.useMutation("delete", "/users/{id}");
 
   async function remove() {
-    if (!accessToken) throw new Error(t("authenticationRequired"));
     if (!user._id) throw new Error(t("submitError"));
     await deletion.mutateAsync({
-      headers: { Authorization: `Bearer ${accessToken}` },
       params: { path: { id: user._id } },
     });
     await queryClient.invalidateQueries({ queryKey: ["get", "/users"] });

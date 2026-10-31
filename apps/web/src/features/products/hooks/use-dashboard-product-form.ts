@@ -7,7 +7,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useAccessToken } from "@/features/auth";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 import { dashboardProductSchema, type DashboardProductInput } from "../schemas/dashboard-product.schema";
@@ -34,7 +33,6 @@ export function useDashboardProductForm(product?: Product) {
   const t = useTranslations("products.form");
   const locale = useLocale();
   const router = useRouter();
-  const { accessToken } = useAccessToken();
   const queryClient = useQueryClient();
   const categories = apiQuery.useQuery("get", "/categories", { params: { query: { page: 1, limit: 100 } } });
   const brands = apiQuery.useQuery("get", "/brands", { params: { query: { page: 1, limit: 100 } } });
@@ -51,8 +49,6 @@ export function useDashboardProductForm(product?: Product) {
   }, [product, form]);
 
   async function submit(values: DashboardProductInput) {
-    if (!accessToken) throw new Error(t("authenticationRequired"));
-    const headers = { Authorization: `Bearer ${accessToken}` };
     let imageCover = product?.imageCover;
     let images = values.existingImages;
     if (values.imageCover || values.images.length) {
@@ -62,7 +58,6 @@ export function useDashboardProductForm(product?: Product) {
       const uploaded = await uploadImages.mutateAsync({
         body: { imageCover: values.imageCover?.name, images: values.images.map((image) => image.name) },
         bodySerializer: () => data,
-        headers,
       });
       imageCover = uploaded?.data?.imageCover ?? imageCover;
       images = [...images, ...(uploaded?.data?.images ?? [])];
@@ -81,12 +76,11 @@ export function useDashboardProductForm(product?: Product) {
     };
     if (product?._id) {
       await updateProduct.mutateAsync({
-        body, headers, params: { path: { id: product._id } },
+        body, params: { path: { id: product._id } },
       });
     } else {
       await createProduct.mutateAsync({
         body: { ...body, category: values.category, brand: values.brand || undefined },
-        headers,
       });
     }
     await queryClient.invalidateQueries({ queryKey: ["get", "/products"] });

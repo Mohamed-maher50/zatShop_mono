@@ -4,7 +4,6 @@ import { useMemo } from "react";
 
 import type { DataTableColumn } from "@/components";
 import { Badge } from "@/components/ui";
-import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
@@ -26,14 +25,10 @@ export function useCitiesTable({
   labels: CitiesTableLabels;
   query: DashboardTableQuery;
 }) {
-  const { accessToken, loading: authenticationLoading } = useAccessToken();
   const citiesQuery = apiQuery.useQuery(
     "get",
     "/cities",
     {
-      headers: accessToken
-        ? { Authorization: `Bearer ${accessToken}` }
-        : undefined,
       params: {
         query: {
           government_id: query.government_id,
@@ -44,7 +39,6 @@ export function useCitiesTable({
         },
       },
     },
-    { enabled: !authenticationLoading },
   );
   const columns = useMemo<DataTableColumn<ApiCity>[]>(
     () => [
@@ -75,7 +69,7 @@ export function useCitiesTable({
     columns,
     error: citiesQuery.error,
     fetching: citiesQuery.isFetching,
-    loading: authenticationLoading || citiesQuery.isPending,
+    loading: citiesQuery.isPending,
     pageCount: citiesQuery.data?.paginationResult?.numberOfPages ?? 0,
     rowCount: citiesQuery.data?.results ?? 0,
     rows: citiesQuery.data?.data ?? emptyCities,

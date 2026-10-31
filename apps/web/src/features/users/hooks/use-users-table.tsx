@@ -4,7 +4,6 @@ import { useMemo } from "react";
 
 import type { DataTableColumn } from "@/components";
 import { Badge } from "@/components/ui";
-import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
@@ -33,14 +32,10 @@ interface UseUsersTableOptions {
 }
 
 export function useUsersTable({ labels, locale, query }: UseUsersTableOptions) {
-  const { accessToken, loading: authenticationLoading } = useAccessToken();
   const usersQuery = apiQuery.useQuery(
     "get",
     "/users",
     {
-      headers: accessToken
-        ? { Authorization: `Bearer ${accessToken}` }
-        : undefined,
       params: {
         query: {
           keyword: query.keyword,
@@ -56,7 +51,6 @@ export function useUsersTable({ labels, locale, query }: UseUsersTableOptions) {
         },
       },
     },
-    { enabled: !authenticationLoading },
   );
   const dateFormatter = useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }),
@@ -119,7 +113,7 @@ export function useUsersTable({ labels, locale, query }: UseUsersTableOptions) {
     columns,
     error: usersQuery.error,
     fetching: usersQuery.isFetching,
-    loading: authenticationLoading || usersQuery.isPending,
+    loading: usersQuery.isPending,
     pageCount: usersQuery.data?.paginationResult?.numberOfPages ?? 0,
     rowCount: usersQuery.data?.results ?? 0,
     rows: usersQuery.data?.data ?? emptyUsers,

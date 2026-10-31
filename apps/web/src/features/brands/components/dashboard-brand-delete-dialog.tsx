@@ -10,7 +10,6 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader,
   AlertDialogTitle, Button,
 } from "@/components/ui";
-import { useAccessToken } from "@/features/auth";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 
@@ -19,15 +18,12 @@ type Brand = components["schemas"]["Brand"];
 export function DashboardBrandDeleteDialog({ brand }: { brand: Brand }) {
   const t = useTranslations("brands.form");
   const [open, setOpen] = useState(false);
-  const { accessToken } = useAccessToken();
   const queryClient = useQueryClient();
   const deletion = apiQuery.useMutation("delete", "/brands/{id}");
 
   async function remove() {
-    if (!accessToken) throw new Error(t("authenticationRequired"));
     if (!brand._id) throw new Error(t("submitError"));
     await deletion.mutateAsync({
-      headers: { Authorization: `Bearer ${accessToken}` },
       params: { path: { id: brand._id } },
     });
     await queryClient.invalidateQueries({ queryKey: ["get", "/brands"] });

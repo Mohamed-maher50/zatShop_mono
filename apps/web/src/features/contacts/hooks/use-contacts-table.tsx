@@ -4,7 +4,6 @@ import { useMemo } from "react";
 
 import type { DataTableColumn } from "@/components";
 import { Badge } from "@/components/ui";
-import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
@@ -30,14 +29,10 @@ export function useContactsTable({
   labels: ContactsTableLabels;
   query: DashboardTableQuery;
 }) {
-  const { accessToken, loading: authenticationLoading } = useAccessToken();
   const contactsQuery = apiQuery.useQuery(
     "get",
     "/contacts",
     {
-      headers: accessToken
-        ? { Authorization: `Bearer ${accessToken}` }
-        : undefined,
       params: {
         query: {
           keyword: query.keyword,
@@ -59,7 +54,6 @@ export function useContactsTable({
         },
       },
     },
-    { enabled: !authenticationLoading },
   );
   const columns = useMemo<DataTableColumn<ApiContact>[]>(
     () => [
@@ -117,7 +111,7 @@ export function useContactsTable({
     columns,
     error: contactsQuery.error,
     fetching: contactsQuery.isFetching,
-    loading: authenticationLoading || contactsQuery.isPending,
+    loading: contactsQuery.isPending,
     pageCount: contactsQuery.data?.paginationResult?.numberOfPages ?? 0,
     rowCount: contactsQuery.data?.results ?? 0,
     rows: contactsQuery.data?.data ?? emptyContacts,

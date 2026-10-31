@@ -4,7 +4,6 @@ import { useMemo } from "react";
 
 import type { DataTableColumn } from "@/components";
 import { Badge } from "@/components/ui";
-import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
@@ -32,14 +31,10 @@ export function useOrdersTable({
   locale: string;
   query: DashboardTableQuery;
 }) {
-  const { accessToken, loading: authenticationLoading } = useAccessToken();
   const ordersQuery = apiQuery.useQuery(
     "get",
     "/orders",
     {
-      headers: accessToken
-        ? { Authorization: `Bearer ${accessToken}` }
-        : undefined,
       params: {
         query: {
           isDelivered:
@@ -60,7 +55,6 @@ export function useOrdersTable({
         },
       },
     },
-    { enabled: !authenticationLoading },
   );
   const currencyFormatter = useMemo(
     () => new Intl.NumberFormat(locale, { currency: "EGP", style: "currency" }),
@@ -135,7 +129,7 @@ export function useOrdersTable({
     columns,
     error: ordersQuery.error,
     fetching: ordersQuery.isFetching,
-    loading: authenticationLoading || ordersQuery.isPending,
+    loading: ordersQuery.isPending,
     pageCount: ordersQuery.data?.paginationResult?.numberOfPages ?? 0,
     rowCount: ordersQuery.data?.results ?? 0,
     rows: ordersQuery.data?.data ?? emptyOrders,

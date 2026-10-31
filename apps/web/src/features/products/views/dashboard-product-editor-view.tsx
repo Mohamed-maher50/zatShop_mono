@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useAccessToken } from "@/features/auth";
 import { apiQuery } from "@/lib";
 import {
   Button, Card, CardContent, CardHeader, CardTitle, Checkbox,
@@ -16,11 +15,9 @@ import { useDashboardProductForm } from "../hooks/use-dashboard-product-form";
 export function DashboardProductEditorView({ productId }: { productId?: string }) {
   const locale = useLocale();
   const t = useTranslations("products.form");
-  const { accessToken, loading: authenticationLoading } = useAccessToken();
   const productQuery = apiQuery.useQuery("get", "/products/{id}", {
-    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
     params: { path: { id: productId ?? "" } },
-  }, { enabled: Boolean(productId) && !authenticationLoading });
+  }, { enabled: Boolean(productId) });
   const product = productQuery.data?.data;
   const { brands, categories, form, onSubmit } = useDashboardProductForm(product);
 

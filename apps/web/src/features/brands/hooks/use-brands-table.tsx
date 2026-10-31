@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 
 import type { DataTableColumn } from "@/components";
-import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
@@ -30,14 +29,10 @@ export function useBrandsTable({
   locale: string;
   query: DashboardTableQuery;
 }) {
-  const { accessToken, loading: authenticationLoading } = useAccessToken();
   const brandsQuery = apiQuery.useQuery(
     "get",
     "/brands",
     {
-      headers: accessToken
-        ? { Authorization: `Bearer ${accessToken}` }
-        : undefined,
       params: {
         query: {
           keyword: query.keyword,
@@ -47,7 +42,6 @@ export function useBrandsTable({
         },
       },
     },
-    { enabled: !authenticationLoading },
   );
   const dateFormatter = useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }),
@@ -84,7 +78,7 @@ export function useBrandsTable({
     columns,
     error: brandsQuery.error,
     fetching: brandsQuery.isFetching,
-    loading: authenticationLoading || brandsQuery.isPending,
+    loading: brandsQuery.isPending,
     pageCount: brandsQuery.data?.paginationResult?.numberOfPages ?? 0,
     rowCount: brandsQuery.data?.results ?? 0,
     rows: brandsQuery.data?.data ?? emptyBrands,

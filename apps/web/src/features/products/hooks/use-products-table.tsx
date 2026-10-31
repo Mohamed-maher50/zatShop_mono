@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 
 import type { DataTableColumn } from "@/components";
-import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
@@ -28,15 +27,11 @@ export function useProductsTable({
   locale: string;
   query: DashboardTableQuery;
 }) {
-  const { accessToken, loading: authenticationLoading } = useAccessToken();
   const rating = Number(query.rating);
   const productsQuery = apiQuery.useQuery(
     "get",
     "/products",
     {
-      headers: accessToken
-        ? { Authorization: `Bearer ${accessToken}` }
-        : undefined,
       params: {
         query: {
           keyword: query.keyword,
@@ -50,7 +45,6 @@ export function useProductsTable({
         },
       },
     },
-    { enabled: !authenticationLoading },
   );
   const numberFormatter = useMemo(
     () => new Intl.NumberFormat(locale, { currency: "EGP", style: "currency" }),
@@ -84,7 +78,7 @@ export function useProductsTable({
     columns,
     error: productsQuery.error,
     fetching: productsQuery.isFetching,
-    loading: authenticationLoading || productsQuery.isPending,
+    loading: productsQuery.isPending,
     pageCount: productsQuery.data?.paginationResult?.numberOfPages ?? 0,
     rowCount: productsQuery.data?.results ?? 0,
     rows: productsQuery.data?.data ?? emptyProducts,

@@ -4,7 +4,6 @@ import { useMemo } from "react";
 
 import type { DataTableColumn } from "@/components";
 import { Badge } from "@/components/ui";
-import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
@@ -33,14 +32,10 @@ export function useCouponsTable({
   locale: string;
   query: DashboardTableQuery;
 }) {
-  const { accessToken, loading: authenticationLoading } = useAccessToken();
   const couponsQuery = apiQuery.useQuery(
     "get",
     "/coupons",
     {
-      headers: accessToken
-        ? { Authorization: `Bearer ${accessToken}` }
-        : undefined,
       params: {
         query: {
           active:
@@ -56,7 +51,6 @@ export function useCouponsTable({
         },
       },
     },
-    { enabled: !authenticationLoading },
   );
   const dateFormatter = useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }),
@@ -113,7 +107,7 @@ export function useCouponsTable({
     columns,
     error: couponsQuery.error,
     fetching: couponsQuery.isFetching,
-    loading: authenticationLoading || couponsQuery.isPending,
+    loading: couponsQuery.isPending,
     pageCount: couponsQuery.data?.paginationResult?.numberOfPages ?? 0,
     rowCount: couponsQuery.data?.results ?? 0,
     rows: couponsQuery.data?.data ?? emptyCoupons,
