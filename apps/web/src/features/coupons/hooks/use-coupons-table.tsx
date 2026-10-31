@@ -8,12 +8,15 @@ import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
+import { DashboardCouponDialog } from "../components/dashboard-coupon-dialog";
+import { DashboardCouponDeleteDialog } from "../components/dashboard-coupon-delete-dialog";
 
 type ApiCoupon = components["schemas"]["Coupon"];
 const emptyCoupons: ApiCoupon[] = [];
 
 interface CouponsTableLabels {
   active: string;
+  actions: string;
   discount: string;
   expire: string;
   name: string;
@@ -84,10 +87,21 @@ export function useCouponsTable({
           </Badge>
         ),
       },
+      {
+        id: "actions",
+        header: labels.actions,
+        cell: ({ row }) => (
+          <div className="flex items-center gap-1">
+            <DashboardCouponDialog coupon={row.original} />
+            <DashboardCouponDeleteDialog coupon={row.original} />
+          </div>
+        ),
+      },
     ],
     [
       dateFormatter,
       labels.active,
+      labels.actions,
       labels.discount,
       labels.expire,
       labels.name,

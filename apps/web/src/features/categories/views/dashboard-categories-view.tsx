@@ -13,7 +13,7 @@ import type {
   DashboardTableFilter,
   DashboardTableFilterKey,
 } from "@/features/dashboard";
-import { DashboardCategoryCreateDialog } from "../components/dashboard-category-create-dialog";
+import { DashboardCategoryDialog } from "../components/dashboard-category-dialog";
 import { useCategoriesTable } from "../hooks/use-categories-table";
 
 const filterKeys = ["keyword"] satisfies DashboardTableFilterKey[];
@@ -25,6 +25,7 @@ export function DashboardCategoriesView() {
   const tableParams = useDataTableQueryParams({ filterKeys });
   const categoriesTable = useCategoriesTable({
     labels: {
+      actions: t("table.actions"),
       createdAt: t("table.createdAt"),
       name: t("table.name"),
       slug: t("table.slug"),
@@ -43,7 +44,7 @@ export function DashboardCategoriesView() {
 
   return (
     <TablePageLayout
-      actions={<DashboardCategoryCreateDialog />}
+      actions={<DashboardCategoryDialog />}
       subtitle={t("subTitle")}
       title={t("title")}
     >

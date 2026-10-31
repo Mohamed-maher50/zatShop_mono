@@ -7,11 +7,14 @@ import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
+import { DashboardCategoryDialog } from "../components/dashboard-category-dialog";
+import { DashboardCategoryDeleteDialog } from "../components/dashboard-category-delete-dialog";
 
 type ApiCategory = components["schemas"]["Category"];
 const emptyCategories: ApiCategory[] = [];
 
 interface CategoriesTableLabels {
+  actions: string;
   createdAt: string;
   name: string;
   slug: string;
@@ -62,8 +65,18 @@ export function useCategoriesTable({
             ? dateFormatter.format(new Date(row.original.createdAt))
             : "-",
       },
+      {
+        id: "actions",
+        header: labels.actions,
+        cell: ({ row }) => (
+          <div className="flex items-center gap-1">
+            <DashboardCategoryDialog category={row.original} />
+            <DashboardCategoryDeleteDialog category={row.original} />
+          </div>
+        ),
+      },
     ],
-    [dateFormatter, labels.createdAt, labels.name, labels.slug],
+    [dateFormatter, labels.actions, labels.createdAt, labels.name, labels.slug],
   );
 
   return {

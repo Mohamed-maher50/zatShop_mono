@@ -8,10 +8,12 @@ import { useAccessToken } from "@/features/auth";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
+import { DashboardOrderActions } from "../components/dashboard-order-actions";
 
 type ApiOrder = components["schemas"]["Order"];
 const emptyOrders: ApiOrder[] = [];
 interface OrdersTableLabels {
+  actions: string;
   customer: string;
   delivered: string;
   no: string;
@@ -111,9 +113,15 @@ export function useOrdersTable({
           </Badge>
         ),
       },
+      {
+        id: "actions",
+        header: labels.actions,
+        cell: ({ row }) => <DashboardOrderActions order={row.original} />,
+      },
     ],
     [
       currencyFormatter,
+      labels.actions,
       labels.customer,
       labels.delivered,
       labels.no,
