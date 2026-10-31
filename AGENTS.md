@@ -9,6 +9,9 @@ work being done; do not load every reference pre-emptively.
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | Add or change a page, layout, loading/error boundary, or route handler               | [routing reference](.agents/references/nextjs-routing.md)                      |
 | Add or change a dashboard page backed by a large or paginated data table             | [dashboard table pages](.agents/references/dashboard-table-pages.md)           |
+| Add or change dashboard CRUD Server Actions, cache tags, or client invalidation      | [dashboard CRUD actions](.agents/references/dashboard-crud-actions.md)         |
+| Add or change dashboard create, edit, delete, or status forms                        | [dashboard CRUD forms](.agents/references/dashboard-crud-forms.md)             |
+| Roll dashboard CRUD behavior out across one or more features                         | [dashboard CRUD rollout](.agents/references/dashboard-crud-rollout.md)         |
 | Create or restructure a feature, component, hook, view, server service, or export    | [feature boundaries](.agents/references/feature-boundaries.md)                 |
 | Add, rename, move, or remove a component in `apps/web`                               | [component catalog](.agents/references/shared-components.md)                   |
 | Add, rename, move, or remove module exports in `apps/web`                            | [module index rules](.agents/references/module-indexes.md)                     |
