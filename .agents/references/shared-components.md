@@ -25,17 +25,18 @@ Use this row format for future entries:
 
 All components below are exported from `@/components`.
 
-| Component          | Source                           | Purpose and key props                                                                                                                    |
-| ------------------ | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `ContentContainer` | `src/components/page-layout.tsx` | Shared 1360px content width and responsive gutters; `as="div" \| "section"`, `className`. Use within a page, header, footer, or section. |
-| `PageContainer`    | `src/components/page-layout.tsx` | Outer page wrapper; `variant="storefront"` renders `<main id="main">`, `variant="dashboard"` renders a padded `<div>`.                   |
-| `PageHeader`       | `src/components/page-layout.tsx` | Page heading layout and spacing; `variant="storefront" \| "dashboard"`, `className`.                                                     |
-| `PageBreadcrumb`   | `src/components/page-layout.tsx` | Accessible page trail; `label` and ordered `items` with optional `href`. Last item is the current page.                                  |
-| `Eyebrow`          | `src/components/typography.tsx`  | Small uppercase label above a heading; accepts paragraph props and `className`.                                                          |
-| `PageTitle`        | `src/components/typography.tsx`  | Standard `<h1>`; `variant="storefront" \| "dashboard"`. Keep one page title per view.                                                    |
-| `PageDescription`  | `src/components/typography.tsx`  | Muted lead paragraph below a title; accepts paragraph props and `className`.                                                             |
-| `SectionTitle`     | `src/components/typography.tsx`  | Standard `<h2>`; `variant="storefront" \| "compact"`.                                                                                    |
-| `Paragraph`        | `src/components/typography.tsx`  | Body copy; `size="body" \| "small" \| "caption"`, `muted`, `className`.                                                                  |
+| Component          | Source                            | Purpose and key props                                                                                                                    |
+| ------------------ | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `ContentContainer` | `src/components/page-layout.tsx`  | Shared 1360px content width and responsive gutters; `as="div" \| "section"`, `className`. Use within a page, header, footer, or section. |
+| `PageContainer`    | `src/components/page-layout.tsx`  | Outer page wrapper; `variant="storefront"` renders `<main id="main">`, `variant="dashboard"` renders a padded `<div>`.                   |
+| `PageLoading`      | `src/components/page-loading.tsx` | Minimal, accessible route loading state; `label`.                                                                                        |
+| `PageHeader`       | `src/components/page-layout.tsx`  | Page heading layout and spacing; `variant="storefront" \| "dashboard"`, `className`.                                                     |
+| `PageBreadcrumb`   | `src/components/page-layout.tsx`  | Accessible page trail; `label` and ordered `items` with optional `href`. Last item is the current page.                                  |
+| `Eyebrow`          | `src/components/typography.tsx`   | Small uppercase label above a heading; accepts paragraph props and `className`.                                                          |
+| `PageTitle`        | `src/components/typography.tsx`   | Standard `<h1>`; `variant="storefront" \| "dashboard"`. Keep one page title per view.                                                    |
+| `PageDescription`  | `src/components/typography.tsx`   | Muted lead paragraph below a title; accepts paragraph props and `className`.                                                             |
+| `SectionTitle`     | `src/components/typography.tsx`   | Standard `<h2>`; `variant="storefront" \| "compact"`.                                                                                    |
+| `Paragraph`        | `src/components/typography.tsx`   | Body copy; `size="body" \| "small" \| "caption"`, `muted`, `className`.                                                                  |
 
 Use `@/components/ui` for existing base controls such as `Button`, `Card`,
 `Input`, and `Dialog`. When adding a new shared UI control, add a row to this

@@ -3,6 +3,7 @@
     "select": "Select",
     "search": "Search",
     "noItemFound": "No items found",
+    "loadingPage": "Loading your page…",
     "login": {
       "title": "Welcome back",
       "subtitle": "Sign in to manage your store.",

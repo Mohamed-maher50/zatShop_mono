@@ -1,5 +1,6 @@
 // Public entry point for shared UI components.
 export { DataTable, DataTableSkeleton, EmptyMessage } from "./data-table";
+export { PageLoading } from "./page-loading";
 export type { DataTableColumn, DataTableFeatures } from "./data-table";
 export {
   ContentContainer,
