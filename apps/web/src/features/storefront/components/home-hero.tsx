@@ -51,12 +51,12 @@ export function HomeHero() {
         </div>
         <div className="relative min-h-[330px] sm:min-h-[430px] lg:min-h-full">
           <Image
-            src="/home/editorial-hero.webp"
+            src="/home/editorial-hero-v2.png"
             alt={t("heroImageAlt")}
             fill
             preload
             sizes="(max-width: 1024px) 100vw, 650px"
-            className="object-cover object-[72%_center] grayscale"
+            className="object-cover object-center"
           />
           <div className="absolute inset-x-5 bottom-5 flex items-center justify-between border border-background/40 bg-background/90 px-4 py-3 backdrop-blur-sm">
             <div>

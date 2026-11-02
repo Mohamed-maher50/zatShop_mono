@@ -3,7 +3,7 @@ export const categoryScenes = {
   antique: "/home/categories/antique-scene.png",
   mugs: "/home/categories/mugs-scene.png",
   selfCare: "/home/self-care.webp",
-  gifting: "/home/ceramics.webp",
+  gifting: "/home/categories/gifting-scene-v2.png",
   homeTools: "/categories/home-tools.png",
   beautyProducts: "/categories/beauty-products.png",
   printedGoods: "/categories/printed-goods.png",

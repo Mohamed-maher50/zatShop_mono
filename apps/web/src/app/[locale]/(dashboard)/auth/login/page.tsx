@@ -1,11 +1,10 @@
 import { LoginPage } from "@/features/auth";
+import { AuthPageLayout } from "@/features/auth/server";
 
-const page = () => {
+export default function DashboardLoginPage() {
   return (
-    <div>
+    <AuthPageLayout fullHeight>
       <LoginPage />
-    </div>
+    </AuthPageLayout>
   );
-};
-
-export default page;
+}

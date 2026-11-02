@@ -313,7 +313,7 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** Set a new password after code verification */
+    /** Set a new password using a valid reset code */
     put: {
       parameters: {
         query?: never;
@@ -329,11 +329,18 @@ export interface paths {
              * @example ahmed@example.com
              */
             email: string;
+            /** @example 482910 */
+            resetCode: string;
             /**
              * Format: password
              * @example newSecret456
              */
             newPassword: string;
+            /**
+             * Format: password
+             * @example newSecret456
+             */
+            passwordConfirm: string;
           };
         };
       };

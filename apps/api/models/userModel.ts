@@ -45,10 +45,6 @@ const userSchema = new Schema(
       type: Date,
       select: false,
     },
-    resetCodeVerified: {
-      type: Boolean,
-      select: false,
-    },
     role: {
       type: String,
       enum: {

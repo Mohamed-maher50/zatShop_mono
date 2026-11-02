@@ -44,7 +44,7 @@ export function GiftingFeature() {
             alt="A complete self-care ritual with oils, creams and natural ingredients"
             fill
             sizes="(max-width: 768px) 50vw, 400px"
-            className="object-cover grayscale"
+            className="object-cover"
           />
         </div>
         <div className="relative min-h-72 sm:min-h-96">
@@ -53,7 +53,7 @@ export function GiftingFeature() {
             alt="A coordinated ceramic collection arranged with linen as a thoughtful home gift"
             fill
             sizes="(max-width: 768px) 50vw, 400px"
-            className="object-cover grayscale"
+            className="object-cover"
           />
         </div>
       </div>

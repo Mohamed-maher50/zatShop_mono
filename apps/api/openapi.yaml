@@ -920,20 +920,28 @@ paths:
   /auth/resetPassword:
     put:
       tags: [Auth]
-      summary: Set a new password after code verification
+      summary: Set a new password using a valid reset code
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [email, newPassword]
+              required: [email, resetCode, newPassword, passwordConfirm]
               properties:
                 email:
                   type: string
                   format: email
                   example: "ahmed@example.com"
+                resetCode:
+                  type: string
+                  pattern: "^[0-9]{6}$"
+                  example: "482910"
                 newPassword:
+                  type: string
+                  format: password
+                  example: "newSecret456"
+                passwordConfirm:
                   type: string
                   format: password
                   example: "newSecret456"

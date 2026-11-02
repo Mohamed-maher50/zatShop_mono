@@ -11,6 +11,7 @@ import { ApiError } from "../utils/apiError.js";
 import { sendEmail } from "../utils/sendEmail.js";
 import User from "../models/userModel.js";
 import type { AuthenticatedUser } from "../types/express.js";
+import { generatePasswordResetCode } from "../utils/passwordResetCode.js";
 
 const googleClient = new OAuth2Client(getGoogleClientId());
 
@@ -196,7 +197,7 @@ export const forgotPassword: RequestHandler = asyncHandler(
     }
 
     // Generate 6-digit random reset code
-    const resetCode = Math.floor(Math.random() * 1000000 + 1).toString();
+    const resetCode = generatePasswordResetCode();
 
     // Hash reset code before saving to database (Security)
     const hashedResetCode = crypto
@@ -207,7 +208,6 @@ export const forgotPassword: RequestHandler = asyncHandler(
     // Save hashed reset code and expiration time to database
     user.passwordResetCode = hashedResetCode;
     user.passwordResetExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-    user.resetCodeVerified = false;
     await user.save();
 
     // Send reset code via email
@@ -263,9 +263,6 @@ export const verifyPasswordResetCode: RequestHandler = asyncHandler(
       return;
     }
 
-    user.resetCodeVerified = true;
-    await user.save();
-
     res.status(200).json({
       status: "Success",
     });
@@ -277,22 +274,18 @@ export const verifyPasswordResetCode: RequestHandler = asyncHandler(
 // @access    Public
 export const resetPassword: RequestHandler = asyncHandler(
   async (req, res, next) => {
-    const user = await User.findOne({ email: req.body.email }).select(
-      "+password +passwordResetCode +passwordResetExpires +resetCodeVerified",
-    );
+    const hashedResetCode = crypto
+      .createHash("sha256")
+      .update(req.body.resetCode)
+      .digest("hex");
+    const user = await User.findOne({
+      email: req.body.email,
+      passwordResetCode: hashedResetCode,
+      passwordResetExpires: { $gt: Date.now() },
+    }).select("+password +passwordResetCode +passwordResetExpires");
 
     if (!user) {
-      next(
-        new ApiError(
-          `There is no user with this email address ${req.body.email}`,
-          404,
-        ),
-      );
-      return;
-    }
-
-    if (!user.resetCodeVerified) {
-      next(new ApiError("reset code not verified", 400));
+      next(new ApiError("Reset code is invalid or has expired", 400));
       return;
     }
 
@@ -300,7 +293,6 @@ export const resetPassword: RequestHandler = asyncHandler(
     user.password = req.body.newPassword;
     user.passwordResetCode = undefined;
     user.passwordResetExpires = undefined;
-    user.resetCodeVerified = undefined;
 
     await user.save();
 

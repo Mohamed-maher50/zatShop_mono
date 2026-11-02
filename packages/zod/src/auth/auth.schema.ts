@@ -92,6 +92,7 @@ export const verifyResetCodeSchema = z.object({
 export const resetPasswordSchema = z
   .object({
     email: userEmailSchema,
+    resetCode: verificationCodeSchema,
     newPassword: authPasswordSchema,
     passwordConfirm: authPasswordSchema,
   })
