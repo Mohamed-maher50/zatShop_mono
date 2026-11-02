@@ -4,6 +4,7 @@ import * as React from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 
 import { cn } from "@/lib/utils";
+import { useDirection } from "./direction";
 
 function Popover({
   ...props
@@ -19,13 +20,17 @@ function PopoverTrigger({
 
 function PopoverContent({
   className,
+  dir,
   align = "center",
   sideOffset = 4,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+  const direction = useDirection();
+
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
+        dir={dir ?? direction}
         data-slot="popover-content"
         align={align}
         sideOffset={sideOffset}

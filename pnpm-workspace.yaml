@@ -1,6 +1,9 @@
 packages:
   - "apps/*"
   - "packages/*"
+# Direction is React context: providers and all Radix consumers must share it.
+overrides:
+  '@radix-ui/react-direction': '1.2.0'
 allowBuilds:
   '@parcel/watcher': true
   '@swc/core': true

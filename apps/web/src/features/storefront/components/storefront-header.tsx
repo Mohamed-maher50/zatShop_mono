@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CartButton } from "@/features/cart";
 import { FavoritesButton } from "@/features/favorites";
+import { StorefrontLogout } from "./storefront-logout";
 
 export async function StorefrontHeader({ locale }: { locale: string }) {
   const t = await getTranslations("storefront");
@@ -113,6 +114,7 @@ export async function StorefrontHeader({ locale }: { locale: string }) {
                 <UserRound className="size-4" />
               </Link>
             </Button>
+            <StorefrontLogout locale={locale} />
             <CartButton />
           </div>
         </ContentContainer>

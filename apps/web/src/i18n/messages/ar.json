@@ -130,6 +130,8 @@
       "workspace": "مساحة العمل",
       "catalog": "الكتالوج",
       "management": "الإدارة",
+      "governments": "المحافظات",
+      "cities": "المدن",
       "account": "الحساب",
       "signOut": "تسجيل الخروج",
       "toggle": "طي القائمة الجانبية أو توسيعها",
@@ -347,6 +349,7 @@
       "actions": "الإجراءات",
       "name": "الرمز",
       "discount": "الخصم",
+      "type": "النوع",
       "expire": "تاريخ الانتهاء",
       "active": "نشط",
       "search": "ابحث في الكوبونات"
@@ -510,7 +513,30 @@
       "name": "الاسم",
       "code": "الرمز",
       "shippingPrice": "سعر الشحن",
-      "search": "ابحث في المحافظات"
+      "search": "ابحث في المحافظات",
+      "actions": "الإجراءات"
+    },
+    "form": {
+      "title": "إضافة محافظة",
+      "editTitle": "تعديل المحافظة",
+      "description": "حدّد تفاصيل التوصيل لهذه المحافظة.",
+      "trigger": "إضافة محافظة",
+      "edit": "تعديل المحافظة",
+      "nameLabel": "الاسم",
+      "codeLabel": "الرمز",
+      "shippingPriceLabel": "سعر الشحن (جنيه)",
+      "cancel": "إلغاء",
+      "submit": "إضافة المحافظة",
+      "save": "حفظ التغييرات",
+      "submitting": "جارٍ الحفظ…",
+      "success": "تمت إضافة المحافظة.",
+      "updateSuccess": "تم تعديل المحافظة.",
+      "submitError": "تعذر حفظ المحافظة.",
+      "delete": "حذف",
+      "deleteTitle": "حذف المحافظة؟",
+      "deleteDescription": "هل تريد حذف {name}؟ لا يمكن التراجع عن ذلك.",
+      "deleting": "جارٍ الحذف…",
+      "deleteSuccess": "تم حذف المحافظة."
     }
   },
   "cities": {
@@ -520,7 +546,31 @@
       "name": "الاسم",
       "government": "المحافظة",
       "active": "نشطة",
-      "search": "ابحث في المدن"
+      "search": "ابحث في المدن",
+      "actions": "الإجراءات"
+    },
+    "form": {
+      "title": "إضافة مدينة",
+      "editTitle": "تعديل المدينة",
+      "description": "حدّد المحافظة ومدى إتاحة التوصيل لهذه المدينة.",
+      "trigger": "إضافة مدينة",
+      "edit": "تعديل المدينة",
+      "nameLabel": "الاسم",
+      "governmentLabel": "المحافظة",
+      "governmentPlaceholder": "اختر محافظة",
+      "activeLabel": "متاحة للتوصيل",
+      "cancel": "إلغاء",
+      "submit": "إضافة المدينة",
+      "save": "حفظ التغييرات",
+      "submitting": "جارٍ الحفظ…",
+      "success": "تمت إضافة المدينة.",
+      "updateSuccess": "تم تعديل المدينة.",
+      "submitError": "تعذر حفظ المدينة.",
+      "delete": "حذف",
+      "deleteTitle": "حذف المدينة؟",
+      "deleteDescription": "هل تريد حذف {name}؟ لا يمكن التراجع عن ذلك.",
+      "deleting": "جارٍ الحذف…",
+      "deleteSuccess": "تم حذف المدينة."
     }
   },
   "storefront": {
@@ -538,7 +588,8 @@
     "searchProducts": "ابحث عن المنتجات",
     "shopAll": "تسوق الكل",
     "skipToContent": "انتقل إلى المحتوى",
-    "yourProfile": "ملفك الشخصي"
+    "yourProfile": "ملفك الشخصي",
+    "signOut": "تسجيل الخروج"
   },
   "cart": {
     "bag": "السلة",

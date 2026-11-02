@@ -8,8 +8,10 @@ import { signOut, useSession } from "next-auth/react";
 import {
   ChevronDown,
   ChevronsUpDown,
+  Building2,
   LayoutDashboard,
   LogOut,
+  MapPinned,
   Package,
   Shapes,
   Tags,
@@ -67,6 +69,16 @@ export function DashboardSidebar() {
   const management = [
     { path: "orders", label: t("orders.title"), icon: ShoppingBag },
     { path: "coupons", label: t("coupons.title"), icon: TicketPercent },
+    {
+      path: "governments",
+      label: t("dashboard.navigation.governments"),
+      icon: Building2,
+    },
+    {
+      path: "cities",
+      label: t("dashboard.navigation.cities"),
+      icon: MapPinned,
+    },
     { path: "users", label: t("users.title"), icon: Users },
   ];
   const catalogActive = catalog.some(({ path }) =>

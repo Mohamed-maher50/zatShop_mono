@@ -13,6 +13,7 @@ import type {
   DashboardTableFilter,
   DashboardTableFilterKey,
 } from "@/features/dashboard";
+import { DashboardGovernmentDialog } from "../components/dashboard-government-dialog";
 import { useGovernmentsTable } from "../hooks/use-governments-table";
 
 const filterKeys = ["keyword"] satisfies DashboardTableFilterKey[];
@@ -24,6 +25,7 @@ export function DashboardGovernmentsView() {
   const tableParams = useDataTableQueryParams({ filterKeys });
   const governmentsTable = useGovernmentsTable({
     labels: {
+      actions: t("table.actions"),
       code: t("table.code"),
       name: t("table.name"),
       shippingPrice: t("table.shippingPrice"),
@@ -40,7 +42,11 @@ export function DashboardGovernmentsView() {
     },
   ];
   return (
-    <TablePageLayout subtitle={t("subtitle")} title={t("title")}>
+    <TablePageLayout
+      actions={<DashboardGovernmentDialog />}
+      subtitle={t("subtitle")}
+      title={t("title")}
+    >
       <DashboardTableFilters
         allLabel={tableT("all")}
         applyLabel={tableT("apply")}

@@ -7,11 +7,14 @@ import { Badge } from "@/components/ui";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
+import { DashboardCityDeleteDialog } from "../components/dashboard-city-delete-dialog";
+import { DashboardCityDialog } from "../components/dashboard-city-dialog";
 
 type ApiCity = components["schemas"]["City"];
 const emptyCities: ApiCity[] = [];
 interface CitiesTableLabels {
   active: string;
+  actions: string;
   government: string;
   name: string;
   no: string;
@@ -25,21 +28,17 @@ export function useCitiesTable({
   labels: CitiesTableLabels;
   query: DashboardTableQuery;
 }) {
-  const citiesQuery = apiQuery.useQuery(
-    "get",
-    "/cities",
-    {
-      params: {
-        query: {
-          government_id: query.government_id,
-          keyword: query.keyword,
-          limit: query.limit,
-          page: query.page,
-          sort: query.sort,
-        },
+  const citiesQuery = apiQuery.useQuery("get", "/cities", {
+    params: {
+      query: {
+        government_id: query.government_id,
+        keyword: query.keyword,
+        limit: query.limit,
+        page: query.page,
+        sort: query.sort,
       },
     },
-  );
+  });
   const columns = useMemo<DataTableColumn<ApiCity>[]>(
     () => [
       { accessorKey: "name", enableSorting: true, header: labels.name },
@@ -62,8 +61,25 @@ export function useCitiesTable({
           </Badge>
         ),
       },
+      {
+        id: "actions",
+        header: labels.actions,
+        cell: ({ row }) => (
+          <div className="flex items-center gap-1">
+            <DashboardCityDialog city={row.original} />
+            <DashboardCityDeleteDialog city={row.original} />
+          </div>
+        ),
+      },
     ],
-    [labels.active, labels.government, labels.name, labels.no, labels.yes],
+    [
+      labels.active,
+      labels.actions,
+      labels.government,
+      labels.name,
+      labels.no,
+      labels.yes,
+    ],
   );
   return {
     columns,
