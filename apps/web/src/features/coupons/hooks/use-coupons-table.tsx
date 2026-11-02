@@ -20,6 +20,9 @@ interface CouponsTableLabels {
   expire: string;
   name: string;
   no: string;
+  percentage: string;
+  fixed: string;
+  type: string;
   yes: string;
 }
 
@@ -32,26 +35,22 @@ export function useCouponsTable({
   locale: string;
   query: DashboardTableQuery;
 }) {
-  const couponsQuery = apiQuery.useQuery(
-    "get",
-    "/coupons",
-    {
-      params: {
-        query: {
-          active:
-            query.active === "true"
-              ? true
-              : query.active === "false"
-                ? false
-                : undefined,
-          keyword: query.keyword,
-          limit: query.limit,
-          page: query.page,
-          sort: query.sort,
-        },
+  const couponsQuery = apiQuery.useQuery("get", "/coupons", {
+    params: {
+      query: {
+        active:
+          query.active === "true"
+            ? true
+            : query.active === "false"
+              ? false
+              : undefined,
+        keyword: query.keyword,
+        limit: query.limit,
+        page: query.page,
+        sort: query.sort,
       },
     },
-  );
+  });
   const dateFormatter = useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }),
     [locale],
@@ -63,7 +62,16 @@ export function useCouponsTable({
         accessorKey: "discount",
         enableSorting: true,
         header: labels.discount,
-        cell: ({ row }) => `${row.original.discount}%`,
+        cell: ({ row }) =>
+          row.original.type === "fixed"
+            ? row.original.discount
+            : `${row.original.discount}%`,
+      },
+      {
+        accessorKey: "type",
+        header: labels.type,
+        cell: ({ row }) =>
+          row.original.type === "fixed" ? labels.fixed : labels.percentage,
       },
       {
         accessorKey: "expire",
@@ -98,8 +106,11 @@ export function useCouponsTable({
       labels.actions,
       labels.discount,
       labels.expire,
+      labels.fixed,
       labels.name,
       labels.no,
+      labels.percentage,
+      labels.type,
       labels.yes,
     ],
   );

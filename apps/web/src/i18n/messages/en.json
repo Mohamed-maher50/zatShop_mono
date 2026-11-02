@@ -349,6 +349,7 @@
       "actions": "Actions",
       "name": "Code",
       "discount": "Discount",
+      "type": "Type",
       "expire": "Expires",
       "active": "Active",
       "search": "Search coupons"

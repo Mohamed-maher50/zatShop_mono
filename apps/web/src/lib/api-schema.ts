@@ -2711,8 +2711,16 @@ export interface paths {
                          * @example 2025-12-31T23:59:59.000Z
                          */
                         expire: string;
-                        /** @example 10 */
+                        /**
+                         * @description Percentage discounts are capped at 100; fixed discounts are in EGP.
+                         * @example 10
+                         */
                         discount: number;
+                        /**
+                         * @default percentage
+                         * @enum {string}
+                         */
+                        type?: "fixed" | "percentage";
                         /** @default true */
                         active?: boolean;
                     };
@@ -2786,6 +2794,8 @@ export interface paths {
                         /** Format: date-time */
                         expire?: string;
                         discount?: number;
+                        /** @enum {string} */
+                        type?: "fixed" | "percentage";
                         active?: boolean;
                     };
                 };
@@ -3662,8 +3672,16 @@ export interface components {
              * @example 2025-12-31T23:59:59.000Z
              */
             expire: string;
-            /** @example 10 */
+            /**
+             * @description Percentage discounts are capped at 100; fixed discounts are in EGP.
+             * @example 10
+             */
             discount: number;
+            /**
+             * @default percentage
+             * @enum {string}
+             */
+            type: "fixed" | "percentage";
             /**
              * @default true
              * @example true

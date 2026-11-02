@@ -8,7 +8,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
-import { dashboardCouponSchema, type DashboardCouponInput } from "../schemas/dashboard-coupon.schema";
+import {
+  dashboardCouponSchema,
+  type DashboardCouponInput,
+} from "../schemas/dashboard-coupon.schema";
 
 type Coupon = components["schemas"]["Coupon"];
 
@@ -24,10 +27,14 @@ function formValues(coupon?: Coupon): DashboardCouponInput {
     discount: coupon?.discount ?? 1,
     expire: localExpire,
     name: coupon?.name ?? "",
+    type: coupon?.type ?? "percentage",
   };
 }
 
-export function useDashboardCouponForm(coupon: Coupon | undefined, onSuccess: () => void) {
+export function useDashboardCouponForm(
+  coupon: Coupon | undefined,
+  onSuccess: () => void,
+) {
   const t = useTranslations("coupons.form");
   const queryClient = useQueryClient();
   const createCoupon = apiQuery.useMutation("post", "/coupons");
@@ -47,6 +54,7 @@ export function useDashboardCouponForm(coupon: Coupon | undefined, onSuccess: ()
       discount: values.discount,
       expire: new Date(values.expire).toISOString(),
       name: values.name,
+      type: values.type,
     };
     if (coupon?._id) {
       await updateCoupon.mutateAsync({

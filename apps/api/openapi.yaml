@@ -540,8 +540,12 @@ components:
             discount:
               type: number
               minimum: 0
-              maximum: 100
+              description: Percentage discounts are capped at 100; fixed discounts are in EGP.
               example: 10
+            type:
+              type: string
+              enum: [fixed, percentage]
+              default: percentage
             active:
               type: boolean
               default: true
@@ -2534,8 +2538,12 @@ paths:
                 discount:
                   type: number
                   minimum: 0
-                  maximum: 100
+                  description: Percentage discounts are capped at 100; fixed discounts are in EGP.
                   example: 10
+                type:
+                  type: string
+                  enum: [fixed, percentage]
+                  default: percentage
                 active:
                   type: boolean
                   default: true
@@ -2584,6 +2592,9 @@ paths:
                   format: date-time
                 discount:
                   type: number
+                type:
+                  type: string
+                  enum: [fixed, percentage]
                 active:
                   type: boolean
       responses:
