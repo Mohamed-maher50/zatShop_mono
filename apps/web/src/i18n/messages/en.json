@@ -130,6 +130,8 @@
       "workspace": "Workspace",
       "catalog": "Catalog",
       "management": "Management",
+      "governments": "Governorates",
+      "cities": "Cities",
       "account": "Account",
       "signOut": "Sign out",
       "toggle": "Toggle sidebar",
