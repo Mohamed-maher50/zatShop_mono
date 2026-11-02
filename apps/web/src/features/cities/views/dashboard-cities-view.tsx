@@ -9,6 +9,7 @@ import {
   TablePageLayout,
   useDataTableQueryParams,
 } from "@/features/dashboard";
+import { DashboardCityDialog } from "../components/dashboard-city-dialog";
 import type {
   DashboardTableFilter,
   DashboardTableFilterKey,
@@ -24,6 +25,7 @@ export function DashboardCitiesView() {
   const citiesTable = useCitiesTable({
     labels: {
       active: t("table.active"),
+      actions: t("table.actions"),
       government: t("table.government"),
       name: t("table.name"),
       no: tableT("no"),
@@ -40,7 +42,11 @@ export function DashboardCitiesView() {
     },
   ];
   return (
-    <TablePageLayout subtitle={t("subtitle")} title={t("title")}>
+    <TablePageLayout
+      actions={<DashboardCityDialog />}
+      subtitle={t("subtitle")}
+      title={t("title")}
+    >
       <DashboardTableFilters
         allLabel={tableT("all")}
         applyLabel={tableT("apply")}

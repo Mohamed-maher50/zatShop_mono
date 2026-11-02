@@ -135,6 +135,22 @@ components:
         shappingPrice:
           type: number
 
+    GovernorateInput:
+      type: object
+      required: [name, shappingPrice]
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 32
+        code:
+          type: string
+          minLength: 1
+          maxLength: 32
+        shappingPrice:
+          type: number
+          minimum: 5
+
     City:
       type: object
       required: [_id, name, government_id]
@@ -147,6 +163,19 @@ components:
           oneOf:
             - $ref: "#/components/schemas/ObjectId"
             - $ref: "#/components/schemas/Governorate"
+        isActive:
+          type: boolean
+
+    CityInput:
+      type: object
+      required: [name, government_id]
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 32
+        government_id:
+          $ref: "#/components/schemas/ObjectId"
         isActive:
           type: boolean
 
@@ -1972,7 +2001,7 @@ paths:
   /governments:
     get:
       tags: [Locations]
-      summary: List public governorates
+      summary: List governorates
       parameters:
         - $ref: "#/components/parameters/PageQuery"
         - $ref: "#/components/parameters/LimitQuery"
@@ -1992,11 +2021,86 @@ paths:
                         type: array
                         items:
                           $ref: "#/components/schemas/Governorate"
+    post:
+      tags: [Locations]
+      summary: Create a governorate (admin/manager)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GovernorateInput"
+      responses:
+        "201":
+          description: Governorate created
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /governments/{id}:
+    get:
+      tags: [Locations]
+      summary: Get a governorate by ID
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Governorate document
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Governorate"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Locations]
+      summary: Update a governorate (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GovernorateInput"
+      responses:
+        "200":
+          description: Governorate updated
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Locations]
+      summary: Delete a governorate (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Governorate deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /cities:
     get:
       tags: [Locations]
-      summary: List public cities
+      summary: List cities
       parameters:
         - $ref: "#/components/parameters/PageQuery"
         - $ref: "#/components/parameters/LimitQuery"
@@ -2020,6 +2124,81 @@ paths:
                         type: array
                         items:
                           $ref: "#/components/schemas/City"
+    post:
+      tags: [Locations]
+      summary: Create a city (admin/manager)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CityInput"
+      responses:
+        "201":
+          description: City created
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /cities/{id}:
+    get:
+      tags: [Locations]
+      summary: Get a city by ID
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: City document
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/City"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Locations]
+      summary: Update a city (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CityInput"
+      responses:
+        "200":
+          description: City updated
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Locations]
+      summary: Delete a city (admin/manager)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: City deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /addresses:
     get:

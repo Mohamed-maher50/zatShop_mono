@@ -510,7 +510,30 @@
       "name": "Name",
       "code": "Code",
       "shippingPrice": "Shipping price",
-      "search": "Search governorates"
+      "search": "Search governorates",
+      "actions": "Actions"
+    },
+    "form": {
+      "title": "Add governorate",
+      "editTitle": "Edit governorate",
+      "description": "Set the delivery details for this governorate.",
+      "trigger": "Add governorate",
+      "edit": "Edit governorate",
+      "nameLabel": "Name",
+      "codeLabel": "Code",
+      "shippingPriceLabel": "Shipping price (EGP)",
+      "cancel": "Cancel",
+      "submit": "Add governorate",
+      "save": "Save changes",
+      "submitting": "Saving…",
+      "success": "Governorate added.",
+      "updateSuccess": "Governorate updated.",
+      "submitError": "Could not save the governorate.",
+      "delete": "Delete",
+      "deleteTitle": "Delete governorate?",
+      "deleteDescription": "Delete {name}? This cannot be undone.",
+      "deleting": "Deleting…",
+      "deleteSuccess": "Governorate deleted."
     }
   },
   "cities": {
@@ -520,7 +543,31 @@
       "name": "Name",
       "government": "Governorate",
       "active": "Active",
-      "search": "Search cities"
+      "search": "Search cities",
+      "actions": "Actions"
+    },
+    "form": {
+      "title": "Add city",
+      "editTitle": "Edit city",
+      "description": "Set the governorate and availability for this city.",
+      "trigger": "Add city",
+      "edit": "Edit city",
+      "nameLabel": "Name",
+      "governmentLabel": "Governorate",
+      "governmentPlaceholder": "Choose a governorate",
+      "activeLabel": "Available for delivery",
+      "cancel": "Cancel",
+      "submit": "Add city",
+      "save": "Save changes",
+      "submitting": "Saving…",
+      "success": "City added.",
+      "updateSuccess": "City updated.",
+      "submitError": "Could not save the city.",
+      "delete": "Delete",
+      "deleteTitle": "Delete city?",
+      "deleteDescription": "Delete {name}? This cannot be undone.",
+      "deleting": "Deleting…",
+      "deleteSuccess": "City deleted."
     }
   },
   "storefront": {

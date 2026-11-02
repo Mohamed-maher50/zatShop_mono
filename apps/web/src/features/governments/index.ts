@@ -1,2 +1,6 @@
 export { useGovernmentsTable } from "./hooks/use-governments-table";
+export { DashboardGovernmentDialog } from "./components/dashboard-government-dialog";
+export { DashboardGovernmentDeleteDialog } from "./components/dashboard-government-delete-dialog";
+export { dashboardGovernmentSchema } from "./schemas/dashboard-government.schema";
+export type { DashboardGovernmentInput } from "./schemas/dashboard-government.schema";
 export { DashboardGovernmentsView } from "./views/dashboard-governments-view";

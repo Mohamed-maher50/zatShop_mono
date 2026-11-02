@@ -6,10 +6,13 @@ import type { DataTableColumn } from "@/components";
 import type { DashboardTableQuery } from "@/features/dashboard";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
+import { DashboardGovernmentDeleteDialog } from "../components/dashboard-government-delete-dialog";
+import { DashboardGovernmentDialog } from "../components/dashboard-government-dialog";
 
 type ApiGovernment = components["schemas"]["Governorate"];
 const emptyGovernments: ApiGovernment[] = [];
 interface GovernmentsTableLabels {
+  actions: string;
   code: string;
   name: string;
   shippingPrice: string;
@@ -24,20 +27,16 @@ export function useGovernmentsTable({
   locale: string;
   query: DashboardTableQuery;
 }) {
-  const governmentsQuery = apiQuery.useQuery(
-    "get",
-    "/governments",
-    {
-      params: {
-        query: {
-          keyword: query.keyword,
-          limit: query.limit,
-          page: query.page,
-          sort: query.sort,
-        },
+  const governmentsQuery = apiQuery.useQuery("get", "/governments", {
+    params: {
+      query: {
+        keyword: query.keyword,
+        limit: query.limit,
+        page: query.page,
+        sort: query.sort,
       },
     },
-  );
+  });
   const currencyFormatter = useMemo(
     () => new Intl.NumberFormat(locale, { currency: "EGP", style: "currency" }),
     [locale],
@@ -58,8 +57,24 @@ export function useGovernmentsTable({
         cell: ({ row }) =>
           currencyFormatter.format(row.original.shappingPrice ?? 0),
       },
+      {
+        id: "actions",
+        header: labels.actions,
+        cell: ({ row }) => (
+          <div className="flex items-center gap-1">
+            <DashboardGovernmentDialog government={row.original} />
+            <DashboardGovernmentDeleteDialog government={row.original} />
+          </div>
+        ),
+      },
     ],
-    [currencyFormatter, labels.code, labels.name, labels.shippingPrice],
+    [
+      currencyFormatter,
+      labels.actions,
+      labels.code,
+      labels.name,
+      labels.shippingPrice,
+    ],
   );
   return {
     columns,
