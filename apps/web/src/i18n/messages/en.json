@@ -538,7 +538,8 @@
     "searchProducts": "Search products",
     "shopAll": "Shop all",
     "skipToContent": "Skip to content",
-    "yourProfile": "Your profile"
+    "yourProfile": "Your profile",
+    "signOut": "Sign out"
   },
   "cart": {
     "bag": "Bag",

@@ -2,22 +2,31 @@
 
 import * as React from "react";
 
+import { useDirection } from "./direction";
 import { cn } from "@/lib/utils";
 import { ScrollArea, ScrollBar } from "./scroll-area";
 const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
->(({ className, ...props }, ref) => (
-  <ScrollArea className="w-full rtl:rtl overflow-auto grid grid-cols-1 h-full">
-    <table
-      ref={ref}
-      className={cn("relative w-full caption-bottom text-sm", className)}
-      {...props}
-    />
-    <ScrollBar orientation="horizontal" />
-    <ScrollBar orientation="vertical" />
-  </ScrollArea>
-));
+>(({ className, ...props }, ref) => {
+  const direction = useDirection();
+
+  return (
+    <ScrollArea
+      dir={direction}
+      className="w-full rtl:rtl overflow-auto grid grid-cols-1 h-full"
+    >
+      <table
+        ref={ref}
+        {...props}
+        dir={direction}
+        className={cn("relative w-full caption-bottom text-sm", className)}
+      />
+      <ScrollBar orientation="horizontal" />
+      <ScrollBar orientation="vertical" />
+    </ScrollArea>
+  );
+});
 Table.displayName = "Table";
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
@@ -70,7 +79,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0 *:[[role=checkbox]]:translate-y-0.5",
+        "text-foreground h-10 px-2 text-start align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pe-0 *:[[role=checkbox]]:translate-y-0.5",
         className,
       )}
       {...props}
@@ -83,7 +92,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 *:[[role=checkbox]]:translate-y-0.5",
+        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0 *:[[role=checkbox]]:translate-y-0.5",
         className,
       )}
       {...props}

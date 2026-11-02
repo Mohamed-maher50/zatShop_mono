@@ -16,6 +16,7 @@ export { StorefrontValues } from "./components/storefront-values";
 export { StorefrontValueCard } from "./components/storefront-value-card";
 export { HomeView } from "./views/home-view";
 export { StorefrontHeader } from "./components/storefront-header";
+export { StorefrontLogout } from "./components/storefront-logout";
 export { StorefrontFooter } from "./components/storefront-footer";
 export {
   categoryScenes,

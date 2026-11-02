@@ -538,7 +538,8 @@
     "searchProducts": "ابحث عن المنتجات",
     "shopAll": "تسوق الكل",
     "skipToContent": "انتقل إلى المحتوى",
-    "yourProfile": "ملفك الشخصي"
+    "yourProfile": "ملفك الشخصي",
+    "signOut": "تسجيل الخروج"
   },
   "cart": {
     "bag": "السلة",
