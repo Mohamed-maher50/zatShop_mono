@@ -43,6 +43,19 @@ Use `@/components/ui` for existing base controls such as `Button`, `Card`,
 catalog and export it from both `src/components/ui/index.ts` and
 `src/components/index.ts`.
 
+`DirectionProvider` (`src/components/ui/direction.tsx`, exported through
+`@/components/ui`) supplies the locale's `direction="ltr" | "rtl"`. Keep the
+workspace override for `@radix-ui/react-direction`: every Radix primitive must
+read the same React context. Portal content inherits that direction explicitly,
+with caller-provided `dir` taking precedence. Use logical spacing and alignment
+for reading order; retain physical coordinates for centering and `side="left"
+| "right"` positioning. `components.json` enables RTL for future additions.
+
+Run `pnpm --filter web test:ui` for browser regressions covering direction,
+portals, switch geometry, and keyboard navigation. Install Chromium once with
+`pnpm --filter web exec playwright install chromium`, or set
+`PLAYWRIGHT_CHANNEL=msedge` to use installed Microsoft Edge.
+
 ## Shared data tables
 
 All shared table rendering components are exported from `@/components`.

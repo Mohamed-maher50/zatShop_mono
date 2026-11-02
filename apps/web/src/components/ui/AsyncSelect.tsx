@@ -221,7 +221,7 @@ export function AsyncSelect<T>({
               }}
             />
             {loading && options.length > 0 && (
-              <div className="absolute left-1.5    top-1/2 -translate-y-1/2">
+              <div className="absolute start-1.5    top-1/2 -translate-y-1/2">
                 <Loader2 className="h-4 w-4 animate-spin" />
               </div>
             )}
@@ -251,7 +251,7 @@ export function AsyncSelect<T>({
                   {renderOption(option)}
                   <Check
                     className={cn(
-                      "ml-auto h-3 w-3",
+                      "ms-auto h-3 w-3",
                       selectedValue === getOptionValue(option)
                         ? "opacity-100"
                         : "opacity-0",

@@ -4,6 +4,7 @@ import * as React from "react";
 import * as HoverCardPrimitive from "@radix-ui/react-hover-card";
 
 import { cn } from "@/lib/utils";
+import { useDirection } from "./direction";
 
 function HoverCard({
   ...props
@@ -21,13 +22,17 @@ function HoverCardTrigger({
 
 function HoverCardContent({
   className,
+  dir,
   align = "center",
   sideOffset = 4,
   ...props
 }: React.ComponentProps<typeof HoverCardPrimitive.Content>) {
+  const direction = useDirection();
+
   return (
     <HoverCardPrimitive.Portal data-slot="hover-card-portal">
       <HoverCardPrimitive.Content
+        dir={dir ?? direction}
         data-slot="hover-card-content"
         align={align}
         sideOffset={sideOffset}

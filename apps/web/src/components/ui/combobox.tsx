@@ -59,7 +59,7 @@ const ComboBox = <T extends object>({
           <div className="truncate">
             {value ? renderText(value) : `${t("select")} ${title}`}
           </div>
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="PopoverContent p-0">
@@ -93,7 +93,7 @@ const ComboBox = <T extends object>({
                     >
                       <Check
                         className={cn(
-                          "mr-2 h-4 w-4",
+                          "me-2 h-4 w-4",
                           option[valueKey] ===
                             (typeof value === "object"
                               ? value?.[valueKey]
