@@ -1,4 +1,5 @@
 import type { Types } from "mongoose";
+import type { ProductEntity } from "../models/productModel.js";
 
 import { roundCurrency } from "./utils.js";
 
@@ -31,6 +32,27 @@ export interface CartSeedOptions {
   items?: CartSeedItem[];
   userId?: Types.ObjectId;
 }
+
+type CartSeedProduct = Pick<
+  ProductEntity,
+  "imageCover" | "price" | "priceAfterDiscount" | "title"
+> & { _id: Types.ObjectId };
+
+export const createCartItemSeed = (product: CartSeedProduct): CartSeedItem => {
+  const quantity = 1;
+  const priceAfterDiscount = product.priceAfterDiscount ?? undefined;
+  const unitPrice = priceAfterDiscount ?? product.price;
+
+  return {
+    image: product.imageCover.url,
+    price: product.price,
+    priceAfterDiscount,
+    product: product._id,
+    quantity,
+    subtotal: unitPrice * quantity,
+    title: product.title,
+  };
+};
 
 export const createCartSeed = ({
   coupon,

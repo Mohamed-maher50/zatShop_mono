@@ -1,6 +1,6 @@
 export { createBrandSeed } from "./brand.seed.js";
 export type { BrandSeed } from "./brand.seed.js";
-export { createCartSeed } from "./cart.seed.js";
+export { createCartItemSeed, createCartSeed } from "./cart.seed.js";
 export type { CartSeed, CartSeedItem, CartSeedOptions } from "./cart.seed.js";
 export { createCategorySeed } from "./category.seed.js";
 export type { CategorySeed } from "./category.seed.js";

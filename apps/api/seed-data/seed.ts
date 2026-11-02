@@ -20,6 +20,7 @@ import User from "../models/userModel.js";
 
 import {
   createBrandSeed,
+  createCartItemSeed,
   createCartSeed,
   createCategorySeed,
   createCitySeed,
@@ -53,27 +54,6 @@ interface SeedSummary {
   subCategories: number;
   users: number;
 }
-
-const createCartItem = (product: {
-  _id: mongoose.Types.ObjectId;
-  imageCover: { url: string };
-  price: number;
-  priceAfterDiscount?: number;
-  title: string;
-}) => {
-  const quantity = 1;
-  const unitPrice = product.priceAfterDiscount ?? product.price;
-
-  return {
-    image: product.imageCover.url,
-    price: product.price,
-    priceAfterDiscount: product.priceAfterDiscount,
-    product: product._id,
-    quantity,
-    subtotal: unitPrice * quantity,
-    title: product.title,
-  };
-};
 
 export const seedFakeData = async (): Promise<SeedSummary> => {
   await mongoose.connect(getRequiredEnv("DB_URI"));
@@ -142,7 +122,7 @@ export const seedFakeData = async (): Promise<SeedSummary> => {
             type: "percentage",
             value: coupon.discount,
           },
-          items: [createCartItem(product)],
+          items: [createCartItemSeed(product)],
           userId: user._id,
         }),
       ),
@@ -152,7 +132,7 @@ export const seedFakeData = async (): Promise<SeedSummary> => {
     usersWithAddresses.map(({ product, shippingAddress, user }) =>
       Order.create(
         createOrderSeed({
-          cartItems: [createCartItem(product)],
+          cartItems: [createCartItemSeed(product)],
           shippingAddress,
           userId: user._id,
         }),
