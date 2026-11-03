@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
+
 import { Eyebrow, Paragraph, SectionTitle } from "@/components";
 import { Button } from "@/components/ui/button";
-import { ProductCard } from "@/features/products";
 import {
   Carousel,
   CarouselContent,
@@ -9,15 +9,17 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { ProductCard } from "@/features/products";
+import type { CollectionProduct } from "@/features/products";
 import { cn } from "@/lib/utils";
-import type { homeProducts } from "../data/home-products";
 
 interface CollectionSectionProps {
   id: string;
   eyebrow: string;
   title: string;
   description: string;
-  products: typeof homeProducts;
+  products: readonly CollectionProduct[];
+  error?: boolean;
   variant?: "grid" | "rail" | "compact";
   direction?: "ltr" | "rtl";
 }
@@ -28,15 +30,20 @@ export function CollectionSection({
   title,
   description,
   products,
+  error = false,
   variant = "grid",
   direction = "ltr",
 }: CollectionSectionProps) {
   return (
-    <section id={id} className="scroll-mt-28 py-12 sm:py-16">
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className="scroll-mt-28 py-12 sm:py-16"
+    >
       <div className="mb-8 flex flex-wrap items-end justify-between gap-5 sm:mb-10">
         <div>
           <Eyebrow className="mb-3 font-medium">{eyebrow}</Eyebrow>
-          <SectionTitle>{title}</SectionTitle>
+          <SectionTitle id={`${id}-title`}>{title}</SectionTitle>
           <Paragraph muted className="mt-3 max-w-md leading-6">
             {description}
           </Paragraph>
@@ -47,7 +54,16 @@ export function CollectionSection({
           </a>
         </Button>
       </div>
-      {variant === "rail" ? (
+      {error || products.length === 0 ? (
+        <p
+          role={error ? "alert" : "status"}
+          className="border bg-muted/40 px-6 py-12 text-center text-sm text-muted-foreground"
+        >
+          {error
+            ? "This collection is temporarily unavailable."
+            : "No pieces available yet."}
+        </p>
+      ) : variant === "rail" ? (
         <Carousel
           opts={{ align: "start", direction }}
           aria-label={`${title} products`}

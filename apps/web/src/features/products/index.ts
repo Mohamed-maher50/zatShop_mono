@@ -1,4 +1,5 @@
 export { ProductCard } from "./components/product-card";
+export type { CollectionProduct } from "./types/collection-product.types";
 export { ProductQuickView } from "./components/product-quick-view";
 export { ProductRating } from "./components/product-rating";
 export { CatalogueCategoryFilters } from "./components/catalogue-category-filters";

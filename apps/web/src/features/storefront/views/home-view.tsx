@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { HomeDiscovery } from "../components/home-discovery";
 import { HomeHero } from "../components/home-hero";
 
@@ -9,7 +11,18 @@ export function HomeView({ locale }: HomeViewProps) {
   return (
     <main id="main">
       <HomeHero />
-      <HomeDiscovery locale={locale} />
+      <Suspense
+        fallback={
+          <p
+            role="status"
+            className="py-16 text-center text-sm text-muted-foreground"
+          >
+            Loading collections…
+          </p>
+        }
+      >
+        <HomeDiscovery locale={locale} />
+      </Suspense>
     </main>
   );
 }

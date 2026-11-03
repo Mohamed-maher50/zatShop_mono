@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HomeView } from "@/features/storefront";
+import { HomeView } from "@/features/storefront/server";
 
 export const metadata: Metadata = {
   title: "zat. — Everyday objects, thoughtfully chosen",
