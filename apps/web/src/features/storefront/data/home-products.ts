@@ -4,6 +4,7 @@ import { categoryScenes, catalogCategories } from "@/features/categories";
 export const homeProducts = catalogProducts;
 export { categoryScenes };
 export const homeCategories = catalogCategories.map((category) => ({
+  slug: category.slug,
   name: category.name,
   description: category.description,
   image: category.image,

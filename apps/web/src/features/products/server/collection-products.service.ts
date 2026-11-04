@@ -7,14 +7,17 @@ import type { CollectionProduct } from "../types/collection-product.types";
 export interface CollectionProductsQuery {
   categorySlugs?: readonly string[];
   limit: number;
+  locale?: string;
   page?: number;
   sort?: "-createdAt" | "-ratingsQuantity";
 }
 
-const priceFormatter = new Intl.NumberFormat("en-EG", {
-  style: "currency",
-  currency: "EGP",
-});
+function getPriceFormatter(locale: string) {
+  return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-EG", {
+    style: "currency",
+    currency: "EGP",
+  });
+}
 
 async function findCategoryIds(slugs: readonly string[]) {
   const wanted = new Set(slugs);
@@ -43,9 +46,11 @@ async function findCategoryIds(slugs: readonly string[]) {
 export async function getCollectionProducts({
   categorySlugs = [],
   limit,
+  locale = "en",
   page = 1,
   sort = "-createdAt",
 }: CollectionProductsQuery): Promise<CollectionProduct[]> {
+  const priceFormatter = getPriceFormatter(locale);
   const slugs = [
     ...new Set(categorySlugs.map((slug) => slug.trim().toLowerCase())),
   ].filter(Boolean);

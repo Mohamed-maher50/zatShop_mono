@@ -1,85 +1,137 @@
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+"use client";
+
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 
-import { ContentContainer, Paragraph } from "@/components";
-import { Button } from "@/components/ui/button";
+import { ContentContainer } from "@/components";
+import { Link } from "@/lib/navigation";
+
+const heroSlides = [
+  { id: "decor", href: "/categories/decor", image: "/home/products/vase.png" },
+  {
+    id: "gifts",
+    href: "/categories/gifts",
+    image: "/home/products/gift-box.png",
+  },
+] as const;
 
 export function HomeHero() {
   const t = useTranslations("home");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeSlide = heroSlides[activeIndex];
+
+  function showSlide(direction: -1 | 1) {
+    setActiveIndex(
+      (index) => (index + direction + heroSlides.length) % heroSlides.length,
+    );
+  }
 
   return (
-    <ContentContainer as="section" className="pt-5 sm:pt-8">
-      <div className="grid overflow-hidden bg-muted lg:min-h-[580px] lg:grid-cols-[0.95fr_1.05fr]">
-        <div className="flex flex-col justify-center px-7 py-12 sm:px-12 sm:py-16 lg:px-14">
-          <p className="mb-7 flex items-center gap-2.5 text-[10px] font-medium uppercase tracking-[0.22em]">
-            <span className="h-px w-7 bg-foreground" />
+    <ContentContainer
+      as="section"
+      aria-label={t("heroLabel")}
+      className="pt-5 sm:pt-8"
+    >
+      <div className="relative grid min-h-[690px] overflow-hidden border-b border-border bg-background lg:min-h-[640px] lg:grid-cols-[0.48fr_0.52fr]">
+        <div className="relative z-10 flex flex-col justify-center px-2 pb-5 pt-6 sm:px-5 lg:py-16">
+          <p className="mb-5 text-[10px] font-medium uppercase tracking-[0.24em] text-muted-foreground lg:mb-7">
             {t("eyebrow")}
           </p>
-          <h1 className="max-w-xl text-5xl font-medium leading-[1.07] tracking-[-0.065em] sm:text-6xl xl:text-[76px]">
-            {t("titleStart")}
-            <br />
-            {t("titleMiddle")}{" "}
-            <span className="font-serif italic">{t("titleEmphasis")}</span>
+          <h1 className="max-w-2xl text-[clamp(3rem,11vw,6.8rem)] leading-[0.99] tracking-[-0.07em] text-foreground lg:text-[clamp(3.7rem,7vw,6.8rem)]">
+            <span className="block font-light">
+              {t(`heroSlides.${activeSlide.id}.titleLead`)}
+            </span>
+            <span className="block font-bold">
+              {t(`heroSlides.${activeSlide.id}.titleStrong`)}
+            </span>
           </h1>
-          <Paragraph muted className="mt-6 max-w-xs">
-            {t("description")}
-          </Paragraph>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <Button
-              size="lg"
-              className="h-12 rounded-none px-7 text-xs"
-              asChild
+          <div className="mt-6 h-1 w-44 bg-foreground sm:w-60 lg:mt-9" />
+          <p className="mt-6 max-w-sm text-base leading-7 text-muted-foreground sm:text-lg lg:mt-8">
+            {t(`heroSlides.${activeSlide.id}.description`)}
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-9 gap-y-4 lg:mt-9 lg:gap-y-6">
+            <Link
+              href={activeSlide.href}
+              className="group inline-flex items-center gap-4 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
             >
-              <a href="#featured">
-                {t("shopCollection")} <ArrowUpRight className="ms-3 size-4" />
-              </a>
-            </Button>
-            <Button
-              variant="ghost"
-              size="lg"
-              asChild
-              className="h-12 rounded-none text-xs"
+              <span className="flex size-14 items-center justify-center bg-foreground text-background transition-transform group-hover:translate-x-1 motion-reduce:transition-none rtl:group-hover:-translate-x-1">
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-5 rtl:-scale-x-100"
+                />
+              </span>
+              {t("shopCollection")}
+            </Link>
+            <Link
+              href="/about"
+              className="group inline-flex items-center gap-3 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
             >
-              <a href="#our-story">{t("meetZat")}</a>
-            </Button>
-          </div>
-          <div className="mt-12 flex items-center gap-3 text-[10px] tracking-wide text-muted-foreground">
-            <span className="size-1.5 rounded-full bg-foreground" />
-            {t("simpleThings")}
+              {t("meetZat")}
+              <span className="flex size-14 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors group-hover:border-foreground group-hover:text-foreground">
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-4 rtl:-scale-x-100"
+                />
+              </span>
+            </Link>
           </div>
         </div>
-        <div className="relative min-h-[330px] sm:min-h-[430px] lg:min-h-full">
+
+        <div className="relative min-h-[360px] sm:min-h-[450px] lg:min-h-full">
+          <div className="absolute inset-y-[12%] end-[-13%] w-[88%] rounded-full bg-muted" />
           <Image
-            src="/home/editorial-hero-v2.png"
-            alt={t("heroImageAlt")}
+            key={activeSlide.image}
+            src={activeSlide.image}
+            alt={t(`heroSlides.${activeSlide.id}.imageAlt`)}
             fill
-            preload
-            sizes="(max-width: 1024px) 100vw, 650px"
-            className="object-cover object-center"
+            priority={activeIndex === 0}
+            sizes="(max-width: 1024px) 100vw, 58vw"
+            className="object-contain object-center drop-shadow-2xl"
           />
-          <div className="absolute inset-x-5 bottom-5 flex items-center justify-between border border-background/40 bg-background/90 px-4 py-3 backdrop-blur-sm">
-            <div>
-              <p className="text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
-                {t("heroCardEyebrow")}
-              </p>
-              <p className="mt-1 text-xs font-medium">{t("heroCardTitle")}</p>
-            </div>
-            <a
-              href="#categories"
-              aria-label={t("exploreCollections")}
-              className="flex size-8 items-center justify-center rounded-full border"
+          <div className="absolute bottom-3 end-2 flex items-end gap-6 sm:bottom-7 sm:end-5">
+            <span
+              dir="ltr"
+              className="font-serif text-7xl leading-none tracking-[-0.08em] text-muted-foreground/40 sm:text-8xl"
             >
-              <ArrowUpRight className="size-4" />
-            </a>
+              0{activeIndex + 1}
+            </span>
+            <div className="mb-1 flex overflow-hidden rounded-full border border-foreground/50 bg-background/85">
+              <button
+                type="button"
+                onClick={() => showSlide(-1)}
+                aria-label={t("previousSlide")}
+                className="flex size-10 items-center justify-center border-e border-foreground/50 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <ArrowLeft
+                  aria-hidden="true"
+                  className="size-4 rtl:rotate-180"
+                />
+              </button>
+              <button
+                type="button"
+                onClick={() => showSlide(1)}
+                aria-label={t("nextSlide")}
+                className="flex size-10 items-center justify-center transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <ArrowRight
+                  aria-hidden="true"
+                  className="size-4 rtl:rotate-180"
+                />
+              </button>
+            </div>
           </div>
         </div>
       </div>
-      <div className="flex items-center justify-between border-b py-5 text-[9px] uppercase tracking-[0.13em] text-muted-foreground sm:text-[10px]">
+      <div className="flex items-center justify-between gap-4 py-5 text-[10px] uppercase tracking-[0.13em] text-muted-foreground">
         <span>{t("curatedWithCare")}</span>
         <span className="hidden sm:inline">{t("designedForLife")}</span>
-        <a href="#categories" className="flex items-center gap-2">
-          {t("takeALook")} <ArrowDown className="size-3" />
+        <a
+          href="#categories"
+          className="flex items-center gap-2 hover:text-foreground"
+        >
+          {t("takeALook")} <ArrowDown aria-hidden="true" className="size-3" />
         </a>
       </div>
     </ContentContainer>

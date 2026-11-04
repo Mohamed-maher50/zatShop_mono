@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { Eyebrow, SectionTitle } from "@/components";
 import { ProductCard } from "@/features/products";
 import type { homeCategorySections, homeProducts } from "../data/home-products";
@@ -15,6 +17,7 @@ export function CategoryProductSection({
   products,
   index,
 }: CategoryProductSectionProps) {
+  const t = useTranslations("homePage.antiqueFeature");
   return (
     <section
       id={section.id}
@@ -24,25 +27,23 @@ export function CategoryProductSection({
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <Eyebrow className="mb-3">
-            {section.eyebrow} / 0{index + 1}
+            {t("eyebrow")} / 0{index + 1}
           </Eyebrow>
-          <SectionTitle id={`${section.id}-title`}>
-            {section.title}, with a story.
-          </SectionTitle>
+          <SectionTitle id={`${section.id}-title`}>{t("title")}</SectionTitle>
         </div>
         <p className="text-xs text-muted-foreground">
-          {products.length} considered pieces
+          {t("pieceCount", { count: products.length })}
         </p>
       </div>
       <div className="grid items-start gap-7 lg:grid-cols-[0.85fr_1.15fr]">
         <CategoryFeatureCard
           image={categoryScenes.antique}
-          imageAlt="Collected vintage-inspired objects: mantel clock, candlesticks, frames, books and decorative bowls"
-          eyebrow="The collector’s corner"
-          title={section.subtitle}
-          description={section.description}
+          imageAlt={t("imageAlt")}
+          eyebrow={t("cardEyebrow")}
+          title={t("cardTitle")}
+          description={t("cardDescription")}
           href="#categories"
-          linkLabel="Discover another collection"
+          linkLabel={t("link")}
         />
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6">
           {products.map((product) => (

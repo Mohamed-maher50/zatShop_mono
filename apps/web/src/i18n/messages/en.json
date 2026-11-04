@@ -680,20 +680,184 @@
   },
   "home": {
     "eyebrow": "The everyday edit",
-    "titleStart": "Less, but",
-    "titleMiddle": "a little",
-    "titleEmphasis": "better.",
-    "description": "Thoughtfully chosen objects for your space, your rituals, and the people you love.",
+    "heroLabel": "Featured zat collections",
+    "heroSlides": {
+      "decor": {
+        "titleLead": "MAKE ROOM",
+        "titleStrong": "FOR YOU.",
+        "description": "Simple pieces can change the feel of a room. Find decor that feels like yours.",
+        "imageAlt": "Ceramic vase from the zat decor collection"
+      },
+      "gifts": {
+        "titleLead": "GIVE A",
+        "titleStrong": "GOOD FEELING.",
+        "description": "A small gesture can stay with someone. Find a thoughtful gift at zat.",
+        "imageAlt": "Zat gift box wrapped with a gold ribbon"
+      }
+    },
+    "previousSlide": "Previous collection",
+    "nextSlide": "Next collection",
     "shopCollection": "Shop the collection",
     "meetZat": "Meet zat.",
-    "simpleThings": "Simple things. Lasting impressions.",
-    "heroImageAlt": "A quiet living space with a sculptural side table, ceramic vase and natural light",
-    "heroCardEyebrow": "Live with intention",
-    "heroCardTitle": "Objects that feel like home.",
-    "exploreCollections": "Explore home collections",
     "curatedWithCare": "Curated with care",
     "designedForLife": "Designed for real life",
     "takeALook": "Take a look around"
+  },
+  "homePage": {
+    "offers": {
+      "eyebrow": "Worth a closer look",
+      "title": "Good finds for everyday living.",
+      "description": "Explore offers on selected pieces for your space and your daily rituals.",
+      "explore": "Explore the collection",
+      "decor": {
+        "label": "Decor offers",
+        "title": "Change the feel of a room.",
+        "description": "Small details that make every corner feel yours."
+      },
+      "mugs": {
+        "label": "Mug offers",
+        "title": "A morning, your way.",
+        "description": "Cups and pieces that make coffee time better."
+      },
+      "spotlight": {
+        "eyebrow": "A thoughtful little find",
+        "title": "A meaningful gift. A gentler price.",
+        "description": "Explore gift offers and pieces for someone you love.",
+        "explore": "Explore gifts"
+      }
+    },
+    "metadata": {
+      "title": "zat. — Everyday objects, thoughtfully chosen",
+      "description": "Discover considered home objects, ceramics, self-care essentials and thoughtful gifts. A little less, a little better."
+    },
+    "categoriesTitle": "Find your world.",
+    "categoriesDescription": "Explore collections for the spaces and moments that matter.",
+    "categoryNames": {
+      "decor": "Decor",
+      "antique": "Antique",
+      "mugs": "Mugs",
+      "self-care": "Self-care",
+      "gifts": "Thoughtful gifts",
+      "home-tools": "Home essentials",
+      "beauty-products": "Beauty",
+      "printed-goods": "Prints",
+      "antiques": "Antiques",
+      "cleaning-supplies": "Cleaning",
+      "office-supplies": "Office",
+      "accessories": "Accessories",
+      "electrical-appliances": "Appliances"
+    },
+    "categoryDescriptions": {
+      "decor": "Objects that make a space",
+      "antique": "Character in every detail",
+      "mugs": "A better everyday ritual"
+    },
+    "collection": {
+      "explore": "Explore collections",
+      "unavailable": "This collection is temporarily unavailable.",
+      "empty": "No pieces available yet.",
+      "productsLabel": "{title} products",
+      "swipe": "Swipe to discover · {count} pieces"
+    },
+    "featured": {
+      "eyebrow": "The curated edit / 01",
+      "title": "A few good things. And then some.",
+      "description": "A generous edit of everyday objects, thoughtful details, and new favourites."
+    },
+    "decor": {
+      "eyebrow": "Make yourself at home / 02",
+      "title": "Decor, with a point of view.",
+      "description": "Sculptural ceramics and soft silhouettes. Find your size, your shape, your finishing touch."
+    },
+    "mostLoved": {
+      "eyebrow": "The popular list / 03",
+      "title": "Small things. Big favourites.",
+      "description": "An at-a-glance edit of the pieces worth a second look."
+    },
+    "mugs": {
+      "eyebrow": "Pick your daily companion / 04",
+      "title": "Mugs for every kind of morning.",
+      "description": "From a quick espresso to a slow cup of tea. Explore all sizes and sets."
+    },
+    "selfCare": {
+      "eyebrow": "The feel-good edit / 05",
+      "title": "Rituals to keep. Gifts to give.",
+      "description": "Explore discovery sets, complete rituals, and beautifully considered gift boxes."
+    },
+    "newArrivals": {
+      "eyebrow": "Keep discovering / 06",
+      "title": "More for your everyday.",
+      "description": "There’s always another size, another detail, another favourite to discover."
+    },
+    "pair": {
+      "label": "Discover more collections",
+      "decor": {
+        "title": "A space with soul.",
+        "label": "The decor collection",
+        "text": "Layers of texture. A considered corner."
+      },
+      "antique": {
+        "title": "A story in every detail.",
+        "label": "The antique collection",
+        "text": "Old-world character, a fresh perspective."
+      }
+    },
+    "antiqueFeature": {
+      "eyebrow": "A little old-world charm",
+      "title": "Antique, with a story.",
+      "pieceCount": "{count} considered pieces",
+      "imageAlt": "Vintage-inspired clocks, candlesticks, frames, books and decorative bowls",
+      "cardEyebrow": "The collector’s corner",
+      "cardTitle": "Character worth keeping.",
+      "cardDescription": "Discover vintage-inspired details and statement pieces with a sense of history.",
+      "link": "Discover another collection"
+    },
+    "strip": {
+      "eyebrow": "There’s more to discover",
+      "title": "A different mood. A new collection.",
+      "explore": "Explore"
+    },
+    "mugsFeature": {
+      "imageAlt": "Coffee corner with ceramic mugs, coffee pot and linen",
+      "eyebrow": "The coffee corner",
+      "titleStart": "Good mornings",
+      "titleMiddle": "start",
+      "titleEmphasis": "here.",
+      "description": "A shelf full of favourites. A moment all your own. Find the mug that feels like you.",
+      "link": "Explore the mugs collection"
+    },
+    "gifting": {
+      "eyebrow": "Give a moment, not just a thing",
+      "titleStart": "A little care.",
+      "titleMiddle": "A lot of",
+      "titleEmphasis": "meaning.",
+      "description": "Discover self-care rituals and thoughtful sets for them. Or a well-deserved moment for you.",
+      "link": "Explore gifts & rituals",
+      "selfCareImageAlt": "Self-care ritual with oils, creams and natural ingredients",
+      "giftImageAlt": "Ceramics and linen arranged as a home gift"
+    },
+    "story": {
+      "eyebrow": "The zat. point of view",
+      "titleStart": "Many good things.",
+      "titleEnd": "One considered collection.",
+      "description": "Different styles, different rituals, the same attention to detail. Explore until you find the things that feel like you.",
+      "link": "Our story"
+    },
+    "values": {
+      "label": "Our values",
+      "care": {
+        "title": "Care in every detail",
+        "text": "Thoughtfully selected. Beautifully presented."
+      },
+      "personal": {
+        "title": "A little more personal",
+        "text": "Objects to keep. Gestures to remember."
+      },
+      "less": {
+        "title": "Less, chosen better",
+        "text": "Everyday favourites with lasting character."
+      }
+    }
   },
   "account": {
     "fields": {

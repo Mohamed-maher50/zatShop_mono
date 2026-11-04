@@ -10,6 +10,8 @@ export { CollectionSection } from "./components/collection-section";
 export { GiftingFeature } from "./components/gifting-feature";
 export { HomeHero } from "./components/home-hero";
 export { MugsFeature } from "./components/mugs-feature";
+export { OfferEditorial } from "./components/offer-editorial";
+export { OfferSpotlight } from "./components/offer-spotlight";
 export { OurStorySection } from "./components/our-story-section";
 export { StorefrontValues } from "./components/storefront-values";
 export { StorefrontValueCard } from "./components/storefront-value-card";
