@@ -1,22 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 
 import { DataTable } from "@/components";
 import { Button } from "@/components/ui";
+import type {
+  DashboardTableFilter,
+  DashboardTableFilterKey,
+} from "@/features/dashboard";
 import {
   CustomPagination,
   DashboardTableFilters,
   TablePageLayout,
   useDataTableQueryParams,
 } from "@/features/dashboard";
-import type {
-  DashboardTableFilter,
-  DashboardTableFilterKey,
-} from "@/features/dashboard";
 import { useProductsTable } from "../hooks/use-products-table";
-
 const filterKeys = ["keyword", "rating"] satisfies DashboardTableFilterKey[];
 
 export function DashboardProductsView() {
@@ -54,8 +53,16 @@ export function DashboardProductsView() {
   ];
   return (
     <TablePageLayout
-      actions={<Button asChild><Link href={`/${locale}/dashboard/products/new`}>{t("form.trigger")}</Link></Button>}
-      subtitle={t("subtitle")} title={t("products")}>
+      actions={
+        <Button asChild>
+          <Link href={`/${locale}/dashboard/products/new`}>
+            {t("form.trigger")}
+          </Link>
+        </Button>
+      }
+      subtitle={t("subtitle")}
+      title={t("products")}
+    >
       <DashboardTableFilters
         allLabel={tableT("all")}
         applyLabel={tableT("apply")}

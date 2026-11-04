@@ -1,14 +1,10 @@
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
 
 import { Eyebrow, Paragraph, SectionTitle } from "@/components";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/lib/navigation";
 
-interface OurStorySectionProps {
-  locale: string;
-}
-
-export function OurStorySection({ locale }: OurStorySectionProps) {
+export function OurStorySection() {
   return (
     <section
       id="our-story"
@@ -32,7 +28,7 @@ export function OurStorySection({ locale }: OurStorySectionProps) {
           variant="link"
           className="mt-5 h-auto gap-3 px-0 text-xs"
         >
-          <Link href={`/${locale}/about`}>
+          <Link href={`/about`}>
             Our story <ArrowUpRight className="size-4" />
           </Link>
         </Button>

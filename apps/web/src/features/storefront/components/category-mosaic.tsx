@@ -2,7 +2,7 @@ import { Eyebrow, Paragraph, SectionTitle } from "@/components";
 import { homeCategories } from "../data/home-products";
 import { CategoryMosaicCard } from "./category-mosaic-card";
 
-export function CategoryMosaic({ locale }: { locale: string }) {
+export function CategoryMosaic() {
   return (
     <section
       id="categories"
@@ -25,7 +25,6 @@ export function CategoryMosaic({ locale }: { locale: string }) {
             key={category.name}
             category={category}
             index={index}
-            locale={locale}
           />
         ))}
       </div>

@@ -1,7 +1,7 @@
 import { categoryScenes } from "../data/home-products";
 import { CategoryPairCard } from "./category-pair-card";
 
-export function CategoryPair({ locale }: { locale: string }) {
+export function CategoryPair() {
   return (
     <section
       aria-label="Discover more collections"
@@ -23,7 +23,7 @@ export function CategoryPair({ locale }: { locale: string }) {
           text: "Old-world character, a fresh perspective.",
         },
       ].map((item) => (
-        <CategoryPairCard key={item.href} {...item} locale={locale} />
+        <CategoryPairCard key={item.href} {...item} />
       ))}
     </section>
   );
