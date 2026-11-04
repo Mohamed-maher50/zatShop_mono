@@ -1054,7 +1054,7 @@
       }
     },
     "/categories": {
-      "get": {
+      "trace": {
         "summary": "List all categories",
         "deprecated": false,
         "description": "",
