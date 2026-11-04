@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Form from "next/form";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,7 @@ export function CatalogueResults({ result, basePath }: CatalogueResultsProps) {
   const t = useTranslations("catalogue");
   const { filters, scope, total, page, totalPages, pageSize, products } =
     result;
+
   function pageUrl(nextPage: number) {
     const query = new URLSearchParams();
     Object.entries(filters).forEach(([key, value]) => {

@@ -1,7 +1,7 @@
-import { Fragment } from "react";
 import type { ComponentProps, ReactNode } from "react";
-import Link from "next/link";
+import { Fragment } from "react";
 
+import { Link } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 const contentContainerClassName =

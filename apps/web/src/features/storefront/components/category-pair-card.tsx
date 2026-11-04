@@ -1,14 +1,13 @@
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
+import { Link } from "@/lib/navigation";
 
 interface CategoryPairCardProps {
   href: string;
   image: string;
   label: string;
-  locale: string;
   text: string;
   title: string;
 }
@@ -17,12 +16,11 @@ export function CategoryPairCard({
   href,
   image,
   label,
-  locale,
   text,
   title,
 }: CategoryPairCardProps) {
   return (
-    <Link href={`/${locale}${href}`} className="group">
+    <Link href={`/${href}`} className="group">
       <Card className="gap-0 overflow-hidden rounded-none border-0 py-0 shadow-none">
         <div className="relative aspect-[1.65/1] overflow-hidden bg-muted">
           <Image

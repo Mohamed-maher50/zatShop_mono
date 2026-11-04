@@ -1,25 +1,23 @@
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
+import { Link } from "@/lib/navigation";
 import type { homeCategories } from "../data/home-products";
 
 interface CategoryMosaicCardProps {
   category: (typeof homeCategories)[number];
   index: number;
-  locale: string;
 }
 
 export function CategoryMosaicCard({
   category,
   index,
-  locale,
 }: CategoryMosaicCardProps) {
   return (
     <Link
-      href={`/${locale}${category.href}`}
+      href={`${category.href}`}
       className={cn(
         "group relative block min-h-64 overflow-hidden bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring",
         index === 0 && "md:row-span-2",

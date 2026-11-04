@@ -1,5 +1,3 @@
-import { useTranslations } from "next-intl";
-
 import {
   Eyebrow,
   PageBreadcrumb,
@@ -10,24 +8,22 @@ import {
 } from "@/components";
 import { Badge } from "@/components/ui/badge";
 
+import { getTranslations } from "next-intl/server";
 import { CatalogueResults } from "../components/catalogue-results";
 import type { CatalogueResult } from "../types/catalogue.types";
-
 interface ProductsViewProps {
   locale: string;
   result: CatalogueResult;
 }
 
-export function ProductsView({ locale, result }: ProductsViewProps) {
-  const t = useTranslations("productsPage");
+export async function ProductsView({ locale, result }: ProductsViewProps) {
+  const t = await getTranslations("productsPage");
+
   return (
     <PageContainer className="pb-8">
       <PageBreadcrumb
         label={t("breadcrumb")}
-        items={[
-          { label: t("home"), href: `/${locale}` },
-          { label: t("products") },
-        ]}
+        items={[{ label: t("home"), href: `/` }, { label: t("products") }]}
       />
 
       <PageHeader className="gap-6">

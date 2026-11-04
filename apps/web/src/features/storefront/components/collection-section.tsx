@@ -9,8 +9,8 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { ProductCard } from "@/features/products";
 import type { CollectionProduct } from "@/features/products";
+import { ProductCard } from "@/features/products";
 import { cn } from "@/lib/utils";
 
 interface CollectionSectionProps {
@@ -21,7 +21,6 @@ interface CollectionSectionProps {
   products: readonly CollectionProduct[];
   error?: boolean;
   variant?: "grid" | "rail" | "compact";
-  direction?: "ltr" | "rtl";
 }
 
 export function CollectionSection({
@@ -32,7 +31,6 @@ export function CollectionSection({
   products,
   error = false,
   variant = "grid",
-  direction = "ltr",
 }: CollectionSectionProps) {
   return (
     <section
@@ -64,10 +62,7 @@ export function CollectionSection({
             : "No pieces available yet."}
         </p>
       ) : variant === "rail" ? (
-        <Carousel
-          opts={{ align: "start", direction }}
-          aria-label={`${title} products`}
-        >
+        <Carousel opts={{ align: "start" }} aria-label={`${title} products`}>
           <div className="mb-5 flex items-center justify-between gap-4">
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
               Swipe to discover · {products.length} pieces
