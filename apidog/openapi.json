@@ -5113,6 +5113,33 @@
         ]
       }
     },
+    "/cms/pages/slug": {
+      "get": {
+        "summary": "contact",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/": {
       "get": {
         "summary": "get products",
