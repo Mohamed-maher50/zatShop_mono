@@ -1,7 +1,3 @@
 import "server-only";
 
-export {
-  getCategory,
-  getCategoryCatalogue,
-  listCategories,
-} from "./server/index";
+export { listStorefrontCategories } from "./server/index";

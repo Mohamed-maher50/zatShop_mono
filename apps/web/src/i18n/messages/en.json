@@ -201,11 +201,22 @@
       "description": "Add a named collection with an image for your store.",
       "nameLabel": "Name",
       "imageLabel": "Image",
+      "iconSvgLabel": "Category icon SVG",
+      "iconSvgHelp": "Paste a simple SVG icon. It appears in the popular categories strip.",
       "submit": "Create category",
       "submitting": "Creating category…",
       "success": "Category created.",
       "submitError": "Unable to create the category. Please try again.",
       "authenticationRequired": "Your session is missing an API access token. Please sign in again."
+    },
+    "storefront": {
+      "breadcrumb": "Breadcrumb",
+      "home": "Home",
+      "categories": "Categories",
+      "description": "Explore the pieces in this collection.",
+      "empty": "There are no products in this collection yet.",
+      "unavailable": "This collection is temporarily unavailable.",
+      "allCategories": "All categories"
     }
   },
   "products": {
@@ -733,6 +744,8 @@
     "categoriesTitle": "Find your world.",
     "categoriesDescription": "Explore collections for the spaces and moments that matter.",
     "categoryNames": {
+      "fashion": "Fashion",
+      "electronics": "Electronics",
       "decor": "Decor",
       "antique": "Antique",
       "mugs": "Mugs",
@@ -814,8 +827,13 @@
     },
     "strip": {
       "eyebrow": "There’s more to discover",
-      "title": "A different mood. A new collection.",
-      "explore": "Explore"
+      "title": "Popular categories",
+      "explore": "Explore",
+      "previous": "Previous categories",
+      "next": "Next categories",
+      "loading": "Loading categories",
+      "empty": "No categories to show yet.",
+      "unavailable": "Categories are temporarily unavailable. Please try again later."
     },
     "mugsFeature": {
       "imageAlt": "Coffee corner with ceramic mugs, coffee pot and linen",
@@ -879,7 +897,9 @@
     "summary": {
       "guestEmail": "Make yourself at home.",
       "guestProfile": "Guest profile · this browser",
-      "storageNotice": "These details are stored locally on this device. This is not a signed-in or verified online account."
+      "storageNotice": "These details are stored locally on this device. This is not a signed-in or verified online account.",
+      "accountProfile": "Signed-in account",
+      "syncNotice": "Your profile details are securely synced with your zat. account."
     },
     "addressCard": {
       "default": "Default",
@@ -919,7 +939,9 @@
       "eyebrow": "A little more personal",
       "title": "Your profile.",
       "description": "Your details, your favourites, your everyday rituals.",
-      "loading": "Loading your browser profile…",
+      "loading": "Loading your profile…",
+      "loadError": "We couldn't load your profile. Sign in again or retry.",
+      "retry": "Retry",
       "guestName": "Your own little corner",
       "favorites": "Your favorites",
       "checkout": "Checkout",
@@ -930,15 +952,17 @@
       "demo": "Demo",
       "orders": "orders",
       "detailsTitle": "The details that make it yours.",
-      "detailsDescription": "Save your contact details here to prefill checkout. Please only save personal information on a device you trust.",
+      "detailsDescription": "Keep your account name, email address, and phone number up to date.",
       "detailsValidationError": "Please check the highlighted contact details.",
-      "saveDetails": "Save details on this browser",
+      "saveDetails": "Save profile",
+      "saving": "Saving profile…",
       "ordersTitle": "Your demo orders.",
       "ordersDescription": "Preview orders created on this browser. No payment was taken and no real order was submitted.",
       "emptyTitle": "A fresh start.",
       "emptyDescription": "Your saved demo checkout summaries will appear here.",
       "findFavorite": "Find your first favourite",
-      "saveSuccess": "Your details have been saved on this browser.",
+      "saveSuccess": "Your profile has been updated.",
+      "saveError": "We couldn't update your profile. Please try again.",
       "saveSessionOnly": "Your details are saved for this session. Browser storage is unavailable."
     }
   },

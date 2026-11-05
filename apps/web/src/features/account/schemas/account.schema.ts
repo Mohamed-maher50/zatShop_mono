@@ -13,6 +13,15 @@ export const contactSchema = z.object({
       "Enter a valid phone number (8–20 characters).",
     ),
 });
+export const profileSchema = z.object({
+  name: z.string().trim().min(2).max(200),
+  email: z.string().trim().email().max(160),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[+\d\s()-]{8,20}$/)
+    .or(z.literal("")),
+});
 export const addressSchema = z.object({
   address: z
     .string()
@@ -79,6 +88,7 @@ export const demoOrderSchema = z.object({
 });
 export const demoOrdersSchema = z.array(demoOrderSchema).max(50);
 export type ContactDetails = z.infer<typeof contactSchema>;
+export type ProfileInput = z.infer<typeof profileSchema>;
 export type ShippingAddress = z.infer<typeof addressSchema>;
 export type SavedAddress = z.infer<typeof savedAddressSchema>;
 export type AddressBookEntry = z.infer<typeof apiAddressSchema>;

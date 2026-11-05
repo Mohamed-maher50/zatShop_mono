@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { ProfileView } from "@/features/account";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Your profile | zat.",

@@ -32,14 +32,18 @@ export const resizeImage = asyncHandler(
   ): Promise<void> => {
     if (!request.file) return next();
 
-    const ext = request.file.mimetype.split("/")[1];
-    const filename = `category-${uuidv4()}-${Date.now()}.${ext}`;
+    const format =
+      request.file.mimetype === "image/png"
+        ? "png"
+        : request.file.mimetype === "image/webp"
+          ? "webp"
+          : "jpeg";
+    const filename = `category-${uuidv4()}-${Date.now()}.${format}`;
     const uploadDir = "uploads/categories";
     await mkdir(uploadDir, { recursive: true });
     await sharp(request.file.buffer)
       .resize(500, 500)
-      .toFormat("jpeg")
-      .jpeg({ quality: 90 })
+      .toFormat(format, { quality: 90 })
       .toFile(`uploads/categories/${filename}`); // write into a file on the disk
 
     request.body.image = filename;

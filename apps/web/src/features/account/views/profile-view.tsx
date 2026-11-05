@@ -1,7 +1,5 @@
 "use client";
 
-import type { FormEvent } from "react";
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowUpRight, Heart, MapPin, Package, UserRound } from "lucide-react";
 import Link from "next/link";
@@ -16,14 +14,15 @@ import {
   SectionTitle,
 } from "@/components";
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useShopping } from "@/features/shopping";
-import { ContactFields } from "../components/account-fields";
+import { ProfileFields } from "../components/account-fields";
 import { AddressBook } from "../components/address-book";
 import { DemoOrderCard } from "../components/demo-order-card";
 import { ProfileSummaryCard } from "../components/profile-summary-card";
 import { useAccount } from "../hooks/use-account";
-import { contactSchema } from "../schemas/account.schema";
+import { useProfileForm } from "../hooks/use-profile-form";
 
 export function ProfileView({
   locale,
@@ -34,34 +33,15 @@ export function ProfileView({
 }) {
   const t = useTranslations("account.profile");
   const account = useAccount();
+  const { form, onSubmit, profile, profileQuery, saving } = useProfileForm();
   const { favorites } = useShopping();
-  const [detailsErrors, setDetailsErrors] = useState<
-    Record<string, string[] | undefined>
-  >({});
-  const [message, setMessage] = useState("");
-  function saveDetails(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const parsed = contactSchema.safeParse(
-      Object.fromEntries(new FormData(event.currentTarget)),
-    );
-    if (!parsed.success) {
-      setDetailsErrors(parsed.error.flatten().fieldErrors);
-      setMessage("");
-      return;
-    }
-    setDetailsErrors({});
-    setMessage(
-      account.saveDetails(parsed.data)
-        ? t("saveSuccess")
-        : t("saveSessionOnly"),
-    );
-  }
-  const name = account.details
-    ? `${account.details.firstName} ${account.details.lastName}`
-    : t("guestName");
-  const initials = account.details
-    ? `${account.details.firstName[0]}${account.details.lastName[0]}`.toUpperCase()
-    : "Z";
+  const initials = profile?.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
   return (
     <PageContainer className="min-h-[65vh] pb-20">
       <PageBreadcrumb
@@ -78,17 +58,31 @@ export function ProfileView({
           {t("description")}
         </PageDescription>
       </PageHeader>
-      {!account.ready ? (
+      {profileQuery.isPending ? (
         <p role="status" className="py-16 text-sm text-muted-foreground">
           {t("loading")}
         </p>
+      ) : profileQuery.isError || !profile ? (
+        <div className="flex flex-col items-start gap-4 border p-6 sm:p-8">
+          <p role="alert" className="text-sm text-destructive">
+            {t("loadError")}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => profileQuery.refetch()}
+          >
+            {t("retry")}
+          </Button>
+        </div>
       ) : (
         <div className="grid items-start gap-8 lg:grid-cols-[280px_1fr]">
           <aside className="space-y-5">
             <ProfileSummaryCard
-              initials={initials}
-              name={name}
-              email={account.details?.email}
+              initials={initials || "Z"}
+              name={profile.name}
+              email={profile.email}
+              image={profile.image}
             />
             <div className="space-y-3 border p-5">
               <Link
@@ -162,27 +156,18 @@ export function ProfileView({
                 <Paragraph size="small" muted className="mb-7 mt-3">
                   {t("detailsDescription")}
                 </Paragraph>
-                <form
-                  key={JSON.stringify(account.details)}
-                  onSubmit={saveDetails}
-                  noValidate
-                >
-                  <ContactFields
-                    values={account.details ?? undefined}
-                    errors={detailsErrors}
-                  />
-                  {Object.keys(detailsErrors).length > 0 && (
-                    <p role="alert" className="mt-4 text-xs text-destructive">
-                      {t("detailsValidationError")}
-                    </p>
-                  )}
-                  <Button
-                    type="submit"
-                    className="mt-7 h-11 rounded-none px-6 text-xs"
-                  >
-                    {t("saveDetails")}
-                  </Button>
-                </form>
+                <Form {...form}>
+                  <form onSubmit={onSubmit} noValidate>
+                    <ProfileFields form={form} />
+                    <Button
+                      type="submit"
+                      disabled={saving}
+                      className="mt-7 h-11 rounded-none px-6 text-xs"
+                    >
+                      {saving ? t("saving") : t("saveDetails")}
+                    </Button>
+                  </form>
+                </Form>
               </div>
             </TabsContent>
             <TabsContent value="address">
@@ -222,14 +207,6 @@ export function ProfileView({
                 </div>
               )}
             </TabsContent>
-            {message && (
-              <p
-                role="status"
-                className="border bg-muted p-4 text-xs leading-6"
-              >
-                {message}
-              </p>
-            )}
           </Tabs>
         </div>
       )}

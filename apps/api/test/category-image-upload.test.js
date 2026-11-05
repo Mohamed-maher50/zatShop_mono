@@ -104,6 +104,35 @@ afterEach(async () => {
 });
 
 describe("category image", () => {
+  test("preserves a transparent PNG category icon", async () => {
+    const transparentIcon = await sharp(
+      Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 12h16" stroke="#71717a" fill="none"/></svg>',
+      ),
+    )
+      .png()
+      .toBuffer();
+    const response = await request(app)
+      .post("/api/v1/categories")
+      .auth(token, { type: "bearer" })
+      .field("name", "Icon Category")
+      .attach("image", transparentIcon, "icon.png")
+      .expect(201);
+    const filename = response.body.data.image;
+    const imagePath = fileURLToPath(
+      new URL(`../uploads/categories/${filename}`, import.meta.url),
+    );
+    try {
+      expect(filename).toMatch(/\.png$/);
+      expect(await sharp(imagePath).metadata()).toMatchObject({
+        format: "png",
+        hasAlpha: true,
+      });
+    } finally {
+      await rm(imagePath, { force: true });
+    }
+  });
+
   test("creates a category and a publicly accessible JPEG in one request", async () => {
     const response = await request(app)
       .post("/api/v1/categories")

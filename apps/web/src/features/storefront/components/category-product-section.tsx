@@ -1,10 +1,7 @@
-import { useTranslations } from "next-intl";
-
 import { Eyebrow, SectionTitle } from "@/components";
 import { ProductCard } from "@/features/products";
+import { getTranslations } from "next-intl/server";
 import type { homeCategorySections, homeProducts } from "../data/home-products";
-import { categoryScenes } from "../data/home-products";
-import { CategoryFeatureCard } from "./category-feature-card";
 
 interface CategoryProductSectionProps {
   section: (typeof homeCategorySections)[number];
@@ -12,12 +9,12 @@ interface CategoryProductSectionProps {
   index: number;
 }
 
-export function CategoryProductSection({
+export async function CategoryProductSection({
   section,
   products,
   index,
 }: CategoryProductSectionProps) {
-  const t = useTranslations("homePage.antiqueFeature");
+  const t = await getTranslations("homePage.antiqueFeature");
   return (
     <section
       id={section.id}
@@ -31,21 +28,9 @@ export function CategoryProductSection({
           </Eyebrow>
           <SectionTitle id={`${section.id}-title`}>{t("title")}</SectionTitle>
         </div>
-        <p className="text-xs text-muted-foreground">
-          {t("pieceCount", { count: products.length })}
-        </p>
       </div>
-      <div className="grid items-start gap-7 lg:grid-cols-[0.85fr_1.15fr]">
-        <CategoryFeatureCard
-          image={categoryScenes.antique}
-          imageAlt={t("imageAlt")}
-          eyebrow={t("cardEyebrow")}
-          title={t("cardTitle")}
-          description={t("cardDescription")}
-          href="#categories"
-          linkLabel={t("link")}
-        />
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6">
+      <div className="grid items-start gap-7 ">
+        <div className="grid grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6">
           {products.map((product) => (
             <ProductCard key={product.id} {...product} />
           ))}

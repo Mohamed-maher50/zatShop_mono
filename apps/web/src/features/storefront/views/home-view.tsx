@@ -1,5 +1,7 @@
 import { ContentContainer } from "@/components";
+import { listStorefrontCategories } from "@/features/categories/server";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import {
   CollectionProductsQuery,
   getCollectionProducts,
@@ -8,6 +10,7 @@ import { CategoryMosaic } from "../components/category-mosaic";
 import { CategoryPair } from "../components/category-pair";
 import { CategoryProductSection } from "../components/category-product-section";
 import { CategoryStrip } from "../components/category-strip";
+import { CategoryStripSkeleton } from "../components/category-strip-skeleton";
 import { GiftingFeature } from "../components/gifting-feature";
 import { HomeHero } from "../components/home-hero";
 import { MugsFeature } from "../components/mugs-feature";
@@ -33,6 +36,12 @@ async function loadCollection(locale: string, query: CollectionProductsQuery) {
   }
 }
 
+async function LoadedCategoryStrip() {
+  const categories = await listStorefrontCategories();
+
+  return <CategoryStrip categories={categories} />;
+}
+
 export async function HomeView({ locale }: HomeViewProps) {
   const t = await getTranslations("homePage");
   const antique = homeProducts.filter(
@@ -56,6 +65,11 @@ export async function HomeView({ locale }: HomeViewProps) {
       <HomeHero />
 
       <ContentContainer>
+        <Suspense
+          fallback={<CategoryStripSkeleton loadingLabel={t("strip.loading")} />}
+        >
+          <LoadedCategoryStrip />
+        </Suspense>
         <OfferEditorial />
         <CategoryMosaic />
         <CollectionSection
@@ -89,7 +103,6 @@ export async function HomeView({ locale }: HomeViewProps) {
             />
           ))}
 
-        <CategoryStrip locale={locale} />
         <CollectionSection
           id="most-loved"
           eyebrow={t("mostLoved.eyebrow")}
