@@ -19,6 +19,7 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -466,11 +467,13 @@ export function AddressBookFields({ form }: AddressBookFieldsProps) {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {governorates.data?.data?.map((item) => (
-                    <SelectItem key={item._id} value={item._id}>
-                      {item.name}
-                    </SelectItem>
-                  ))}
+                  <SelectGroup>
+                    {governorates.data?.data?.map((item) => (
+                      <SelectItem key={item._id} value={item._id}>
+                        {item.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -500,11 +503,13 @@ export function AddressBookFields({ form }: AddressBookFieldsProps) {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {cities.data?.data?.map((item) => (
-                    <SelectItem key={item._id} value={item._id}>
-                      {item.name}
-                    </SelectItem>
-                  ))}
+                  <SelectGroup>
+                    {cities.data?.data?.map((item) => (
+                      <SelectItem key={item._id} value={item._id}>
+                        {item.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
                 </SelectContent>
               </Select>
               {!governorateId && (

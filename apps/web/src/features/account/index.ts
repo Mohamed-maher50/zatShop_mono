@@ -12,6 +12,8 @@ export {
 } from "./components/account-fields";
 export {
   accountSchema,
+  accountAddressListSchema,
+  accountAddressSchema,
   addressBookEntrySchema,
   addressSchema,
   contactSchema,
@@ -22,6 +24,7 @@ export {
 } from "./schemas/account.schema";
 export type {
   AccountDetails,
+  AccountAddress,
   AddressBookEntry,
   ContactDetails,
   DemoOrder,

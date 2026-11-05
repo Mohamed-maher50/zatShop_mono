@@ -17,3 +17,21 @@ test("profile reads and updates the signed-in user through the OpenAPI query cli
   assert.match(hook, /apiQuery\.useMutation\("put", "\/users\/updateMe"\)/);
   assert.match(hook, /invalidateQueries/);
 });
+
+test("address book uses the signed-in address endpoints", async () => {
+  const hook = await readFile(
+    `${accountDirectory}hooks/use-address-book-form.ts`,
+    "utf8",
+  );
+
+  assert.match(hook, /apiQuery\.useQuery\("get", "\/addresses"/);
+  assert.match(hook, /apiQuery\.useMutation\("post", "\/addresses"\)/);
+  assert.match(
+    hook,
+    /apiQuery\.useMutation\("put", "\/addresses\/\{addressId\}"\)/,
+  );
+  assert.match(
+    hook,
+    /apiQuery\.useMutation\("delete", "\/addresses\/\{addressId\}"\)/,
+  );
+});

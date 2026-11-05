@@ -1,0 +1,23 @@
+{
+  "indexes": [
+    {
+      "v": { "$numberInt": "2" },
+      "key": { "_id": { "$numberInt": "1" } },
+      "name": "_id_"
+    },
+    {
+      "v": { "$numberInt": "2" },
+      "key": { "email": { "$numberInt": "1" } },
+      "name": "email_1",
+      "unique": true
+    },
+    {
+      "v": { "$numberInt": "2" },
+      "key": { "isDeleted": { "$numberInt": "1" } },
+      "name": "isDeleted_1"
+    }
+  ],
+  "uuid": "d94f97282c7445bf95eb1f372935459b",
+  "collectionName": "users",
+  "type": "collection"
+}

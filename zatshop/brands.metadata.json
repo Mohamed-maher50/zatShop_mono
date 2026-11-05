@@ -1,0 +1,12 @@
+{
+  "indexes": [
+    {
+      "v": { "$numberInt": "2" },
+      "key": { "_id": { "$numberInt": "1" } },
+      "name": "_id_"
+    }
+  ],
+  "uuid": "fdf25f2a8da64f33aa05340f38bcfd54",
+  "collectionName": "brands",
+  "type": "collection"
+}
