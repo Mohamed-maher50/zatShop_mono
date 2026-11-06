@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getStorefrontCategoryPage } from "@/features/categories/server";
 import { apiClient } from "@/lib";
 
 import type { CollectionProduct } from "../types/collection-product.types";
@@ -26,17 +27,14 @@ async function findCategoryIds(slugs: readonly string[]) {
   let totalPages = 1;
 
   while (page <= totalPages && wanted.size > 0) {
-    const { data, error } = await apiClient.GET("/categories", {
-      params: { query: { page, limit: 100 } },
-    });
-    if (error || !data) throw new Error("Unable to load categories");
+    const result = await getStorefrontCategoryPage(page);
 
-    for (const category of data.data ?? []) {
+    for (const category of result.categories) {
       if (category.slug && category._id && wanted.delete(category.slug)) {
         ids.push(category._id);
       }
     }
-    totalPages = data.paginationResult?.numberOfPages ?? 1;
+    totalPages = result.totalPages;
     page += 1;
   }
 

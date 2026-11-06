@@ -11,7 +11,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/features/products";
 import type { CollectionProduct } from "@/features/products";
-import type { StorefrontCategory } from "../types/category.types";
 
 export async function StorefrontCategoryView({
   category,
@@ -19,7 +18,7 @@ export async function StorefrontCategoryView({
   products,
   error = false,
 }: {
-  category: StorefrontCategory;
+  category: { slug: string; name: string };
   locale: string;
   products: readonly CollectionProduct[];
   error?: boolean;

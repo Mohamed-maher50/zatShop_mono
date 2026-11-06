@@ -1,5 +1,5 @@
 import { ContentContainer } from "@/components";
-import { listStorefrontCategories } from "@/features/categories/server";
+import { getStorefrontCategoryPage } from "@/features/categories/server";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import {
@@ -37,7 +37,7 @@ async function loadCollection(locale: string, query: CollectionProductsQuery) {
 }
 
 async function LoadedCategoryStrip() {
-  const categories = await listStorefrontCategories();
+  const { categories } = await getStorefrontCategoryPage(1);
 
   return <CategoryStrip categories={categories} />;
 }
