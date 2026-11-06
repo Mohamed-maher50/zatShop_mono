@@ -6,11 +6,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function FavoritesPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  return <FavoritesView locale={locale} />;
+export default function FavoritesPage() {
+  return <FavoritesView />;
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import { getTranslations } from "next-intl/server";
 
 import {
@@ -11,16 +11,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/features/products";
 import type { CollectionProduct } from "@/features/products";
-import type { StorefrontCategory } from "../types/category.types";
 
 export async function StorefrontCategoryView({
   category,
-  locale,
   products,
   error = false,
 }: {
-  category: StorefrontCategory;
-  locale: string;
+  category: { slug: string; name: string };
   products: readonly CollectionProduct[];
   error?: boolean;
 }) {
@@ -34,8 +31,8 @@ export async function StorefrontCategoryView({
       <PageBreadcrumb
         label={t("breadcrumb")}
         items={[
-          { label: t("home"), href: `/${locale}` },
-          { label: t("categories"), href: `/${locale}/categories` },
+          { label: t("home"), href: "/" },
+          { label: t("categories"), href: "/categories" },
           { label: categoryName },
         ]}
       />
@@ -54,7 +51,7 @@ export async function StorefrontCategoryView({
             {error ? t("unavailable") : t("empty")}
           </p>
           <Button asChild variant="outline" className="mt-6 rounded-none">
-            <Link href={`/${locale}/categories`}>{t("allCategories")}</Link>
+            <Link href="/categories">{t("allCategories")}</Link>
           </Button>
         </div>
       ) : (

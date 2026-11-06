@@ -1,13 +1,13 @@
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 
 import { categoryScenes } from "../data/home-products";
 
-export function MugsFeature({ locale }: { locale: string }) {
+export function MugsFeature() {
   const t = useTranslations("homePage.mugsFeature");
   return (
     <section
@@ -44,7 +44,7 @@ export function MugsFeature({ locale }: { locale: string }) {
           variant="secondary"
           className="mt-8 h-11 w-fit rounded-none px-6 text-xs"
         >
-          <Link href={`/${locale}/categories/mugs`}>
+          <Link href="/categories/mugs">
             {t("link")} <ArrowUpRight className="ms-3 size-4" />
           </Link>
         </Button>

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Heart } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import {
   Eyebrow,
   PageBreadcrumb,
@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { catalogProducts, ProductCard } from "@/features/products";
 import { useShopping } from "@/features/shopping";
 
-export function FavoritesView({ locale }: { locale: string }) {
+export function FavoritesView() {
   const { favorites, ready } = useShopping();
   const saved = catalogProducts.filter((product) =>
     favorites.includes(product.id),
@@ -25,7 +25,7 @@ export function FavoritesView({ locale }: { locale: string }) {
     <PageContainer className="min-h-[65vh] pb-20">
       <PageBreadcrumb
         label="Breadcrumb"
-        items={[{ label: "Home", href: `/${locale}` }, { label: "Favorites" }]}
+        items={[{ label: "Home", href: "/" }, { label: "Favorites" }]}
       />
       <PageHeader className="border-b pb-9 sm:pb-9">
         <div>
@@ -62,7 +62,7 @@ export function FavoritesView({ locale }: { locale: string }) {
             waiting to be found.
           </Paragraph>
           <Button asChild className="mt-7 h-11 rounded-none px-6 text-xs">
-            <Link href={`/${locale}/search`}>
+            <Link href="/search">
               Explore the collection <ArrowUpRight className="size-4" />
             </Link>
           </Button>
@@ -74,7 +74,7 @@ export function FavoritesView({ locale }: { locale: string }) {
           favourites to your bag whenever you’re ready.
         </Paragraph>
         <Button asChild variant="link" className="px-0 text-xs">
-          <Link href={`/${locale}/categories`}>
+          <Link href="/categories">
             Discover more collections <ArrowUpRight className="size-4" />
           </Link>
         </Button>

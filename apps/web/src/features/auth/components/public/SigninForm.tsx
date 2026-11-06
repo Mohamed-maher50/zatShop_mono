@@ -11,8 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
-import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/lib/navigation";
 import type { HTMLAttributes } from "react";
 import { useCredentialsForm } from "../../hooks/use-credentials-form";
 import { AuthFormShell } from "../auth-form-shell";
@@ -21,7 +21,6 @@ export function SigninForm({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  const locale = useLocale();
   const t = useTranslations("auth");
   const { form, onSubmit } = useCredentialsForm("shop");
 
@@ -67,7 +66,7 @@ export function SigninForm({
                     <Input {...field} id="password" type="password" />
                   </FormControl>
                   <Link
-                    href={`/${locale}${AUTH_LINKS_ENUM.FORGOT_PASSWORD_PAGE}`}
+                    href={AUTH_LINKS_ENUM.FORGOT_PASSWORD_PAGE}
                     className="ml-auto mx-1.5 underline text-sm underline-offset-2 hover:underline"
                   >
                     {t("signIn.forgotPassword")}
@@ -116,7 +115,7 @@ export function SigninForm({
       <div className="text-center text-sm">
         {t("signIn.noAccount")}
         <Link
-          href={`/${locale}${AUTH_LINKS_ENUM.SIGNUP_PAGE}`}
+          href={AUTH_LINKS_ENUM.SIGNUP_PAGE}
           className="underline mx-2 underline-offset-4"
         >
           {t("signIn.signUp")}

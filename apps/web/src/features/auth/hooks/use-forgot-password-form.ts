@@ -34,7 +34,7 @@ export function useForgotPasswordForm() {
       }
       toast.success(t("codeSent"));
       router.push(
-        `/${AUTH_LINKS_ENUM.FORGOT_VERIFICATION_PAGE}?email=${encodeURIComponent(values.email)}`,
+        `${AUTH_LINKS_ENUM.FORGOT_VERIFICATION_PAGE}?email=${encodeURIComponent(values.email)}`,
       );
     } catch {
       toast.error(t("requestFailed"));

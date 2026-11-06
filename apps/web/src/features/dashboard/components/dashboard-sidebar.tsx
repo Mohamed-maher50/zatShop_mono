@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { getPathname, Link, usePathname } from "@/lib/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import {
   ChevronDown,
@@ -60,7 +59,7 @@ export function DashboardSidebar() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const { setOpenMobile, state, toggleSidebar } = useSidebar();
-  const base = `/${locale}/dashboard`;
+  const base = "/dashboard";
   const catalog = [
     { path: "products", label: t("products.products"), icon: Package },
     { path: "categories", label: t("categories.title"), icon: Shapes },
@@ -263,7 +262,7 @@ export function DashboardSidebar() {
             className="min-w-48"
           >
             <DropdownMenuItem
-              onSelect={() => signOut({ callbackUrl: `/${locale}/auth/login` })}
+              onSelect={() => signOut({ callbackUrl: getPathname({ href: "/auth/login", locale }) })}
             >
               <LogOut aria-hidden="true" />
               {t("dashboard.navigation.signOut")}

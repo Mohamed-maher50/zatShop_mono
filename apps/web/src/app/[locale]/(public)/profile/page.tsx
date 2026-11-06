@@ -7,13 +7,11 @@ export const metadata: Metadata = {
 };
 
 export default async function ProfilePage({
-  params,
   searchParams,
 }: {
-  params: Promise<{ locale: string }>;
   searchParams: Promise<{ tab?: string | string[] }>;
 }) {
-  const [{ locale }, { tab }] = await Promise.all([params, searchParams]);
+  const { tab } = await searchParams;
   const initialTab = tab === "address" || tab === "orders" ? tab : "details";
-  return <ProfileView locale={locale} initialTab={initialTab} />;
+  return <ProfileView initialTab={initialTab} />;
 }

@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signIn } from "next-auth/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -11,10 +11,11 @@ import { signupSchema } from "@repo/zod";
 
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { apiClient } from "@/lib";
-import { useRouter } from "@/lib/navigation";
+import { getPathname, useRouter } from "@/lib/navigation";
 
 export function useSignupForm() {
   const router = useRouter();
+  const locale = useLocale();
   const t = useTranslations("auth");
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
@@ -53,7 +54,7 @@ export function useSignupForm() {
       const result = await signIn("credentials", {
         email: values.email,
         password: values.password,
-        callbackUrl: `/`,
+        callbackUrl: getPathname({ href: "/", locale }),
         redirect: false,
       });
       if (result?.ok && !result.error) {
@@ -66,7 +67,7 @@ export function useSignupForm() {
       // The account was created; let the user sign in manually.
     }
     toast.success(t("accountCreatedSignIn"));
-    router.replace(`/${AUTH_LINKS_ENUM.SIGNIN_PAGE}`);
+    router.replace(AUTH_LINKS_ENUM.SIGNIN_PAGE);
   }
 
   return { form, onSubmit: form.handleSubmit(submit) };

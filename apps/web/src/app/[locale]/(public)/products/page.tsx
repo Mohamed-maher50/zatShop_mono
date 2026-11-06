@@ -11,13 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default async function ProductsPage({
-  params,
   searchParams,
 }: {
-  params: Promise<{ locale: string }>;
   searchParams: Promise<CatalogueSearchParams>;
 }) {
-  const [{ locale }, query] = await Promise.all([params, searchParams]);
+  const query = await searchParams;
 
-  return <ProductsView locale={locale} result={searchProducts(query)} />;
+  return <ProductsView result={searchProducts(query)} />;
 }

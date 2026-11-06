@@ -12,11 +12,6 @@ export async function generateMetadata({
   return { title: t("title"), description: t("description") };
 }
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  return <HomeView locale={locale} />;
+export default function Page() {
+  return <HomeView />;
 }

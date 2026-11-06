@@ -8,11 +8,6 @@ export const metadata: Metadata = {
     "Browse decor, antique-inspired pieces, mugs, self-care and gifts. Discover every category and subcategory.",
 };
 
-export default async function CategoriesPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  return <CategoriesView locale={locale} categories={listCategories()} />;
+export default function CategoriesPage() {
+  return <CategoriesView categories={listCategories()} />;
 }

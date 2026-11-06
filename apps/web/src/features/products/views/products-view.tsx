@@ -12,18 +12,17 @@ import { getTranslations } from "next-intl/server";
 import { CatalogueResults } from "../components/catalogue-results";
 import type { CatalogueResult } from "../types/catalogue.types";
 interface ProductsViewProps {
-  locale: string;
   result: CatalogueResult;
 }
 
-export async function ProductsView({ locale, result }: ProductsViewProps) {
+export async function ProductsView({ result }: ProductsViewProps) {
   const t = await getTranslations("productsPage");
 
   return (
     <PageContainer className="pb-8">
       <PageBreadcrumb
         label={t("breadcrumb")}
-        items={[{ label: t("home"), href: `/` }, { label: t("products") }]}
+        items={[{ label: t("home"), href: "/" }, { label: t("products") }]}
       />
 
       <PageHeader className="gap-6">
@@ -40,7 +39,7 @@ export async function ProductsView({ locale, result }: ProductsViewProps) {
         </Badge>
       </PageHeader>
 
-      <CatalogueResults result={result} basePath={`/${locale}/products`} />
+      <CatalogueResults result={result} basePath="/products" />
     </PageContainer>
   );
 }

@@ -1,6 +1,6 @@
 import { ContentContainer } from "@/components";
-import { listStorefrontCategories } from "@/features/categories/server";
-import { getTranslations } from "next-intl/server";
+import { getStorefrontCategoryPage } from "@/features/categories/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import {
   CollectionProductsQuery,
@@ -21,9 +21,6 @@ import { StorefrontValues } from "../components/storefront-values";
 import { homeCategorySections, homeProducts } from "../data/home-products";
 import { CollectionSection } from "../server";
 
-interface HomeViewProps {
-  locale: string;
-}
 async function loadCollection(locale: string, query: CollectionProductsQuery) {
   try {
     return {
@@ -37,12 +34,13 @@ async function loadCollection(locale: string, query: CollectionProductsQuery) {
 }
 
 async function LoadedCategoryStrip() {
-  const categories = await listStorefrontCategories();
+  const { categories } = await getStorefrontCategoryPage(1);
 
   return <CategoryStrip categories={categories} />;
 }
 
-export async function HomeView({ locale }: HomeViewProps) {
+export async function HomeView() {
+  const locale = await getLocale();
   const t = await getTranslations("homePage");
   const antique = homeProducts.filter(
     (product) => product.category === "Antique",
@@ -113,7 +111,7 @@ export async function HomeView({ locale }: HomeViewProps) {
           variant="compact"
         />
 
-        <MugsFeature locale={locale} />
+        <MugsFeature />
         <OfferSpotlight />
         <CollectionSection
           id="mugs"

@@ -6,17 +6,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 import { dashboardCategorySchema, type DashboardCategoryInput } from "../schemas/dashboard-category.schema";
+
+import { saveCategoryAction } from "../server/category.actions";
 
 type Category = components["schemas"]["Category"];
 
 export function useDashboardCategoryForm(category: Category | undefined, onSuccess: () => void) {
   const t = useTranslations("categories.form");
   const queryClient = useQueryClient();
-  const createCategory = apiQuery.useMutation("post", "/categories");
-  const updateCategory = apiQuery.useMutation("put", "/categories/{id}");
   const form = useForm<DashboardCategoryInput>({
     resolver: zodResolver(dashboardCategorySchema),
     defaultValues: { name: category?.name ?? "", image: undefined },
@@ -27,19 +26,10 @@ export function useDashboardCategoryForm(category: Category | undefined, onSucce
   }, [category, form]);
 
   async function submit(values: DashboardCategoryInput) {
-    const data = new FormData();
-    data.set("name", values.name);
-    if (values.image) data.set("image", values.image);
-    // OpenAPI represents binary files as strings; bodySerializer sends the File as multipart.
-    const body = { name: values.name, image: values.image?.name };
-    if (category?._id) {
-      await updateCategory.mutateAsync({
-        body, bodySerializer: () => data,
-        params: { path: { id: category._id } },
-      });
-    } else {
-      await createCategory.mutateAsync({ body, bodySerializer: () => data });
-    }
+    if (category && !category._id) throw new Error(t("submitError"));
+    const result = await saveCategoryAction(category?._id ?? null, values);
+    if (!result.ok) throw new Error(t("submitError"));
+
     await queryClient.invalidateQueries({ queryKey: ["get", "/categories"] });
     form.reset({ name: "", image: undefined });
     onSuccess();

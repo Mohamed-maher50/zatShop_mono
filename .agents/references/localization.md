@@ -12,6 +12,24 @@ between the web app and API.
 - Keep API validator adapters in the consuming application, not the shared
   message package.
 
+## Locale-aware navigation
+
+Import `Link`, `redirect`, `usePathname`, `useRouter`, and `getPathname`
+from `@/lib/navigation` (`apps/web/src/lib/navigation.ts`). That module
+creates the navigation helpers from the project's next-intl routing config.
+
+- Give `Link` and `router.push` or `router.replace` an app path such as
+  `/products`. The helpers add the active locale. The localized
+  `usePathname()` returns the app path without the locale prefix.
+- Read the locale with `useLocale()` or `getLocale()` in the component that
+  needs it. Avoid forwarding locale props to build links. Pass the `locale`
+  option to `Link` when intentionally switching languages.
+- Use `redirect({ href: "/auth/login", locale })` in server code and
+  `getPathname({ href: "/search", locale })` for consumers that need a
+  localized URL string, such as search form actions and auth callbacks.
+- Import framework-only helpers such as `notFound` and `useSearchParams`
+  from `next/navigation`. Use ordinary anchors for in-page fragment links.
+
 ## File structure
 
 The current root locale files are appropriate while small. When they become

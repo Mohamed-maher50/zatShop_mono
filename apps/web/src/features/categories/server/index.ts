@@ -1,3 +1,4 @@
 import "server-only";
 
-export { listStorefrontCategories } from "./category.service";
+export { deleteCategoryAction, saveCategoryAction } from "./category.actions";
+export { listCategories, getStorefrontCategoryPage } from "./category.service";

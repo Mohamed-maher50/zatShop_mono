@@ -11,6 +11,11 @@ const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 export default createNextIntlPlugin({
   reactStrictMode: true,
+  cacheComponents: true,
+  experimental: {
+    // Leave room for the backend's 5 MiB image limit and multipart fields.
+    serverActions: { bodySizeLimit: "6mb" },
+  },
   transpilePackages: ["@repo/ui"],
   output: "standalone",
 
