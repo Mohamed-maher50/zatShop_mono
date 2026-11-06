@@ -13,8 +13,10 @@ renamed, moved, or removed.
   and shared utilities, even when it has no external caller yet. Export types
   with `export type` and use named exports; never use `export *`.
 - `src/components`, `src/components/ui`, and `src/lib` each have an `index.ts`
-  that explicitly exports every named symbol they own. Give colliding names
-  clear aliases instead of dropping exports.
+  that explicitly exports every named symbol they own. Export UI primitives
+  through `src/components/ui/index.ts`. Export shared layout, typography,
+  loading, and data tables through `src/components/index.ts`. Give colliding
+  names clear aliases instead of dropping exports.
 - Server-only implementations are exported through `server/index.ts` inside
   their feature. That is an `index.ts` entry point too, but is separate from the
   client-safe root entry point. Start it with `import "server-only"`. Keep an
