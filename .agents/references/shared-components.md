@@ -40,8 +40,7 @@ All components below are exported from `@/components`.
 
 Use `@/components/ui` for existing base controls such as `Button`, `Card`,
 `Input`, and `Dialog`. When adding a new shared UI control, add a row to this
-catalog and export it from both `src/components/ui/index.ts` and
-`src/components/index.ts`.
+catalog and export it from `src/components/ui/index.ts`.
 
 `DirectionProvider` (`src/components/ui/direction.tsx`, exported through
 `@/components/ui`) supplies the locale's `direction="ltr" | "rtl"`. Keep the
