@@ -1,0 +1,25 @@
+{
+  "indexes": [
+    {
+      "v": { "$numberInt": "2" },
+      "key": { "_id": { "$numberInt": "1" } },
+      "name": "_id_"
+    },
+    {
+      "v": { "$numberInt": "2" },
+      "key": { "publicId": { "$numberInt": "1" } },
+      "name": "publicId_1",
+      "unique": true
+    },
+    {
+      "v": { "$numberInt": "2" },
+      "key": { "stripeCheckoutSessionId": { "$numberInt": "1" } },
+      "name": "stripeCheckoutSessionId_1",
+      "unique": true,
+      "sparse": true
+    }
+  ],
+  "uuid": "ab88838c944146c79059c8212dfa6d78",
+  "collectionName": "orders",
+  "type": "collection"
+}

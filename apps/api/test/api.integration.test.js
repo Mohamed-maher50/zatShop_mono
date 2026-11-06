@@ -409,6 +409,53 @@ describe("reviews, carts, coupons, and orders", () => {
       .expect(400);
   });
 
+  test("updates the requested address without appending a duplicate", async () => {
+    const { token } = await createUserAndToken("user");
+    const secondAddress = {
+      ...savedAddress,
+      address: "2 Work Street",
+      fullName: "Work Customer",
+    };
+
+    const firstResponse = await request(app)
+      .post("/api/v1/addresses")
+      .set(authorizationHeader(token))
+      .send(savedAddress)
+      .expect(200);
+    await request(app)
+      .post("/api/v1/addresses")
+      .set(authorizationHeader(token))
+      .send(secondAddress)
+      .expect(200);
+
+    const addressId = firstResponse.body.data[0]._id;
+    await request(app)
+      .put("/api/v1/addresses/" + addressId)
+      .set(authorizationHeader(token))
+      .send({ apartment: "Floor 4", isDefault: true })
+      .expect(200);
+
+    const response = await request(app)
+      .get("/api/v1/addresses")
+      .set(authorizationHeader(token))
+      .expect(200);
+
+    expect(response.body.data).toHaveLength(2);
+    expect(response.body.data).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          _id: addressId,
+          apartment: "Floor 4",
+          isDefault: true,
+        }),
+        expect.objectContaining({
+          address: secondAddress.address,
+          isDefault: false,
+        }),
+      ]),
+    );
+  });
+
   test("creates a nested review for the authenticated user", async () => {
     const { product } = await createProduct();
     const { token } = await createUserAndToken();

@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Eyebrow, Paragraph, SectionTitle } from "@/components";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ export function CollectionSection({
   error = false,
   variant = "grid",
 }: CollectionSectionProps) {
+  const t = useTranslations("homePage.collection");
   return (
     <section
       id={id}
@@ -48,7 +50,7 @@ export function CollectionSection({
         </div>
         <Button variant="link" asChild className="h-auto gap-2 px-0 text-xs">
           <a href="#categories">
-            Explore collections <ArrowUpRight className="size-4" />
+            {t("explore")} <ArrowUpRight className="size-4" />
           </a>
         </Button>
       </div>
@@ -57,15 +59,16 @@ export function CollectionSection({
           role={error ? "alert" : "status"}
           className="border bg-muted/40 px-6 py-12 text-center text-sm text-muted-foreground"
         >
-          {error
-            ? "This collection is temporarily unavailable."
-            : "No pieces available yet."}
+          {error ? t("unavailable") : t("empty")}
         </p>
       ) : variant === "rail" ? (
-        <Carousel opts={{ align: "start" }} aria-label={`${title} products`}>
+        <Carousel
+          opts={{ align: "start" }}
+          aria-label={t("productsLabel", { title })}
+        >
           <div className="mb-5 flex items-center justify-between gap-4">
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
-              Swipe to discover · {products.length} pieces
+              {t("swipe", { count: products.length })}
             </p>
             <div className="flex gap-2">
               <CarouselPrevious className="static translate-y-0 rounded-none" />

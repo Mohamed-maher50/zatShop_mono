@@ -4,21 +4,31 @@ export { ProfileSummaryCard } from "./components/profile-summary-card";
 export { AddressBook } from "./components/address-book";
 export { useAccount } from "./hooks/use-account";
 export { useAddressBookForm } from "./hooks/use-address-book-form";
-export { AddressFields, ContactFields } from "./components/account-fields";
+export { useProfileForm } from "./hooks/use-profile-form";
+export {
+  AddressFields,
+  ContactFields,
+  ProfileFields,
+} from "./components/account-fields";
 export {
   accountSchema,
+  accountAddressListSchema,
+  accountAddressSchema,
   addressBookEntrySchema,
   addressSchema,
   contactSchema,
   demoOrderSchema,
   demoOrdersSchema,
+  profileSchema,
   savedAddressSchema,
 } from "./schemas/account.schema";
 export type {
   AccountDetails,
+  AccountAddress,
   AddressBookEntry,
   ContactDetails,
   DemoOrder,
+  ProfileInput,
   SavedAddress,
   ShippingAddress,
 } from "./schemas/account.schema";

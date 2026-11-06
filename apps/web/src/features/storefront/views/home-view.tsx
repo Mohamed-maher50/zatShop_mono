@@ -1,4 +1,7 @@
 import { ContentContainer } from "@/components";
+import { listStorefrontCategories } from "@/features/categories/server";
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import {
   CollectionProductsQuery,
   getCollectionProducts,
@@ -7,9 +10,12 @@ import { CategoryMosaic } from "../components/category-mosaic";
 import { CategoryPair } from "../components/category-pair";
 import { CategoryProductSection } from "../components/category-product-section";
 import { CategoryStrip } from "../components/category-strip";
+import { CategoryStripSkeleton } from "../components/category-strip-skeleton";
 import { GiftingFeature } from "../components/gifting-feature";
 import { HomeHero } from "../components/home-hero";
 import { MugsFeature } from "../components/mugs-feature";
+import { OfferEditorial } from "../components/offer-editorial";
+import { OfferSpotlight } from "../components/offer-spotlight";
 import { OurStorySection } from "../components/our-story-section";
 import { StorefrontValues } from "../components/storefront-values";
 import { homeCategorySections, homeProducts } from "../data/home-products";
@@ -18,27 +24,40 @@ import { CollectionSection } from "../server";
 interface HomeViewProps {
   locale: string;
 }
-async function loadCollection(query: CollectionProductsQuery) {
+async function loadCollection(locale: string, query: CollectionProductsQuery) {
   try {
-    return { products: await getCollectionProducts(query), error: false };
+    return {
+      products: await getCollectionProducts({ ...query, locale }),
+      error: false,
+    };
   } catch (error) {
     console.error("Failed to load collection products", error);
     return { products: [], error: true };
   }
 }
 
+async function LoadedCategoryStrip() {
+  const categories = await listStorefrontCategories();
+
+  return <CategoryStrip categories={categories} />;
+}
+
 export async function HomeView({ locale }: HomeViewProps) {
+  const t = await getTranslations("homePage");
   const antique = homeProducts.filter(
     (product) => product.category === "Antique",
   );
   const [featured, decor, popular, mugs, rituals, newArrivals] =
     await Promise.all([
-      loadCollection({ limit: 8 }),
-      loadCollection({ categorySlugs: ["decor"], limit: 8 }),
-      loadCollection({ limit: 6, sort: "-ratingsQuantity" }),
-      loadCollection({ categorySlugs: ["mugs"], limit: 8 }),
-      loadCollection({ categorySlugs: ["self-care", "gifts"], limit: 8 }),
-      loadCollection({ limit: 12, page: 2 }),
+      loadCollection(locale, { limit: 8 }),
+      loadCollection(locale, { categorySlugs: ["decor"], limit: 8 }),
+      loadCollection(locale, { limit: 6, sort: "-ratingsQuantity" }),
+      loadCollection(locale, { categorySlugs: ["mugs"], limit: 8 }),
+      loadCollection(locale, {
+        categorySlugs: ["self-care", "gifts"],
+        limit: 8,
+      }),
+      loadCollection(locale, { limit: 12, page: 2 }),
     ]);
 
   return (
@@ -46,12 +65,18 @@ export async function HomeView({ locale }: HomeViewProps) {
       <HomeHero />
 
       <ContentContainer>
+        <Suspense
+          fallback={<CategoryStripSkeleton loadingLabel={t("strip.loading")} />}
+        >
+          <LoadedCategoryStrip />
+        </Suspense>
+        <OfferEditorial />
         <CategoryMosaic />
         <CollectionSection
           id="featured"
-          eyebrow="The curated edit / 01"
-          title="A few good things. And then some."
-          description="A generous edit of everyday objects, thoughtful details, and new favourites."
+          eyebrow={t("featured.eyebrow")}
+          title={t("featured.title")}
+          description={t("featured.description")}
           products={featured.products}
           error={featured.error}
         />
@@ -59,9 +84,9 @@ export async function HomeView({ locale }: HomeViewProps) {
         <CategoryPair />
         <CollectionSection
           id="decor"
-          eyebrow="Make yourself at home / 02"
-          title="Decor, with a point of view."
-          description="Sculptural ceramics and soft silhouettes. Find your size, your shape, your finishing touch."
+          eyebrow={t("decor.eyebrow")}
+          title={t("decor.title")}
+          description={t("decor.description")}
           products={decor.products}
           error={decor.error}
           variant="rail"
@@ -78,23 +103,23 @@ export async function HomeView({ locale }: HomeViewProps) {
             />
           ))}
 
-        <CategoryStrip locale={locale} />
         <CollectionSection
           id="most-loved"
-          eyebrow="The popular list / 03"
-          title="Small things. Big favourites."
-          description="An at-a-glance edit of the pieces worth a second look."
+          eyebrow={t("mostLoved.eyebrow")}
+          title={t("mostLoved.title")}
+          description={t("mostLoved.description")}
           products={popular.products}
           error={popular.error}
           variant="compact"
         />
 
         <MugsFeature locale={locale} />
+        <OfferSpotlight />
         <CollectionSection
           id="mugs"
-          eyebrow="Pick your daily companion / 04"
-          title="Mugs for every kind of morning."
-          description="From a quick espresso to a slow cup of tea. Explore all sizes and sets."
+          eyebrow={t("mugs.eyebrow")}
+          title={t("mugs.title")}
+          description={t("mugs.description")}
           products={mugs.products}
           error={mugs.error}
           variant="rail"
@@ -103,9 +128,9 @@ export async function HomeView({ locale }: HomeViewProps) {
         <GiftingFeature />
         <CollectionSection
           id="self-care"
-          eyebrow="The feel-good edit / 05"
-          title="Rituals to keep. Gifts to give."
-          description="Explore discovery sets, complete rituals, and beautifully considered gift boxes."
+          eyebrow={t("selfCare.eyebrow")}
+          title={t("selfCare.title")}
+          description={t("selfCare.description")}
           products={rituals.products}
           error={rituals.error}
         />
@@ -114,9 +139,9 @@ export async function HomeView({ locale }: HomeViewProps) {
 
         <CollectionSection
           id="new-arrivals"
-          eyebrow="Keep discovering / 06"
-          title="More for your everyday."
-          description="There’s always another size, another detail, another favourite to discover."
+          eyebrow={t("newArrivals.eyebrow")}
+          title={t("newArrivals.title")}
+          description={t("newArrivals.description")}
           products={newArrivals.products}
           error={newArrivals.error}
         />

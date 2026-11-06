@@ -1,6 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
 import {
   Eyebrow,
   PageBreadcrumb,
@@ -12,6 +9,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { CatalogueResults } from "@/features/products";
 import { cn } from "@/lib/utils";
+import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import type { CategoryCatalogue } from "../types/category.types";
 
 export function CategoryView({

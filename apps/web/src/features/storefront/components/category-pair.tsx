@@ -1,26 +1,26 @@
+import { useTranslations } from "next-intl";
+
 import { categoryScenes } from "../data/home-products";
 import { CategoryPairCard } from "./category-pair-card";
 
 export function CategoryPair() {
+  const t = useTranslations("homePage.pair");
   return (
-    <section
-      aria-label="Discover more collections"
-      className="grid gap-5 py-8 md:grid-cols-2"
-    >
+    <section aria-label={t("label")} className="grid gap-5 py-8 md:grid-cols-2">
       {[
         {
-          title: "A space with soul.",
-          label: "The decor collection",
+          title: t("decor.title"),
+          label: t("decor.label"),
           image: categoryScenes.decor,
           href: "/categories/decor",
-          text: "Layers of texture. A considered corner.",
+          text: t("decor.text"),
         },
         {
-          title: "A story in every detail.",
-          label: "The antique collection",
+          title: t("antique.title"),
+          label: t("antique.label"),
           image: categoryScenes.antique,
           href: "/categories/antique",
-          text: "Old-world character, a fresh perspective.",
+          text: t("antique.text"),
         },
       ].map((item) => (
         <CategoryPairCard key={item.href} {...item} />

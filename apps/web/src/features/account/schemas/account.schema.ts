@@ -13,6 +13,15 @@ export const contactSchema = z.object({
       "Enter a valid phone number (8–20 characters).",
     ),
 });
+export const profileSchema = z.object({
+  name: z.string().trim().min(2).max(200),
+  email: z.string().trim().email().max(160),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[+\d\s()-]{8,20}$/)
+    .or(z.literal("")),
+});
 export const addressSchema = z.object({
   address: z
     .string()
@@ -51,6 +60,15 @@ export const apiAddressSchema = z.object({
     .trim()
     .regex(/^01[0125]\d{8}$/, "Enter a valid Egyptian phone number."),
 });
+export const accountAddressSchema = apiAddressSchema
+  .extend({ _id: objectIdSchema })
+  .transform(({ _id, apartment, isDefault, ...address }) => ({
+    ...address,
+    apartment: apartment ?? "",
+    id: _id,
+    isDefault: isDefault === true,
+  }));
+export const accountAddressListSchema = z.array(accountAddressSchema);
 export const savedAddressSchema = addressSchema.extend({
   id: z.string().min(1).max(80),
   label: z.string().trim().min(1, "Give this address a name.").max(40),
@@ -79,8 +97,10 @@ export const demoOrderSchema = z.object({
 });
 export const demoOrdersSchema = z.array(demoOrderSchema).max(50);
 export type ContactDetails = z.infer<typeof contactSchema>;
+export type ProfileInput = z.infer<typeof profileSchema>;
 export type ShippingAddress = z.infer<typeof addressSchema>;
 export type SavedAddress = z.infer<typeof savedAddressSchema>;
 export type AddressBookEntry = z.infer<typeof apiAddressSchema>;
+export type AccountAddress = z.infer<typeof accountAddressSchema>;
 export type AccountDetails = z.infer<typeof accountSchema>;
 export type DemoOrder = z.infer<typeof demoOrderSchema>;

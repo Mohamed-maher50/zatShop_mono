@@ -19,19 +19,18 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { useTranslations } from "next-intl";
-import {
-  useWatch,
-  type UseFormRegister,
-  type UseFormReturn,
-} from "react-hook-form";
+import { useWatch } from "react-hook-form";
+import type { UseFormRegister, UseFormReturn } from "react-hook-form";
 import type {
   AddressBookEntry,
   ContactDetails,
+  ProfileInput,
   ShippingAddress,
 } from "../schemas/account.schema";
 
@@ -151,6 +150,78 @@ export function ContactFields({ values, errors = {} }: AccountFieldsProps) {
           )}
         </Field>
       ))}
+    </FieldGroup>
+  );
+}
+
+interface ProfileFieldsProps {
+  form: UseFormReturn<ProfileInput>;
+}
+
+export function ProfileFields({ form }: ProfileFieldsProps) {
+  const t = useTranslations("account.fields");
+
+  return (
+    <FieldGroup className="grid gap-5 sm:grid-cols-2">
+      <FormField
+        control={form.control}
+        name="name"
+        render={({ field, fieldState }) => (
+          <Field
+            className="text-xs sm:col-span-2"
+            data-invalid={fieldState.invalid}
+          >
+            <FormItem>
+              <FormLabel>{t("fullName")}</FormLabel>
+              <FormControl>
+                <Input {...field} autoComplete="name" maxLength={200} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </Field>
+        )}
+      />
+      <FormField
+        control={form.control}
+        name="email"
+        render={({ field, fieldState }) => (
+          <Field className="text-xs" data-invalid={fieldState.invalid}>
+            <FormItem>
+              <FormLabel>{t("emailAddress")}</FormLabel>
+              <FormControl>
+                <Input
+                  {...field}
+                  type="email"
+                  autoComplete="email"
+                  maxLength={160}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </Field>
+        )}
+      />
+      <FormField
+        control={form.control}
+        name="phone"
+        render={({ field, fieldState }) => (
+          <Field className="text-xs" data-invalid={fieldState.invalid}>
+            <FormItem>
+              <FormLabel>{t("phoneNumber")}</FormLabel>
+              <FormControl>
+                <Input
+                  {...field}
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  maxLength={20}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </Field>
+        )}
+      />
     </FieldGroup>
   );
 }
@@ -396,11 +467,13 @@ export function AddressBookFields({ form }: AddressBookFieldsProps) {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {governorates.data?.data?.map((item) => (
-                    <SelectItem key={item._id} value={item._id}>
-                      {item.name}
-                    </SelectItem>
-                  ))}
+                  <SelectGroup>
+                    {governorates.data?.data?.map((item) => (
+                      <SelectItem key={item._id} value={item._id}>
+                        {item.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -430,11 +503,13 @@ export function AddressBookFields({ form }: AddressBookFieldsProps) {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {cities.data?.data?.map((item) => (
-                    <SelectItem key={item._id} value={item._id}>
-                      {item.name}
-                    </SelectItem>
-                  ))}
+                  <SelectGroup>
+                    {cities.data?.data?.map((item) => (
+                      <SelectItem key={item._id} value={item._id}>
+                        {item.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
                 </SelectContent>
               </Select>
               {!governorateId && (

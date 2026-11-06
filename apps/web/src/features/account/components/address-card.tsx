@@ -2,32 +2,47 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useTranslations } from "next-intl";
 
-import type { SavedAddress } from "../schemas/account.schema";
+import type { AccountAddress } from "../schemas/account.schema";
 
 interface AddressCardProps {
-  address: SavedAddress;
-  isDefault: boolean;
+  address: AccountAddress;
+  cityName: string;
+  governorateName: string;
+  pending: boolean;
   onEdit: (id: string) => void;
   onMakeDefault: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
 export function AddressCard({
   address,
-  isDefault,
+  cityName,
+  governorateName,
+  pending,
   onEdit,
   onMakeDefault,
+  onDelete,
 }: AddressCardProps) {
   const t = useTranslations("account.addressCard");
 
   return (
     <div className="flex min-w-0 flex-col border p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="break-words text-sm font-medium">
-          {address.fullName || address.label}
-        </h3>
-        {isDefault && (
+        <h3 className="break-words text-sm font-medium">{address.fullName}</h3>
+        {address.isDefault && (
           <Badge variant="secondary" className="rounded-none text-[9px]">
             {t("default")}
           </Badge>
@@ -37,8 +52,7 @@ export function AddressCard({
         {address.address}
         {address.apartment && `, ${address.apartment}`}
         <br />
-        {address.city}, {address.governorate}
-        {address.postalCode && `, ${address.postalCode}`}
+        {cityName}, {governorateName}
         <br />
         {t("country")}
         {address.phone && (
@@ -53,20 +67,48 @@ export function AddressCard({
           type="button"
           variant="link"
           className="h-auto px-0 text-xs"
+          disabled={pending}
           onClick={() => onEdit(address.id)}
         >
           {t("edit")}
         </Button>
-        {!isDefault && (
+        {!address.isDefault && (
           <Button
             type="button"
             variant="link"
             className="h-auto px-0 text-xs"
+            disabled={pending}
             onClick={() => onMakeDefault(address.id)}
           >
             {t("makeDefault")}
           </Button>
         )}
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              type="button"
+              variant="link"
+              className="h-auto px-0 text-xs"
+              disabled={pending}
+            >
+              {t("delete")}
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("deleteDescription", { name: address.fullName })}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+              <AlertDialogAction onClick={() => onDelete(address.id)}>
+                {t("confirmDelete")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </div>
   );
