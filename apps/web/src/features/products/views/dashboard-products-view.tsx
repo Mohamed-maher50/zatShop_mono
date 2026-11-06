@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 
 import { DataTable } from "@/components";
 import { Button } from "@/components/ui";
@@ -55,7 +55,7 @@ export function DashboardProductsView() {
     <TablePageLayout
       actions={
         <Button asChild>
-          <Link href={`/${locale}/dashboard/products/new`}>
+          <Link href="/dashboard/products/new">
             {t("form.trigger")}
           </Link>
         </Button>

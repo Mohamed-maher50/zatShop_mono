@@ -12,7 +12,7 @@ import {
   ShoppingBag,
   Truck,
 } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import {
   Eyebrow,
   PageBreadcrumb,
@@ -38,7 +38,7 @@ import type { CheckoutInput } from "../schemas/checkout.schema";
 import { getCheckoutTotals } from "../shared/checkout-totals";
 import type { DeliveryMethod } from "../shared/checkout-totals";
 
-export function CheckoutView({ locale }: { locale: string }) {
+export function CheckoutView() {
   const cart = useCart();
   const account = useAccount();
   const [step, setStep] = useState<"details" | "review">("details");
@@ -114,7 +114,7 @@ export function CheckoutView({ locale }: { locale: string }) {
     <PageContainer className="min-h-[65vh] pb-20">
       <PageBreadcrumb
         label="Breadcrumb"
-        items={[{ label: "Home", href: `/${locale}` }, { label: "Checkout" }]}
+        items={[{ label: "Home", href: "/" }, { label: "Checkout" }]}
       />
       <PageHeader className="block pb-9 sm:pb-9">
         <Eyebrow>A few good things, almost yours</Eyebrow>
@@ -193,7 +193,7 @@ export function CheckoutView({ locale }: { locale: string }) {
           </div>
           <div className="flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild className="h-11 rounded-none text-xs">
-              <Link href={`/${locale}/profile?tab=orders`}>
+              <Link href="/profile?tab=orders">
                 View demo orders <ArrowRight className="size-4" />
               </Link>
             </Button>
@@ -202,7 +202,7 @@ export function CheckoutView({ locale }: { locale: string }) {
               variant="outline"
               className="h-11 rounded-none text-xs"
             >
-              <Link href={`/${locale}/search`}>Keep exploring</Link>
+              <Link href="/search">Keep exploring</Link>
             </Button>
           </div>
         </section>
@@ -218,7 +218,7 @@ export function CheckoutView({ locale }: { locale: string }) {
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Button asChild className="h-11 rounded-none px-6 text-xs">
-              <Link href={`/${locale}/search`}>
+              <Link href="/search">
                 Shop the collection <ArrowRight className="size-4" />
               </Link>
             </Button>
@@ -227,7 +227,7 @@ export function CheckoutView({ locale }: { locale: string }) {
               variant="outline"
               className="h-11 rounded-none text-xs"
             >
-              <Link href={`/${locale}/favorites`}>Your favorites</Link>
+              <Link href="/favorites">Your favorites</Link>
             </Button>
           </div>
         </section>
@@ -285,7 +285,7 @@ export function CheckoutView({ locale }: { locale: string }) {
                         </label>
                       </RadioGroup>
                       <Link
-                        href={`/${locale}/profile?tab=address`}
+                        href="/profile?tab=address"
                         className="mt-4 inline-block text-xs underline underline-offset-4"
                       >
                         Manage saved addresses

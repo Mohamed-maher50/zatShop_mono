@@ -11,10 +11,8 @@ import { CatalogueResults } from "../components/catalogue-results";
 import type { CatalogueResult } from "../types/catalogue.types";
 
 export function SearchView({
-  locale,
   result,
 }: {
-  locale: string;
   result: CatalogueResult;
 }) {
   const t = useTranslations("searchPage");
@@ -23,7 +21,7 @@ export function SearchView({
       <PageBreadcrumb
         label={t("breadcrumb")}
         items={[
-          { label: t("home"), href: `/${locale}` },
+          { label: t("home"), href: "/" },
           { label: t("search") },
         ]}
       />
@@ -38,7 +36,7 @@ export function SearchView({
           {t("description")}
         </PageDescription>
       </PageHeader>
-      <CatalogueResults result={result} basePath={`/${locale}/search`} />
+      <CatalogueResults result={result} basePath="/search" />
     </PageContainer>
   );
 }

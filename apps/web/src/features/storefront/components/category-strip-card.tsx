@@ -6,7 +6,6 @@ import { Link } from "@/lib/navigation";
 
 interface CategoryStripCardProps {
   category: Category;
-  locale: string;
   name: string;
 }
 

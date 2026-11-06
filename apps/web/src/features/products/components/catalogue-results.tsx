@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, Search } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Form from "next/form";
-import Link from "next/link";
+import { getPathname, Link } from "@/lib/navigation";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,7 @@ interface CatalogueResultsProps {
 }
 
 export function CatalogueResults({ result, basePath }: CatalogueResultsProps) {
+  const locale = useLocale();
   const t = useTranslations("catalogue");
   const { filters, scope, total, page, totalPages, pageSize, products } =
     result;
@@ -55,7 +56,7 @@ export function CatalogueResults({ result, basePath }: CatalogueResultsProps) {
       <div key={`${basePath}/${JSON.stringify(filters)}`}>
         <div className="mb-9 border-y py-6">
           <div className="flex gap-3">
-            <Form action={basePath} className="flex min-w-0 flex-1 gap-3">
+            <Form action={getPathname({ href: basePath, locale })} className="flex min-w-0 flex-1 gap-3">
               {preservedSearchFilters.map(([name, value]) => (
                 <input key={name} type="hidden" name={name} value={value} />
               ))}

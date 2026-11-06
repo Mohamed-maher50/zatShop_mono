@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/lib/navigation";
+import { useTranslations } from "next-intl";
 import { apiQuery } from "@/lib";
 import {
   Button, Card, CardContent, CardHeader, CardTitle, Checkbox,
@@ -13,7 +13,6 @@ import { PageContainer, PageHeader, PageTitle, Paragraph } from "@/components";
 import { useDashboardProductForm } from "../hooks/use-dashboard-product-form";
 
 export function DashboardProductEditorView({ productId }: { productId?: string }) {
-  const locale = useLocale();
   const t = useTranslations("products.form");
   const productQuery = apiQuery.useQuery("get", "/products/{id}", {
     params: { path: { id: productId ?? "" } },
@@ -136,7 +135,7 @@ export function DashboardProductEditorView({ productId }: { productId?: string }
           </Card>
           <div className="flex flex-wrap justify-end gap-3">
             <Button variant="outline" type="button" asChild>
-              <Link href={`/${locale}/dashboard/products`}>{t("cancel")}</Link>
+              <Link href="/dashboard/products">{t("cancel")}</Link>
             </Button>
             <Button type="submit" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting ? t("submitting") : productId ? t("save") : t("submit")}

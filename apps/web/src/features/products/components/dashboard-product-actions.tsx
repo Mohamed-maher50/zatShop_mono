@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -18,7 +18,6 @@ type Product = components["schemas"]["Product"];
 
 export function DashboardProductActions({ product }: { product: Product }) {
   const t = useTranslations("products.form");
-  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
   const deletion = apiQuery.useMutation("delete", "/products/{id}");
@@ -35,7 +34,7 @@ export function DashboardProductActions({ product }: { product: Product }) {
   return (
     <div className="flex items-center gap-1">
       {product._id && <Button type="button" size="sm" variant="ghost" asChild>
-        <Link href={`/${locale}/dashboard/products/${product._id}/edit`} aria-label={t("edit")}>
+        <Link href={`/dashboard/products/${product._id}/edit`} aria-label={t("edit")}>
           <Pencil aria-hidden="true" />
         </Link>
       </Button>}

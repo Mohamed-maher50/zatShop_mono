@@ -11,18 +11,16 @@ import { CatalogueResults } from "@/features/products";
 import { cn } from "@/lib/utils";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import type { CategoryCatalogue } from "../types/category.types";
 
 export function CategoryView({
-  locale,
   catalogue,
 }: {
-  locale: string;
   catalogue: CategoryCatalogue;
 }) {
   const { category, subcategory, listing } = catalogue;
-  const categoryPath = `/${locale}/categories/${category.slug}`;
+  const categoryPath = `/categories/${category.slug}`;
   const basePath = subcategory
     ? `${categoryPath}/${subcategory.slug}`
     : categoryPath;
@@ -31,8 +29,8 @@ export function CategoryView({
       <PageBreadcrumb
         label="Breadcrumb"
         items={[
-          { label: "Home", href: `/${locale}` },
-          { label: "Categories", href: `/${locale}/categories` },
+          { label: "Home", href: "/" },
+          { label: "Categories", href: "/categories" },
           ...(subcategory
             ? [
                 { label: category.name, href: categoryPath },
@@ -79,7 +77,7 @@ export function CategoryView({
             {subcategory ? "Explore this collection" : "Shop by subcategory"}
           </SectionTitle>
           <Link
-            href={`/${locale}/categories`}
+            href="/categories"
             className="text-[10px] underline underline-offset-4"
           >
             All categories

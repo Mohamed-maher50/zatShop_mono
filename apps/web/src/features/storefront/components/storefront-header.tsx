@@ -1,7 +1,7 @@
 import { Search, UserRound } from "lucide-react";
 import Form from "next/form";
-import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getPathname, Link } from "@/lib/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ContentContainer } from "@/components";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,8 +9,9 @@ import { CartButton } from "@/features/cart";
 import { FavoritesButton } from "@/features/favorites";
 import { StorefrontLogout } from "./storefront-logout";
 
-export async function StorefrontHeader({ locale }: { locale: string }) {
+export async function StorefrontHeader() {
   const t = await getTranslations("storefront");
+  const locale = await getLocale();
   const alternateLocale = locale === "ar" ? "en" : "ar";
 
   return (
@@ -25,7 +26,7 @@ export async function StorefrontHeader({ locale }: { locale: string }) {
         {t("announcement")}
         <span className="hidden opacity-40 sm:inline">/</span>
         <Link
-          href={`/${locale}/categories`}
+          href="/categories"
           className="hidden underline underline-offset-4 sm:inline"
         >
           {t("discoverCollections")}
@@ -34,7 +35,7 @@ export async function StorefrontHeader({ locale }: { locale: string }) {
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur-md">
         <ContentContainer className="flex h-20 items-center justify-between gap-5">
           <Link
-            href={`/${locale}`}
+            href="/"
             aria-label={t("homeAriaLabel")}
             className="text-4xl font-semibold tracking-[-0.1em]"
           >
@@ -45,25 +46,25 @@ export async function StorefrontHeader({ locale }: { locale: string }) {
             className="hidden items-center gap-6 text-xs md:flex"
           >
             <Link
-              href={`/${locale}/products`}
+              href="/products"
               className="hover:text-muted-foreground"
             >
               {t("shopAll")}
             </Link>
             <Link
-              href={`/${locale}/categories`}
+              href="/categories"
               className="hover:text-muted-foreground"
             >
               {t("categories")}
             </Link>
             <Link
-              href={`/${locale}/#new-arrivals`}
+              href="/#new-arrivals"
               className="hover:text-muted-foreground"
             >
               {t("newArrivals")}
             </Link>
             <Link
-              href={`/${locale}/about`}
+              href="/about"
               className="hover:text-muted-foreground"
             >
               {t("ourStory")}
@@ -72,7 +73,7 @@ export async function StorefrontHeader({ locale }: { locale: string }) {
           <div className="flex items-center gap-3 lg:gap-5">
             <Form
               role="search"
-              action={`/${locale}/search`}
+              action={getPathname({ href: "/search", locale })}
               className="hidden items-center border-b lg:flex"
             >
               <label htmlFor="site-search" className="sr-only">
@@ -101,20 +102,20 @@ export async function StorefrontHeader({ locale }: { locale: string }) {
               asChild
               className="lg:hidden"
             >
-              <Link href={`/${locale}/search`} aria-label={t("searchProducts")}>
+              <Link href="/search" aria-label={t("searchProducts")}>
                 <Search className="size-4" />
               </Link>
             </Button>
             <Button asChild size="sm" variant="ghost">
-              <Link href={`/${alternateLocale}`}>{t("language")}</Link>
+              <Link href="/" locale={alternateLocale}>{t("language")}</Link>
             </Button>
-            <FavoritesButton locale={locale} />
+            <FavoritesButton />
             <Button asChild variant="ghost" size="icon-sm">
-              <Link href={`/${locale}/profile`} aria-label={t("yourProfile")}>
+              <Link href="/profile" aria-label={t("yourProfile")}>
                 <UserRound className="size-4" />
               </Link>
             </Button>
-            <StorefrontLogout locale={locale} />
+            <StorefrontLogout />
             <CartButton />
           </div>
         </ContentContainer>
@@ -122,10 +123,10 @@ export async function StorefrontHeader({ locale }: { locale: string }) {
           aria-label={t("mobileNavigation")}
           className="flex items-center justify-center gap-6 border-t px-4 py-3 text-[10px] md:hidden"
         >
-          <Link href={`/${locale}/products`}>{t("shopAll")}</Link>
-          <Link href={`/${locale}/categories`}>{t("categories")}</Link>
-          <Link href={`/${locale}/#new-arrivals`}>{t("newArrivals")}</Link>
-          <Link href={`/${locale}/about`}>{t("ourStory")}</Link>
+          <Link href="/products">{t("shopAll")}</Link>
+          <Link href="/categories">{t("categories")}</Link>
+          <Link href="/#new-arrivals">{t("newArrivals")}</Link>
+          <Link href="/about">{t("ourStory")}</Link>
         </nav>
       </header>
     </>

@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 
+import { Link } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 
 interface CategoryFeatureCardProps {
@@ -48,9 +49,9 @@ export function CategoryFeatureCard({
           variant="link"
           className="mt-6 h-auto gap-2 px-0 text-xs text-primary-foreground"
         >
-          <a href={href}>
+          <Link href={href}>
             {linkLabel} <ArrowUpRight className="size-4" />
-          </a>
+          </Link>
         </Button>
       </div>
     </div>

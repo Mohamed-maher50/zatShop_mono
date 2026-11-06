@@ -1,6 +1,6 @@
 import type React from "react";
 import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
+import { redirect } from "@/lib/navigation";
 
 import { authOptions } from "@/features/auth/server";
 import { DashboardShell } from "@/features/dashboard";
@@ -16,9 +16,9 @@ export default async function DashboardLayout({
     params,
     getServerSession(authOptions),
   ]);
-  if (!session?.user) redirect(`/${locale}/auth/login`);
+  if (!session?.user) return redirect({ href: "/auth/login", locale });
   if (session.user.role !== "admin" && session.user.role !== "manager") {
-    redirect(`/${locale}`);
+    redirect({ href: "/", locale });
   }
 
   return <DashboardShell>{children}</DashboardShell>;

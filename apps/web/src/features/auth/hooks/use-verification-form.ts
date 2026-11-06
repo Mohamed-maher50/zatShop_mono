@@ -30,7 +30,7 @@ export function useVerificationForm() {
 
   useEffect(() => {
     if (!parsedEmail.success)
-      router.replace(`/${AUTH_LINKS_ENUM.FORGOT_PASSWORD_PAGE}`);
+      router.replace(AUTH_LINKS_ENUM.FORGOT_PASSWORD_PAGE);
   }, [parsedEmail.success, router]);
 
   async function submit(values: VerificationFormValues) {
@@ -49,7 +49,7 @@ export function useVerificationForm() {
       resetCodeSession.save(parsedEmail.data.email, values.resetCode);
       toast.success(t("codeVerified"));
       router.push(
-        `/${AUTH_LINKS_ENUM.NEW_PASSWORD_PAGE}?email=${encodeURIComponent(parsedEmail.data.email)}`,
+        `${AUTH_LINKS_ENUM.NEW_PASSWORD_PAGE}?email=${encodeURIComponent(parsedEmail.data.email)}`,
       );
     } catch {
       toast.error(t("requestFailed"));

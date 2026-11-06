@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -8,10 +8,10 @@ import type { DemoOrder } from "../schemas/account.schema";
 
 interface DemoOrderCardProps {
   order: DemoOrder;
-  locale: string;
 }
 
-export function DemoOrderCard({ order, locale }: DemoOrderCardProps) {
+export function DemoOrderCard({ order }: DemoOrderCardProps) {
+  const locale = useLocale();
   const t = useTranslations("account.orders");
   const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
   const numberLocale = locale === "ar" ? "ar-EG" : "en-US";

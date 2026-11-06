@@ -2,8 +2,8 @@
 
 import { SlidersHorizontal } from "lucide-react";
 import Form from "next/form";
-import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { getPathname, Link } from "@/lib/navigation";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,6 +36,7 @@ export function CatalogueFilterSheet({
   basePath,
   result,
 }: CatalogueFilterSheetProps) {
+  const locale = useLocale();
   const t = useTranslations("catalogue");
   const { filters, scope } = result;
   const activeFilterCount = [
@@ -79,7 +80,7 @@ export function CatalogueFilterSheet({
           </SheetDescription>
         </SheetHeader>
 
-        <Form action={basePath} className="flex min-h-0 flex-1 flex-col">
+        <Form action={getPathname({ href: basePath, locale })} className="flex min-h-0 flex-1 flex-col">
           {filters.q && <input type="hidden" name="q" value={filters.q} />}
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">

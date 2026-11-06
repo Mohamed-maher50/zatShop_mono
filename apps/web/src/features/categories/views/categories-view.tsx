@@ -11,17 +11,15 @@ import type { CategorySummary } from "../types/category.types";
 import { CatalogCategoryCard } from "../components/catalog-category-card";
 
 export function CategoriesView({
-  locale,
   categories,
 }: {
-  locale: string;
   categories: CategorySummary[];
 }) {
   return (
     <PageContainer className="pb-20">
       <PageBreadcrumb
         label="Breadcrumb"
-        items={[{ label: "Home", href: `/${locale}` }, { label: "Categories" }]}
+        items={[{ label: "Home", href: "/" }, { label: "Categories" }]}
       />
       <PageHeader>
         <div>
@@ -47,7 +45,6 @@ export function CategoriesView({
             key={category.slug}
             category={category}
             index={index}
-            locale={locale}
           />
         ))}
       </div>

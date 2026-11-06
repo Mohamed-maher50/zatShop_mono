@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/lib/navigation";
+import { useTranslations } from "next-intl";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,7 +27,6 @@ export function useCart(): ShoppingContextValue {
 
 export function CartButton() {
   const cart = useCart();
-  const locale = useLocale();
   const t = useTranslations("cart");
   const items = cart?.items ?? [];
   const count = items.reduce((total, item) => total + item.quantity, 0);
@@ -85,7 +84,7 @@ export function CartButton() {
             </div>
             <SheetClose asChild>
               <Button asChild className="h-11 w-full rounded-none">
-                <Link href={`/${locale}/checkout`}>
+                <Link href="/checkout">
                   {t("continueToCheckout")} <ArrowRight className="size-4" />
                 </Link>
               </Button>

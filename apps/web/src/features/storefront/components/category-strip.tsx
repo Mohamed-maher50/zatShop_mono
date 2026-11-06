@@ -52,7 +52,6 @@ export async function CategoryStrip({
               >
                 <CategoryStripCard
                   category={category}
-                  locale={locale}
                   name={category.name}
                 />
               </CarouselItem>

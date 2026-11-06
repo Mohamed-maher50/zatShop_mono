@@ -2,7 +2,7 @@
 
 import type { HTMLAttributes } from "react";
 
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,14 +15,13 @@ import {
 } from "@/components/ui/form";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { Spinner } from "@/components/ui/spinner";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { AuthFormShell } from "../auth-form-shell";
 import { useSignupForm } from "../../hooks/use-signup-form";
 
 type SignupFormProps = HTMLAttributes<HTMLDivElement>;
 
 export function SignupForm({ className, ...props }: SignupFormProps) {
-  const locale = useLocale();
   const t = useTranslations("auth");
   const { form, onSubmit } = useSignupForm();
 
@@ -164,7 +163,7 @@ export function SignupForm({ className, ...props }: SignupFormProps) {
       <div className="text-center text-sm">
         {t("signUp.haveAccount")}
         <Link
-          href={`/${locale}${AUTH_LINKS_ENUM.SIGNIN_PAGE}`}
+          href={AUTH_LINKS_ENUM.SIGNIN_PAGE}
           className="underline mx-2 underline-offset-4"
         >
           {t("signUp.signIn")}

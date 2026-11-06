@@ -38,12 +38,12 @@ export function useResetPasswordForm() {
   useEffect(() => {
     if (resetCode === undefined) return;
     if (!validEmail) {
-      router.replace(`/${AUTH_LINKS_ENUM.FORGOT_PASSWORD_PAGE}`);
+      router.replace(AUTH_LINKS_ENUM.FORGOT_PASSWORD_PAGE);
       return;
     }
     if (!resetCode) {
       router.replace(
-        `/${AUTH_LINKS_ENUM.FORGOT_VERIFICATION_PAGE}?email=${encodeURIComponent(validEmail)}`,
+        `${AUTH_LINKS_ENUM.FORGOT_VERIFICATION_PAGE}?email=${encodeURIComponent(validEmail)}`,
       );
     }
   }, [resetCode, router, validEmail]);
@@ -67,7 +67,7 @@ export function useResetPasswordForm() {
       }
       resetCodeSession.clear();
       toast.success(t("passwordReset"));
-      router.replace(`/${AUTH_LINKS_ENUM.SIGNIN_PAGE}`);
+      router.replace(AUTH_LINKS_ENUM.SIGNIN_PAGE);
     } catch {
       toast.error(t("requestFailed"));
     }

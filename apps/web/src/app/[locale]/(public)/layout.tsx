@@ -33,9 +33,9 @@ export default async function RootLayout({
       className="min-h-screen bg-background antialiased"
     >
       <AuthSessionProvider>
-        <StorefrontHeader locale={locale} />
+        <StorefrontHeader />
         <NuqsAdapter>{children}</NuqsAdapter>
-        <StorefrontFooter locale={locale} />
+        <StorefrontFooter />
         <AppToaster />
       </AuthSessionProvider>
     </div>

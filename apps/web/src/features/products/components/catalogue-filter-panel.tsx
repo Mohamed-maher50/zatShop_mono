@@ -2,8 +2,8 @@
 
 import { SlidersHorizontal, Sparkles } from "lucide-react";
 import Form from "next/form";
-import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { getPathname, Link } from "@/lib/navigation";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +27,7 @@ export function CatalogueFilterPanel({
   basePath,
   result,
 }: CatalogueFilterPanelProps) {
+  const locale = useLocale();
   const t = useTranslations("catalogue");
   const { filters, scope } = result;
   const activeFilterCount = [
@@ -68,7 +69,7 @@ export function CatalogueFilterPanel({
         </p>
       </div>
 
-      <Form action={basePath} className="space-y-5 p-4 sm:p-5">
+      <Form action={getPathname({ href: basePath, locale })} className="space-y-5 p-4 sm:p-5">
         {filters.q && <input type="hidden" name="q" value={filters.q} />}
 
         {(!scope.category || !scope.subcategory) && (

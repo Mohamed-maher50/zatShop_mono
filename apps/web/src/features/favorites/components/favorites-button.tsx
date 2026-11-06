@@ -1,16 +1,16 @@
 "use client";
 
 import { Heart } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { useShopping } from "@/features/shopping";
 
-export function FavoritesButton({ locale }: { locale: string }) {
+export function FavoritesButton() {
   const { favorites } = useShopping();
   return (
     <Button asChild variant="ghost" size="icon-sm" className="relative">
       <Link
-        href={`/${locale}/favorites`}
+        href="/favorites"
         aria-label={`Favorites, ${favorites.length} saved products`}
       >
         <Heart className="size-4" />

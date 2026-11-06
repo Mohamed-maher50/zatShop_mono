@@ -2,16 +2,17 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signIn } from "next-auth/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { useRouter } from "@/lib/navigation";
+import { getPathname, useRouter } from "@/lib/navigation";
 import type { LoginFormValues } from "@repo/zod";
 import { loginSchema } from "@repo/zod";
 
 export function useCredentialsForm(destination: "shop" | "dashboard") {
   const router = useRouter();
+  const locale = useLocale();
   const t = useTranslations("auth");
   // const [googleAvailable] = useState(false);
   const form = useForm<LoginFormValues>({
@@ -31,7 +32,7 @@ export function useCredentialsForm(destination: "shop" | "dashboard") {
       const result = await signIn("credentials", {
         email: values.email,
         password: values.password,
-        callbackUrl: destinationPath,
+        callbackUrl: getPathname({ href: destinationPath, locale }),
         redirect: false,
       });
       if (!result?.ok || result.error) {
@@ -48,7 +49,7 @@ export function useCredentialsForm(destination: "shop" | "dashboard") {
 
   async function signInWithGoogle() {
     try {
-      await signIn("google", { callbackUrl: `/` });
+      await signIn("google", { callbackUrl: getPathname({ href: "/", locale }) });
     } catch {
       toast.error(t("requestFailed"));
     }

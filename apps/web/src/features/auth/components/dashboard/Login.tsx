@@ -10,8 +10,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
-import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/lib/navigation";
 import type { HTMLAttributes } from "react";
 import { useCredentialsForm } from "../../hooks/use-credentials-form";
 import { AuthFormShell } from "../auth-form-shell";
@@ -21,7 +21,6 @@ export function LoginPage({
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   const t = useTranslations("common.login");
-  const locale = useLocale();
   const { form, onSubmit } = useCredentialsForm("dashboard");
 
   return (
@@ -61,7 +60,7 @@ export function LoginPage({
                 <div className="flex items-center">
                   <Label htmlFor="password">{t("password")}</Label>
                   <Link
-                    href={`/${locale}${AUTH_LINKS_ENUM.FORGOT_PASSWORD_PAGE}`}
+                    href={AUTH_LINKS_ENUM.FORGOT_PASSWORD_PAGE}
                     className="ml-auto mx-1.5 text-sm underline-offset-2 hover:underline"
                   >
                     {t("forgetPassword")}
@@ -93,7 +92,7 @@ export function LoginPage({
       <div className="text-center text-sm">
         {t("newAccountLabel")}
         <Link
-          href={`/${locale}${AUTH_LINKS_ENUM.SIGNUP_PAGE}`}
+          href={AUTH_LINKS_ENUM.SIGNUP_PAGE}
           className="underline mx-2 underline-offset-4"
         >
           {t("signUp")}

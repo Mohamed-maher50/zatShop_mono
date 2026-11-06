@@ -3,8 +3,8 @@
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/lib/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { apiQuery } from "@/lib";
@@ -31,7 +31,6 @@ function formValues(product?: Product): DashboardProductInput {
 
 export function useDashboardProductForm(product?: Product) {
   const t = useTranslations("products.form");
-  const locale = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
   const categories = apiQuery.useQuery("get", "/categories", { params: { query: { page: 1, limit: 100 } } });
@@ -84,7 +83,7 @@ export function useDashboardProductForm(product?: Product) {
       });
     }
     await queryClient.invalidateQueries({ queryKey: ["get", "/products"] });
-    router.push(`/${locale}/dashboard/products`);
+    router.push("/dashboard/products");
   }
 
   async function onSubmit(values: DashboardProductInput) {

@@ -1,9 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import { useTranslations } from "next-intl";
 import { ContentContainer, Paragraph } from "@/components";
 
-export function StorefrontFooter({ locale }: { locale: string }) {
+export function StorefrontFooter() {
   const t = useTranslations("footer");
   return (
     <footer className="bg-primary text-primary-foreground">
@@ -11,7 +11,7 @@ export function StorefrontFooter({ locale }: { locale: string }) {
         <div className="grid gap-10 pb-12 sm:grid-cols-[2fr_1fr_1fr] lg:gap-24">
           <div>
             <Link
-              href={`/${locale}`}
+              href="/"
               className="text-5xl font-semibold tracking-[-0.1em]"
               aria-label={t("homeLabel")}
             >
@@ -29,40 +29,40 @@ export function StorefrontFooter({ locale }: { locale: string }) {
             </h2>
             <div className="flex flex-col items-start gap-3 text-xs">
               <Link
-                href={`/${locale}/categories/decor`}
+                href="/categories/decor"
                 className="hover:underline"
               >
                 {t("decor")}
               </Link>
               <Link
-                href={`/${locale}/categories/antique`}
+                href="/categories/antique"
                 className="hover:underline"
               >
                 {t("antique")}
               </Link>
               <Link
-                href={`/${locale}/categories/mugs`}
+                href="/categories/mugs"
                 className="hover:underline"
               >
                 {t("mugs")}
               </Link>
-              <Link href={`/${locale}/products`} className="hover:underline">
+              <Link href="/products" className="hover:underline">
                 {t("collection")}
               </Link>
               <Link
-                href={`/${locale}/products?sort=rating`}
+                href="/products?sort=rating"
                 className="hover:underline"
               >
                 {t("mostLoved")}
               </Link>
               <Link
-                href={`/${locale}/#new-arrivals`}
+                href="/#new-arrivals"
                 className="hover:underline"
               >
                 {t("newArrivals")}
               </Link>
               <Link
-                href={`/${locale}/categories/gifts`}
+                href="/categories/gifts"
                 className="hover:underline"
               >
                 {t("thoughtfulGifts")}
@@ -74,19 +74,19 @@ export function StorefrontFooter({ locale }: { locale: string }) {
               {t("closer")}
             </h2>
             <div className="flex flex-col items-start gap-3 text-xs">
-              <Link href={`/${locale}/about`} className="hover:underline">
+              <Link href="/about" className="hover:underline">
                 {t("ourStory")}
               </Link>
-              <Link href={`/${locale}/contact`} className="hover:underline">
+              <Link href="/contact" className="hover:underline">
                 {t("contact")}
               </Link>
-              <Link href={`/${locale}/profile`} className="hover:underline">
+              <Link href="/profile" className="hover:underline">
                 {t("profile")}
               </Link>
-              <Link href={`/${locale}/favorites`} className="hover:underline">
+              <Link href="/favorites" className="hover:underline">
                 {t("favorites")}
               </Link>
-              <Link href={`/${locale}/checkout`} className="hover:underline">
+              <Link href="/checkout" className="hover:underline">
                 {t("checkout")}
               </Link>
               <a

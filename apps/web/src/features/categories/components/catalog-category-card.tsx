@@ -9,7 +9,6 @@ import type { CategorySummary } from "../types/category.types";
 interface CatalogCategoryCardProps {
   category: CategorySummary;
   index: number;
-  locale: string;
 }
 
 export function CatalogCategoryCard({

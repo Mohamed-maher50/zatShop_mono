@@ -4,8 +4,8 @@ import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
-import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/lib/navigation";
 import type React from "react";
 import { useForgotPasswordForm } from "../../hooks/use-forgot-password-form";
 import { AuthFormShell } from "../auth-form-shell";
@@ -16,7 +16,6 @@ export function ForgotPasswordForm({
   className,
   ...props
 }: ForgotPasswordFormProps) {
-  const locale = useLocale();
   const t = useTranslations("auth");
   const { form, onSubmit } = useForgotPasswordForm();
 
@@ -65,7 +64,7 @@ export function ForgotPasswordForm({
       <div className="text-center text-sm">
         {t("forgotPassword.rememberPassword")}
         <Link
-          href={`/${locale}${AUTH_LINKS_ENUM.SIGNIN_PAGE}`}
+          href={AUTH_LINKS_ENUM.SIGNIN_PAGE}
           className="underline mx-2 underline-offset-4"
         >
           {t("forgotPassword.signIn")}

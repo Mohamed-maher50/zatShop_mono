@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { ArrowUpRight, Heart, MapPin, Package, UserRound } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import {
   Eyebrow,
   PageBreadcrumb,
@@ -25,10 +25,8 @@ import { useAccount } from "../hooks/use-account";
 import { useProfileForm } from "../hooks/use-profile-form";
 
 export function ProfileView({
-  locale,
   initialTab = "details",
 }: {
-  locale: string;
   initialTab?: "details" | "address" | "orders";
 }) {
   const t = useTranslations("account.profile");
@@ -47,7 +45,7 @@ export function ProfileView({
       <PageBreadcrumb
         label={t("breadcrumb")}
         items={[
-          { label: t("home"), href: `/${locale}` },
+          { label: t("home"), href: "/" },
           { label: t("title") },
         ]}
       />
@@ -86,7 +84,7 @@ export function ProfileView({
             />
             <div className="space-y-3 border p-5">
               <Link
-                href={`/${locale}/favorites`}
+                href="/favorites"
                 className="flex items-center gap-3 text-xs"
               >
                 <Heart className="size-4" />
@@ -96,7 +94,7 @@ export function ProfileView({
                 </span>
               </Link>
               <Link
-                href={`/${locale}/checkout`}
+                href="/checkout"
                 className="flex items-center gap-3 border-t pt-3 text-xs"
               >
                 <Package className="size-4" />
@@ -109,7 +107,7 @@ export function ProfileView({
               variant="link"
               className="h-auto gap-2 px-0 text-xs"
             >
-              <Link href={`/${locale}/search`}>
+              <Link href="/search">
                 {t("backToCollection")} <ArrowUpRight className="size-3.5" />
               </Link>
             </Button>
@@ -192,7 +190,7 @@ export function ProfileView({
                     variant="outline"
                     className="mt-6 rounded-none text-xs"
                   >
-                    <Link href={`/${locale}/search`}>{t("findFavorite")}</Link>
+                    <Link href="/search">{t("findFavorite")}</Link>
                   </Button>
                 </div>
               ) : (
@@ -201,7 +199,6 @@ export function ProfileView({
                     <DemoOrderCard
                       key={order.id}
                       order={order}
-                      locale={locale}
                     />
                   ))}
                 </div>
