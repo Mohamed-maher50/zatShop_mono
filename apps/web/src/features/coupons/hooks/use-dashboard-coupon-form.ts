@@ -2,16 +2,20 @@
 
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 import {
   dashboardCouponSchema,
   type DashboardCouponInput,
 } from "../schemas/dashboard-coupon.schema";
+
+import {
+  createCouponAction,
+  updateCouponAction,
+} from "../server/dashboard-coupon.actions";
 
 type Coupon = components["schemas"]["Coupon"];
 
@@ -37,11 +41,38 @@ export function useDashboardCouponForm(
 ) {
   const t = useTranslations("coupons.form");
   const queryClient = useQueryClient();
-  const createCoupon = apiQuery.useMutation("post", "/coupons");
-  const updateCoupon = apiQuery.useMutation("put", "/coupons/{id}");
   const form = useForm<DashboardCouponInput>({
     resolver: zodResolver(dashboardCouponSchema),
     defaultValues: formValues(coupon),
+  });
+
+  const createCoupon = useMutation({
+    mutationFn: async (values: DashboardCouponInput) => {
+      const result = await createCouponAction(values);
+      if (!result.ok) throw new Error(t("submitError"));
+    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["get", "/coupons"] }),
+  });
+  const updateCoupon = useMutation({
+    mutationFn: async ({
+      id,
+      values,
+    }: {
+      id: string;
+      values: DashboardCouponInput;
+    }) => {
+      const result = await updateCouponAction(id, values);
+      if (!result.ok) throw new Error(t("submitError"));
+    },
+    onSuccess: async (_result, { id }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["get", "/coupons"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["get", "/coupons/{id}", { params: { path: { id } } }],
+        }),
+      ]);
+    },
   });
 
   useEffect(() => {
@@ -49,22 +80,19 @@ export function useDashboardCouponForm(
   }, [coupon, form]);
 
   async function submit(values: DashboardCouponInput) {
-    const body = {
+    const input = {
       active: values.active,
       discount: values.discount,
       expire: new Date(values.expire).toISOString(),
       name: values.name,
       type: values.type,
     };
-    if (coupon?._id) {
-      await updateCoupon.mutateAsync({
-        body,
-        params: { path: { id: coupon._id } },
-      });
+    if (coupon) {
+      if (!coupon._id) throw new Error(t("submitError"));
+      await updateCoupon.mutateAsync({ id: coupon._id, values: input });
     } else {
-      await createCoupon.mutateAsync({ body });
+      await createCoupon.mutateAsync(input);
     }
-    await queryClient.invalidateQueries({ queryKey: ["get", "/coupons"] });
     form.reset(formValues());
     onSuccess();
   }
@@ -74,9 +102,11 @@ export function useDashboardCouponForm(
     toast.promise(submission, {
       loading: t("submitting"),
       success: coupon ? t("updateSuccess") : t("success"),
-      error: (error) => error.message ?? t("submitError"),
+      error: t("submitError"),
     });
-    await submission.catch(() => undefined);
+    await submission.catch(() => {
+      form.setError("root", { type: "server", message: t("submitError") });
+    });
   }
 
   return { form, onSubmit: form.handleSubmit(onSubmit) };
