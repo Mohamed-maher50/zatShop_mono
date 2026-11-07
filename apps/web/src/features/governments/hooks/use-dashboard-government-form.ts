@@ -2,17 +2,20 @@
 
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 import {
   dashboardGovernmentSchema,
   type DashboardGovernmentInput,
 } from "../schemas/dashboard-government.schema";
+import {
+  createGovernmentAction,
+  updateGovernmentAction,
+} from "../server/dashboard-government.actions";
 
 type Government = components["schemas"]["Governorate"];
 
@@ -30,11 +33,38 @@ export function useDashboardGovernmentForm(
 ) {
   const t = useTranslations("governments.form");
   const queryClient = useQueryClient();
-  const createGovernment = apiQuery.useMutation("post", "/governments");
-  const updateGovernment = apiQuery.useMutation("put", "/governments/{id}");
   const form = useForm<DashboardGovernmentInput>({
     resolver: zodResolver(dashboardGovernmentSchema),
     defaultValues: formValues(government),
+  });
+  const createGovernment = useMutation({
+    mutationFn: async (values: DashboardGovernmentInput) => {
+      const result = await createGovernmentAction(values);
+      if (!result.ok) throw new Error(t("submitError"));
+    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["get", "/governments"] }),
+  });
+  const updateGovernment = useMutation({
+    mutationFn: async ({
+      id,
+      values,
+    }: {
+      id: string;
+      values: DashboardGovernmentInput;
+    }) => {
+      const result = await updateGovernmentAction(id, values);
+      if (!result.ok) throw new Error(t("submitError"));
+    },
+    onSuccess: async (_result, { id }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["get", "/governments"] }),
+        queryClient.invalidateQueries({ queryKey: ["get", "/cities"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["get", "/governments/{id}", { params: { path: { id } } }],
+        }),
+      ]);
+    },
   });
 
   useEffect(() => {
@@ -42,20 +72,14 @@ export function useDashboardGovernmentForm(
   }, [form, government]);
 
   async function submit(values: DashboardGovernmentInput) {
-    const body = {
-      code: values.code || undefined,
-      name: values.name,
-      shappingPrice: values.shappingPrice,
-    };
-    if (government?._id) {
+    if (government) {
       await updateGovernment.mutateAsync({
-        body,
-        params: { path: { id: government._id } },
+        id: government._id,
+        values,
       });
     } else {
-      await createGovernment.mutateAsync({ body });
+      await createGovernment.mutateAsync(values);
     }
-    await queryClient.invalidateQueries({ queryKey: ["get", "/governments"] });
     form.reset(formValues());
     onSuccess();
   }
@@ -65,9 +89,11 @@ export function useDashboardGovernmentForm(
     toast.promise(submission, {
       loading: t("submitting"),
       success: government ? t("updateSuccess") : t("success"),
-      error: (error) => error.message ?? t("submitError"),
+      error: t("submitError"),
     });
-    await submission.catch(() => undefined);
+    await submission.catch(() => {
+      form.setError("root", { type: "server", message: t("submitError") });
+    });
   }
 
   return { form, onSubmit: form.handleSubmit(onSubmit) };

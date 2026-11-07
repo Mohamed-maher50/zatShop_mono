@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -17,8 +17,8 @@ import {
   AlertDialogTitle,
   Button,
 } from "@/components/ui";
-import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
+import { deleteGovernmentAction } from "../server/dashboard-government.actions";
 
 type Government = components["schemas"]["Governorate"];
 
@@ -30,22 +30,28 @@ export function DashboardGovernmentDeleteDialog({
   const t = useTranslations("governments.form");
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
-  const deletion = apiQuery.useMutation("delete", "/governments/{id}");
-
-  async function remove() {
-    await deletion.mutateAsync({ params: { path: { id: government._id } } });
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["get", "/cities"] }),
-      queryClient.invalidateQueries({ queryKey: ["get", "/governments"] }),
-    ]);
-    setOpen(false);
-  }
+  const deletion = useMutation({
+    mutationFn: async (id: string) => {
+      const result = await deleteGovernmentAction(id);
+      if (!result.ok) throw new Error(t("submitError"));
+    },
+    onSuccess: async (_result, id) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["get", "/governments"] }),
+        queryClient.invalidateQueries({ queryKey: ["get", "/cities"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["get", "/governments/{id}", { params: { path: { id } } }],
+        }),
+      ]);
+      setOpen(false);
+    },
+  });
 
   function onDelete() {
-    toast.promise(remove(), {
+    toast.promise(deletion.mutateAsync(government._id), {
       loading: t("deleting"),
       success: t("deleteSuccess"),
-      error: (error) => error.message ?? t("submitError"),
+      error: t("submitError"),
     });
   }
 
