@@ -2,30 +2,40 @@
 
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
-import { dashboardSubcategorySchema, type DashboardSubcategoryInput } from "../schemas/dashboard-subcategory.schema";
+import {
+  dashboardSubcategorySchema,
+  type DashboardSubcategoryInput,
+} from "../schemas/dashboard-subcategory.schema";
+
+import {
+  createSubcategoryAction,
+  updateSubcategoryAction,
+} from "../server/dashboard-subcategory.actions";
 
 type Subcategory = components["schemas"]["SubCategory"];
 
 function formValues(subcategory?: Subcategory): DashboardSubcategoryInput {
   return {
     name: subcategory?.name ?? "",
-    category: typeof subcategory?.category === "string"
-      ? subcategory.category
-      : subcategory?.category._id ?? "",
+    category:
+      typeof subcategory?.category === "string"
+        ? subcategory.category
+        : (subcategory?.category._id ?? ""),
   };
 }
 
-export function useDashboardSubcategoryForm(subcategory: Subcategory | undefined, onSuccess: () => void) {
+export function useDashboardSubcategoryForm(
+  subcategory: Subcategory | undefined,
+  onSuccess: () => void,
+) {
   const t = useTranslations("subcategories.form");
   const queryClient = useQueryClient();
-  const createSubcategory = apiQuery.useMutation("post", "/subcategories");
-  const updateSubcategory = apiQuery.useMutation("put", "/subcategories/{id}");
   const categories = apiQuery.useQuery("get", "/categories", {
     params: { query: { limit: 100, page: 1 } },
   });
@@ -34,20 +44,55 @@ export function useDashboardSubcategoryForm(subcategory: Subcategory | undefined
     defaultValues: formValues(subcategory),
   });
 
+  const createSubcategory = useMutation({
+    mutationFn: async (values: DashboardSubcategoryInput) => {
+      const result = await createSubcategoryAction(values);
+      if (!result.ok) throw new Error(t("submitError"));
+    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["get", "/subcategories"] }),
+  });
+  const updateSubcategory = useMutation({
+    mutationFn: async ({
+      id,
+      values,
+    }: {
+      id: string;
+      values: DashboardSubcategoryInput;
+    }) => {
+      const result = await updateSubcategoryAction(id, values);
+      if (!result.ok) throw new Error(t("submitError"));
+    },
+    onSuccess: async (_result, { id }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["get", "/subcategories"] }),
+        queryClient.invalidateQueries({
+          queryKey: [
+            "get",
+            "/subcategories/{id}",
+            { params: { path: { id } } },
+          ],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["get", "/products"] }),
+        queryClient.invalidateQueries({ queryKey: ["get", "/products/{id}"] }),
+      ]);
+    },
+  });
+
   useEffect(() => {
     form.reset(formValues(subcategory));
   }, [subcategory, form]);
 
   async function submit(values: DashboardSubcategoryInput) {
-    const body = { name: values.name, category: values.category };
-    if (subcategory?._id) {
+    if (subcategory) {
+      if (!subcategory._id) throw new Error(t("submitError"));
       await updateSubcategory.mutateAsync({
-        body, params: { path: { id: subcategory._id } },
+        id: subcategory._id,
+        values: values,
       });
     } else {
-      await createSubcategory.mutateAsync({ body });
+      await createSubcategory.mutateAsync(values);
     }
-    await queryClient.invalidateQueries({ queryKey: ["get", "/subcategories"] });
     form.reset(formValues());
     onSuccess();
   }
@@ -57,10 +102,16 @@ export function useDashboardSubcategoryForm(subcategory: Subcategory | undefined
     toast.promise(submission, {
       loading: t("submitting"),
       success: subcategory ? t("updateSuccess") : t("success"),
-      error: (error) => error.message ?? t("submitError"),
+      error: t("submitError"),
     });
-    await submission.catch(() => undefined);
+    await submission.catch(() => {
+      form.setError("root", { type: "server", message: t("submitError") });
+    });
   }
 
-  return { categories: categories.data?.data ?? [], form, onSubmit: form.handleSubmit(onSubmit) };
+  return {
+    categories: categories.data?.data ?? [],
+    form,
+    onSubmit: form.handleSubmit(onSubmit),
+  };
 }

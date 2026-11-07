@@ -4,3 +4,4 @@ export { DashboardSubcategoryDialog } from "./components/dashboard-subcategory-d
 export { DashboardSubcategoryDeleteDialog } from "./components/dashboard-subcategory-delete-dialog";
 export { dashboardSubcategorySchema } from "./schemas/dashboard-subcategory.schema";
 export type { DashboardSubcategoryInput } from "./schemas/dashboard-subcategory.schema";
+export { useDashboardSubcategoryForm } from "./hooks/use-dashboard-subcategory-form";
