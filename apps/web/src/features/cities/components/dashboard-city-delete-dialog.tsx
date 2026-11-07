@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -17,8 +17,9 @@ import {
   AlertDialogTitle,
   Button,
 } from "@/components/ui";
-import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
+
+import { deleteCityAction } from "../server/dashboard-city.actions";
 
 type City = components["schemas"]["City"];
 
@@ -26,19 +27,27 @@ export function DashboardCityDeleteDialog({ city }: { city: City }) {
   const t = useTranslations("cities.form");
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
-  const deletion = apiQuery.useMutation("delete", "/cities/{id}");
-
-  async function remove() {
-    await deletion.mutateAsync({ params: { path: { id: city._id } } });
-    await queryClient.invalidateQueries({ queryKey: ["get", "/cities"] });
-    setOpen(false);
-  }
+  const deletion = useMutation({
+    mutationFn: async (id: string | undefined) => {
+      const result = await deleteCityAction(id);
+      if (!result.ok) throw new Error(t("submitError"));
+    },
+    onSuccess: async (_result, id) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["get", "/cities"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["get", "/cities/{id}", { params: { path: { id } } }],
+        }),
+      ]);
+      setOpen(false);
+    },
+  });
 
   function onDelete() {
-    toast.promise(remove(), {
+    toast.promise(deletion.mutateAsync(city._id), {
       loading: t("deleting"),
       success: t("deleteSuccess"),
-      error: (error) => error.message ?? t("submitError"),
+      error: t("submitError"),
     });
   }
 

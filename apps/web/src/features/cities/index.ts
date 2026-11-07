@@ -4,3 +4,4 @@ export { DashboardCityDeleteDialog } from "./components/dashboard-city-delete-di
 export { dashboardCitySchema } from "./schemas/dashboard-city.schema";
 export type { DashboardCityInput } from "./schemas/dashboard-city.schema";
 export { DashboardCitiesView } from "./views/dashboard-cities-view";
+export { useDashboardCityForm } from "./hooks/use-dashboard-city-form";
