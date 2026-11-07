@@ -2,18 +2,27 @@
 
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { components } from "@/lib";
-import { dashboardCategorySchema, type DashboardCategoryInput } from "../schemas/dashboard-category.schema";
+import {
+  dashboardCategorySchema,
+  type DashboardCategoryInput,
+} from "../schemas/dashboard-category.schema";
 
-import { saveCategoryAction } from "../server/category.actions";
+import {
+  createCategoryAction,
+  updateCategoryAction,
+} from "../server/category.actions";
 
 type Category = components["schemas"]["Category"];
 
-export function useDashboardCategoryForm(category: Category | undefined, onSuccess: () => void) {
+export function useDashboardCategoryForm(
+  category: Category | undefined,
+  onSuccess: () => void,
+) {
   const t = useTranslations("categories.form");
   const queryClient = useQueryClient();
   const form = useForm<DashboardCategoryInput>({
@@ -21,16 +30,49 @@ export function useDashboardCategoryForm(category: Category | undefined, onSucce
     defaultValues: { name: category?.name ?? "", image: undefined },
   });
 
+  const createCategory = useMutation({
+    mutationFn: async (values: DashboardCategoryInput) => {
+      const result = await createCategoryAction(values);
+      if (!result.ok) throw new Error(t("submitError"));
+    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["get", "/categories"] }),
+  });
+  const updateCategory = useMutation({
+    mutationFn: async ({
+      id,
+      values,
+    }: {
+      id: string;
+      values: DashboardCategoryInput;
+    }) => {
+      const result = await updateCategoryAction(id, values);
+      if (!result.ok) throw new Error(t("submitError"));
+    },
+    onSuccess: async (_result, { id }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["get", "/categories"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["get", "/categories/{id}", { params: { path: { id } } }],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["get", "/subcategories"] }),
+        queryClient.invalidateQueries({ queryKey: ["get", "/products"] }),
+        queryClient.invalidateQueries({ queryKey: ["get", "/products/{id}"] }),
+      ]);
+    },
+  });
+
   useEffect(() => {
     form.reset({ name: category?.name ?? "", image: undefined });
   }, [category, form]);
 
   async function submit(values: DashboardCategoryInput) {
-    if (category && !category._id) throw new Error(t("submitError"));
-    const result = await saveCategoryAction(category?._id ?? null, values);
-    if (!result.ok) throw new Error(t("submitError"));
-
-    await queryClient.invalidateQueries({ queryKey: ["get", "/categories"] });
+    if (category) {
+      if (!category._id) throw new Error(t("submitError"));
+      await updateCategory.mutateAsync({ id: category._id, values: values });
+    } else {
+      await createCategory.mutateAsync(values);
+    }
     form.reset({ name: "", image: undefined });
     onSuccess();
   }
@@ -44,9 +86,11 @@ export function useDashboardCategoryForm(category: Category | undefined, onSucce
     toast.promise(submission, {
       loading: t("submitting"),
       success: category ? t("updateSuccess") : t("success"),
-      error: (error) => error.message ?? t("submitError"),
+      error: t("submitError"),
     });
-    await submission.catch(() => undefined);
+    await submission.catch(() => {
+      form.setError("root", { type: "server", message: t("submitError") });
+    });
   }
 
   return { form, onSubmit: form.handleSubmit(onSubmit) };
