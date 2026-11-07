@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -13,6 +13,11 @@ import {
   dashboardCitySchema,
   type DashboardCityInput,
 } from "../schemas/dashboard-city.schema";
+
+import {
+  createCityAction,
+  updateCityAction,
+} from "../server/dashboard-city.actions";
 
 type City = components["schemas"]["City"];
 
@@ -36,8 +41,6 @@ export function useDashboardCityForm(
 ) {
   const t = useTranslations("cities.form");
   const queryClient = useQueryClient();
-  const createCity = apiQuery.useMutation("post", "/cities");
-  const updateCity = apiQuery.useMutation("put", "/cities/{id}");
   const governments = apiQuery.useQuery("get", "/governments", {
     params: { query: { limit: 100, page: 1 } },
   });
@@ -46,25 +49,46 @@ export function useDashboardCityForm(
     defaultValues: formValues(city),
   });
 
+  const createCity = useMutation({
+    mutationFn: async (values: DashboardCityInput) => {
+      const result = await createCityAction(values);
+      if (!result.ok) throw new Error(t("submitError"));
+    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["get", "/cities"] }),
+  });
+  const updateCity = useMutation({
+    mutationFn: async ({
+      id,
+      values,
+    }: {
+      id: string;
+      values: DashboardCityInput;
+    }) => {
+      const result = await updateCityAction(id, values);
+      if (!result.ok) throw new Error(t("submitError"));
+    },
+    onSuccess: async (_result, { id }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["get", "/cities"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["get", "/cities/{id}", { params: { path: { id } } }],
+        }),
+      ]);
+    },
+  });
+
   useEffect(() => {
     form.reset(formValues(city));
   }, [city, form]);
 
   async function submit(values: DashboardCityInput) {
-    const body = {
-      government_id: values.governmentId,
-      isActive: values.isActive,
-      name: values.name,
-    };
-    if (city?._id) {
-      await updateCity.mutateAsync({
-        body,
-        params: { path: { id: city._id } },
-      });
+    if (city) {
+      if (!city._id) throw new Error(t("submitError"));
+      await updateCity.mutateAsync({ id: city._id, values: values });
     } else {
-      await createCity.mutateAsync({ body });
+      await createCity.mutateAsync(values);
     }
-    await queryClient.invalidateQueries({ queryKey: ["get", "/cities"] });
     form.reset(formValues());
     onSuccess();
   }
@@ -74,9 +98,11 @@ export function useDashboardCityForm(
     toast.promise(submission, {
       loading: t("submitting"),
       success: city ? t("updateSuccess") : t("success"),
-      error: (error) => error.message ?? t("submitError"),
+      error: t("submitError"),
     });
-    await submission.catch(() => undefined);
+    await submission.catch(() => {
+      form.setError("root", { type: "server", message: t("submitError") });
+    });
   }
 
   return {
