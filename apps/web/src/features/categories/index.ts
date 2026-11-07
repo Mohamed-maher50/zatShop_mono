@@ -17,3 +17,4 @@ export { CategoriesView } from "./views/categories-view";
 export { CategoryView } from "./views/category-view";
 export { DashboardCategoriesView } from "./views/dashboard-categories-view";
 export { StorefrontCategoryView } from "./views/storefront-category-view";
+export { useDashboardCategoryForm } from "./hooks/use-dashboard-category-form";
