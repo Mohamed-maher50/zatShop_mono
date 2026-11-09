@@ -1,10 +1,7 @@
 import { CityModel } from "../models/CitiesModel.js";
 import * as factory from "./handlersFactory.js";
 
-// @desc      Get all coupons
-// @route     GET /api/v1/coupons
-// @access    Private/Admin/Manager
-export const getCitys = factory.getAll(CityModel);
+export const getCities = factory.getAll(CityModel);
 
 // @desc      Get specific coupon by id
 // @route     GET /api/v1/coupons/:id

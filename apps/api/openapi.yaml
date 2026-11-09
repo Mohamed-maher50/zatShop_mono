@@ -2147,12 +2147,16 @@ paths:
         "403":
           $ref: "#/components/responses/Forbidden"
 
-  /cities/by-government/{id}:
+  /governments/{governmentId}/cities:
     get:
       tags: [Locations]
       summary: List cities by governorate ID
       parameters:
-        - $ref: "#/components/parameters/IdParam"
+        - name: governmentId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
         - $ref: "#/components/parameters/PageQuery"
         - $ref: "#/components/parameters/LimitQuery"
         - $ref: "#/components/parameters/SortQuery"

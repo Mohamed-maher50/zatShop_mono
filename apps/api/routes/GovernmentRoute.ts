@@ -1,9 +1,9 @@
-import express from "express";
 import {
   createGovernmentSchema,
   governmentParamsSchema,
   updateGovernmentSchema,
 } from "@repo/zod";
+import express from "express";
 
 import * as authController from "../controllers/authController.js";
 import {
@@ -14,8 +14,10 @@ import {
   updateGovernment,
 } from "../controllers/governmentController.js";
 import { validate } from "../middlewares/requestValidation.js";
+import { governmentCitiesRoute } from "./CityRoute.js";
 
 const governmentRoute = express.Router();
+governmentRoute.use("/:governmentId/cities", governmentCitiesRoute);
 governmentRoute.route("/").get(getGovernments);
 governmentRoute
   .route("/:id")
