@@ -113,14 +113,12 @@ components:
             numberOfPages:
               type: integer
               example: 5
-            next:
+            nextPage:
               type: integer
-              nullable: true
               example: 2
-            prev:
+            prevPage:
               type: integer
-              nullable: true
-              example: null
+              example: 1
 
     Governorate:
       type: object

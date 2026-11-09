@@ -3514,9 +3514,9 @@ export interface components {
                 /** @example 5 */
                 numberOfPages?: number;
                 /** @example 2 */
-                next?: number | null;
-                /** @example null */
-                prev?: number | null;
+                nextPage?: number;
+                /** @example 1 */
+                prevPage?: number;
             };
         };
         Governorate: {
