@@ -1,13 +1,13 @@
+import { cityParamsSchema, mongoObjectIdSchema } from "@repo/zod";
 import express from "express";
-import { cityParamsSchema } from "@repo/zod";
 
 import * as authController from "../controllers/authController.js";
 
 import {
   createCity,
   deleteCity,
+  getCities,
   getCity,
-  getCitys,
   updateCity,
 } from "../controllers/CityController.js";
 import { validate } from "../middlewares/requestValidation.js";
@@ -16,8 +16,20 @@ import {
   updateCityRequestSchema,
 } from "../schemas/city/city-request.schema.js";
 
+export const governmentCitiesRoute = express.Router({ mergeParams: true });
+governmentCitiesRoute.get(
+  "/",
+  validate({ params: { governmentId: mongoObjectIdSchema } }),
+  (req, _res, next) => {
+    // Keep the path constraint when the list handler adds query filters.
+    req.filterObject = { $and: [{ government_id: req.params.governmentId }] };
+    next();
+  },
+  getCities,
+);
+
 const citiesRoute = express.Router();
-citiesRoute.route("/").get(getCitys);
+citiesRoute.route("/").get(getCities);
 citiesRoute.route("/:id").get(validate({ params: cityParamsSchema }), getCity);
 
 citiesRoute.use(
