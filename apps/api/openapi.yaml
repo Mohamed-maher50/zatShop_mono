@@ -2147,6 +2147,22 @@ paths:
         "403":
           $ref: "#/components/responses/Forbidden"
 
+  /cities/by-government/{id}:
+    get:
+      tags: [Locations]
+      summary: List cities by governorate ID
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/LimitQuery"
+        - $ref: "#/components/parameters/SortQuery"
+        - $ref: "#/components/parameters/SearchQuery"
+      responses:
+        "200":
+          $ref: "#/paths/~1cities/get/responses/200"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
   /cities/{id}:
     get:
       tags: [Locations]

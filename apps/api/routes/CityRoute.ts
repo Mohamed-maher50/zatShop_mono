@@ -1,5 +1,5 @@
+import { cityParamsSchema, governmentParamsSchema } from "@repo/zod";
 import express from "express";
-import { cityParamsSchema } from "@repo/zod";
 
 import * as authController from "../controllers/authController.js";
 
@@ -18,6 +18,15 @@ import {
 
 const citiesRoute = express.Router();
 citiesRoute.route("/").get(getCitys);
+citiesRoute.route("/by-government/:id").get(
+  validate({ params: governmentParamsSchema }),
+  (req, _res, next) => {
+    // Keep the path constraint when the list handler adds query filters.
+    req.filterObject = { $and: [{ government_id: req.params.id }] };
+    next();
+  },
+  getCitys,
+);
 citiesRoute.route("/:id").get(validate({ params: cityParamsSchema }), getCity);
 
 citiesRoute.use(
