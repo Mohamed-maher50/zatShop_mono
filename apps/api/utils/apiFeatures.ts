@@ -33,13 +33,14 @@ export class ApiFeatures<TDocument> {
     this.mongooseQuery = mongooseQuery;
   }
 
-  public filter(): this {
+  public filter(excludedFilterFields: readonly string[] = []): this {
     const excludedFields = new Set([
       "fields",
       "keyword",
       "limit",
       "page",
       "sort",
+      ...excludedFilterFields,
     ]);
     const queryObject = Object.fromEntries(
       Object.entries(this.queryString).filter(

@@ -121,10 +121,44 @@ export const saveUploadedProductImages: RequestHandler = asyncHandler(
   },
 );
 
+export const resolveProductCategorySlug: RequestHandler = asyncHandler(
+  async (request, _response, next) => {
+    const categorySlug = request.query.categorySlug;
+    if (categorySlug === undefined) {
+      next();
+      return;
+    }
+
+    if (typeof categorySlug !== "string" || request.query.category) {
+      throw new ApiError("Invalid categorySlug filter", 400);
+    }
+
+    const slugs = [
+      ...new Set(
+        categorySlug.split(",").map((slug) => slug.trim().toLowerCase()),
+      ),
+    ].filter(Boolean);
+    if (slugs.length === 0) {
+      throw new ApiError("Invalid categorySlug filter", 400);
+    }
+
+    const categories = await CategoryModel.find({ slug: { $in: slugs } })
+      .select("_id")
+      .lean();
+    request.filterObject ??= {};
+    request.filterObject.category = {
+      $in: categories.map((category) => category._id),
+    };
+    next();
+  },
+);
+
 // @desc      Get all products
 // @route     GET /api/v1/products
 // @access    Public
-export const getProducts = factory.getAll(ProductModel, "Products");
+export const getProducts = factory.getAll(ProductModel, "Products", [
+  "categorySlug",
+]);
 
 // @desc      Get specific product by id
 // @route     GET /api/v1/products/:id

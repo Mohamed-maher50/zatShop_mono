@@ -1,6 +1,5 @@
 import "server-only";
 
 export { searchProducts } from "./catalogue.service";
-export { getCollectionProducts } from "./collection-products.service";
-export type { CollectionProductsQuery } from "./collection-products.service";
 export { getProducts } from "./products.queries";
+export type { ProductsQuery } from "./products.queries";

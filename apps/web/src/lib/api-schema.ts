@@ -1362,6 +1362,8 @@ export interface paths {
                     keyword?: components["parameters"]["SearchQuery"];
                     /** @description Filter by category ID */
                     category?: components["schemas"]["ObjectId"];
+                    /** @description Filter by one or more comma-separated category slugs; cannot be combined with category */
+                    categorySlug?: string;
                     /** @description Filter by brand ID */
                     brand?: components["schemas"]["ObjectId"];
                     /**
@@ -2135,6 +2137,52 @@ export interface paths {
                 403: components["responses"]["Forbidden"];
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/governments/{governmentId}/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List cities by governorate ID */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Page number */
+                    page?: components["parameters"]["PageQuery"];
+                    /** @description Results per page */
+                    limit?: components["parameters"]["LimitQuery"];
+                    /** @description Sort fields — prefix with - for descending */
+                    sort?: components["parameters"]["SortQuery"];
+                    /** @description Full-text search keyword */
+                    keyword?: components["parameters"]["SearchQuery"];
+                };
+                header?: never;
+                path: {
+                    governmentId: components["schemas"]["ObjectId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: paths["/cities"]["get"]["responses"]["200"];
+                /** @description Invalid governorate ID */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;

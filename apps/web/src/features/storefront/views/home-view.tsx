@@ -1,11 +1,7 @@
 import { ContentContainer } from "@/components";
 import { getStorefrontCategoryPage } from "@/features/categories/server";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import {
-  CollectionProductsQuery,
-  getCollectionProducts,
-} from "../../products/server";
 import { CategoryMosaic } from "../components/category-mosaic";
 import { CategoryPair } from "../components/category-pair";
 import { CategoryProductSection } from "../components/category-product-section";
@@ -21,18 +17,6 @@ import { StorefrontValues } from "../components/storefront-values";
 import { homeCategorySections, homeProducts } from "../data/home-products";
 import { CollectionSection } from "../server";
 
-async function loadCollection(locale: string, query: CollectionProductsQuery) {
-  try {
-    return {
-      products: await getCollectionProducts({ ...query, locale }),
-      error: false,
-    };
-  } catch (error) {
-    console.error("Failed to load collection products", error);
-    return { products: [], error: true };
-  }
-}
-
 async function LoadedCategoryStrip() {
   const { categories } = await getStorefrontCategoryPage(1);
 
@@ -40,24 +24,10 @@ async function LoadedCategoryStrip() {
 }
 
 export async function HomeView() {
-  const locale = await getLocale();
   const t = await getTranslations("homePage");
   const antique = homeProducts.filter(
     (product) => product.category === "Antique",
   );
-  const [featured, decor, popular, mugs, rituals, newArrivals] =
-    await Promise.all([
-      loadCollection(locale, { limit: 8 }),
-      loadCollection(locale, { categorySlugs: ["decor"], limit: 8 }),
-      loadCollection(locale, { limit: 6, sort: "-ratingsQuantity" }),
-      loadCollection(locale, { categorySlugs: ["mugs"], limit: 8 }),
-      loadCollection(locale, {
-        categorySlugs: ["self-care", "gifts"],
-        limit: 8,
-      }),
-      loadCollection(locale, { limit: 12, page: 2 }),
-    ]);
-
   return (
     <main id="main">
       <HomeHero />
@@ -75,8 +45,7 @@ export async function HomeView() {
           eyebrow={t("featured.eyebrow")}
           title={t("featured.title")}
           description={t("featured.description")}
-          products={featured.products}
-          error={featured.error}
+          query={{ limit: 8 }}
         />
 
         <CategoryPair />
@@ -85,8 +54,7 @@ export async function HomeView() {
           eyebrow={t("decor.eyebrow")}
           title={t("decor.title")}
           description={t("decor.description")}
-          products={decor.products}
-          error={decor.error}
+          query={{ categorySlug: "decor", limit: 8 }}
           variant="rail"
         />
 
@@ -106,8 +74,7 @@ export async function HomeView() {
           eyebrow={t("mostLoved.eyebrow")}
           title={t("mostLoved.title")}
           description={t("mostLoved.description")}
-          products={popular.products}
-          error={popular.error}
+          query={{ limit: 6, sort: "-ratingsQuantity" }}
           variant="compact"
         />
 
@@ -118,8 +85,7 @@ export async function HomeView() {
           eyebrow={t("mugs.eyebrow")}
           title={t("mugs.title")}
           description={t("mugs.description")}
-          products={mugs.products}
-          error={mugs.error}
+          query={{ categorySlug: "mugs", limit: 8 }}
           variant="rail"
         />
 
@@ -129,8 +95,15 @@ export async function HomeView() {
           eyebrow={t("selfCare.eyebrow")}
           title={t("selfCare.title")}
           description={t("selfCare.description")}
-          products={rituals.products}
-          error={rituals.error}
+          query={{ categorySlug: "self-care", limit: 8 }}
+        />
+        <CollectionSection
+          id="gifts"
+          eyebrow={t("gifts.eyebrow")}
+          title={t("gifts.title")}
+          description={t("gifts.description")}
+          query={{ categorySlug: "gifts", limit: 8 }}
+          variant="rail"
         />
 
         <OurStorySection />
@@ -140,8 +113,7 @@ export async function HomeView() {
           eyebrow={t("newArrivals.eyebrow")}
           title={t("newArrivals.title")}
           description={t("newArrivals.description")}
-          products={newArrivals.products}
-          error={newArrivals.error}
+          query={{ limit: 12, page: 2 }}
         />
 
         <StorefrontValues />
