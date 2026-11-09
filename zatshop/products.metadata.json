@@ -7,12 +7,6 @@
     },
     {
       "v": { "$numberInt": "2" },
-      "key": { "slug": { "$numberInt": "1" } },
-      "name": "slug_1",
-      "unique": true
-    },
-    {
-      "v": { "$numberInt": "2" },
       "key": { "_fts": "text", "_ftsx": { "$numberInt": "1" } },
       "name": "description_text_title_text",
       "weights": {
@@ -31,9 +25,15 @@
         "ratingsAverage": { "$numberInt": "-1" }
       },
       "name": "category_1_isActive_1_ratingsAverage_-1"
+    },
+    {
+      "v": { "$numberInt": "2" },
+      "key": { "slug": { "$numberInt": "1" } },
+      "name": "slug_1",
+      "unique": true
     }
   ],
-  "uuid": "859a46f55e564dda8ce489b322bc32e3",
+  "uuid": "78355e49efaa467d990d8ddc60801117",
   "collectionName": "products",
   "type": "collection"
 }
