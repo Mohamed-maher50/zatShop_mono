@@ -4,92 +4,82 @@ import { useTranslations } from "next-intl";
 
 import { Link } from "@/lib/navigation";
 
-import { categoryScenes } from "../data/home-products";
+const decorImage =
+  "https://images.unsplash.com/photo-1762755795472-420013c843c3?auto=format&fit=crop&w=1200&q=85";
+const homeImage =
+  "https://images.unsplash.com/photo-1707197724059-d175c1091bb2?auto=format&fit=crop&w=1200&q=85";
 
 export function OfferEditorial() {
   const t = useTranslations("homePage.offers");
-  const offers = [
-    {
-      href: "/categories/decor",
-      image: categoryScenes.decor,
-      label: t("decor.label"),
-      title: t("decor.title"),
-      description: t("decor.description"),
-    },
-    {
-      href: "/categories/mugs",
-      image: categoryScenes.mugs,
-      label: t("mugs.label"),
-      title: t("mugs.title"),
-      description: t("mugs.description"),
-    },
-  ];
 
   return (
-    <section
-      aria-labelledby="home-offers-title"
-      className="pb-10 pt-14 sm:pt-20"
-    >
-      <div className="mb-8 flex flex-col gap-5 border-t border-border pt-7 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="mb-4 text-[10px] font-medium uppercase tracking-[0.22em] text-muted-foreground">
-            {t("eyebrow")}
-          </p>
-          <h2
-            id="home-offers-title"
-            className="max-w-xl text-3xl font-medium leading-tight tracking-[-0.045em] sm:text-5xl"
-          >
-            {t("title")}
-          </h2>
-        </div>
-        <p className="max-w-xs text-sm leading-6 text-muted-foreground">
-          {t("description")}
-        </p>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-[1.15fr_0.85fr] md:gap-5">
-        {offers.map((offer, index) => (
-          <Link
-            key={offer.href}
-            href={offer.href}
-            className="group relative flex min-h-[390px] flex-col justify-between overflow-hidden bg-muted p-6 text-white outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:min-h-[460px] sm:p-9"
-          >
+    <section aria-label={t("eyebrow")} className="pb-8 pt-10 sm:pb-12 sm:pt-14">
+      <div className="grid gap-4 md:grid-cols-2 md:gap-5">
+        <Link
+          href="/categories/decor"
+          className="group relative isolate flex min-h-[300px] items-center overflow-hidden rounded-[18px] bg-[#eeeae2] px-7 py-8 text-[#302820] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:px-10"
+        >
+          <div className="absolute inset-y-0 inset-e-0 w-[60%]">
             <Image
-              src={offer.image}
+              src={decorImage}
               alt=""
               fill
-              sizes={
-                index === 0
-                  ? "(max-width: 768px) 100vw, 58vw"
-                  : "(max-width: 768px) 100vw, 42vw"
-              }
+              sizes="(max-width: 768px) 60vw, 30vw"
               className="object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/20" />
-            <div className="relative flex items-start justify-between gap-4">
-              <span className="border border-white/70 bg-black/20 px-3 py-2 text-[10px] font-medium tracking-wide backdrop-blur-sm">
-                {offer.label}
-              </span>
-              <span dir="ltr" className="text-xs tabular-nums text-white/80">
-                0{index + 1} / 02
-              </span>
-            </div>
-            <div className="relative flex items-end justify-between gap-5">
-              <div className="max-w-sm">
-                <h3 className="text-3xl font-medium leading-tight tracking-[-0.04em] sm:text-4xl">
-                  {offer.title}
-                </h3>
-                <p className="mt-3 text-sm leading-6 text-white/85">
-                  {offer.description}
-                </p>
-                <span className="mt-6 inline-flex items-center gap-2 border-b border-white/70 pb-1 text-xs font-medium">
-                  {t("explore")}{" "}
-                  <ArrowUpRight aria-hidden="true" className="size-4" />
-                </span>
-              </div>
-            </div>
-          </Link>
-        ))}
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-r from-[#eeeae2] from-[32%] via-[#eeeae2]/95 via-[45%] to-transparent rtl:bg-gradient-to-l" />
+          <div className="relative max-w-[15rem]">
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8c5b3b]">
+              {t("decor.label")}
+            </p>
+            <h2 className="font-serif text-[clamp(2rem,3vw,3rem)] leading-[1.08] tracking-[-0.04em]">
+              {t("decor.title")}
+            </h2>
+            <p className="mt-3 max-w-[15rem] text-sm leading-6 text-[#655c53]">
+              {t("decor.description")}
+            </p>
+            <span className="mt-5 inline-flex min-h-9 items-center gap-2 border-b border-[#8c5b3b] text-xs font-semibold text-[#794b2f]">
+              {t("explore")}
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-4 rtl:-scale-x-100"
+              />
+            </span>
+          </div>
+        </Link>
+
+        <Link
+          href="/categories/mugs"
+          className="group relative isolate flex min-h-[300px] items-end overflow-hidden rounded-[18px] bg-[#554b41] p-7 text-white outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:p-10"
+        >
+          <Image
+            src={homeImage}
+            alt=""
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+          <div className="relative max-w-sm">
+            <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-white/85">
+              {t("mugs.label")}
+            </p>
+            <h2 className="font-serif text-[clamp(2rem,3vw,3rem)] leading-[1.08] tracking-[-0.04em]">
+              {t("mugs.title")}
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-white/85">
+              {t("mugs.description")}
+            </p>
+            <span className="mt-4 inline-flex min-h-9 items-center gap-2 border-b border-white/80 text-xs font-semibold">
+              {t("explore")}
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-4 rtl:-scale-x-100"
+              />
+            </span>
+          </div>
+        </Link>
       </div>
     </section>
   );

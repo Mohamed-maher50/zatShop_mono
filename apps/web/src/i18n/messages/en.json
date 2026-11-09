@@ -767,6 +767,9 @@
     },
     "collection": {
       "explore": "Explore collections",
+      "loadMore": "Show more",
+      "loadingMore": "Loading more…",
+      "loadMoreError": "Could not load more products. Please try again.",
       "unavailable": "This collection is temporarily unavailable.",
       "empty": "No pieces available yet.",
       "productsLabel": "{title} products",
@@ -841,7 +844,7 @@
       "unavailable": "Categories are temporarily unavailable. Please try again later."
     },
     "mugsFeature": {
-      "imageAlt": "Coffee corner with ceramic mugs, coffee pot and linen",
+      "imageAlt": "White ceramic mug on a sunlit wooden table",
       "eyebrow": "The coffee corner",
       "titleStart": "Good mornings",
       "titleMiddle": "start",

@@ -33,7 +33,7 @@ export async function StorefrontHeader() {
         </Link>
       </div>
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur-md">
-        <ContentContainer className="flex h-20 items-center justify-between gap-5">
+        <ContentContainer className="flex h-20 items-center justify-between gap-2 sm:gap-5">
           <Link
             href="/"
             aria-label={t("homeAriaLabel")}
@@ -45,32 +45,20 @@ export async function StorefrontHeader() {
             aria-label={t("mainNavigation")}
             className="hidden items-center gap-6 text-xs md:flex"
           >
-            <Link
-              href="/products"
-              className="hover:text-muted-foreground"
-            >
+            <Link href="/products" className="hover:text-muted-foreground">
               {t("shopAll")}
             </Link>
-            <Link
-              href="/categories"
-              className="hover:text-muted-foreground"
-            >
+            <Link href="/categories" className="hover:text-muted-foreground">
               {t("categories")}
             </Link>
-            <Link
-              href="/#new-arrivals"
-              className="hover:text-muted-foreground"
-            >
+            <Link href="/#new-arrivals" className="hover:text-muted-foreground">
               {t("newArrivals")}
             </Link>
-            <Link
-              href="/about"
-              className="hover:text-muted-foreground"
-            >
+            <Link href="/about" className="hover:text-muted-foreground">
               {t("ourStory")}
             </Link>
           </nav>
-          <div className="flex items-center gap-3 lg:gap-5">
+          <div className="flex items-center gap-1 sm:gap-3 lg:gap-5">
             <Form
               role="search"
               action={getPathname({ href: "/search", locale })}
@@ -107,7 +95,16 @@ export async function StorefrontHeader() {
               </Link>
             </Button>
             <Button asChild size="sm" variant="ghost">
-              <Link href="/" locale={alternateLocale}>{t("language")}</Link>
+              <Link
+                href="/"
+                locale={alternateLocale}
+                aria-label={t("language")}
+              >
+                <span className="sm:hidden">
+                  {alternateLocale.toUpperCase()}
+                </span>
+                <span className="hidden sm:inline">{t("language")}</span>
+              </Link>
             </Button>
             <FavoritesButton />
             <Button asChild variant="ghost" size="icon-sm">

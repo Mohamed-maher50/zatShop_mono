@@ -2,7 +2,6 @@ import { ContentContainer } from "@/components";
 import { getStorefrontCategoryPage } from "@/features/categories/server";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { CategoryMosaic } from "../components/category-mosaic";
 import { CategoryPair } from "../components/category-pair";
 import { CategoryProductSection } from "../components/category-product-section";
 import { CategoryStrip } from "../components/category-strip";
@@ -28,6 +27,7 @@ export async function HomeView() {
   const antique = homeProducts.filter(
     (product) => product.category === "Antique",
   );
+
   return (
     <main id="main">
       <HomeHero />
@@ -39,10 +39,8 @@ export async function HomeView() {
           <LoadedCategoryStrip />
         </Suspense>
         <OfferEditorial />
-        <CategoryMosaic />
         <CollectionSection
           id="featured"
-          eyebrow={t("featured.eyebrow")}
           title={t("featured.title")}
           description={t("featured.description")}
           query={{ limit: 8 }}
@@ -51,7 +49,6 @@ export async function HomeView() {
         <CategoryPair />
         <CollectionSection
           id="decor"
-          eyebrow={t("decor.eyebrow")}
           title={t("decor.title")}
           description={t("decor.description")}
           query={{ categorySlug: "decor", limit: 8 }}
@@ -71,7 +68,6 @@ export async function HomeView() {
 
         <CollectionSection
           id="most-loved"
-          eyebrow={t("mostLoved.eyebrow")}
           title={t("mostLoved.title")}
           description={t("mostLoved.description")}
           query={{ limit: 6, sort: "-ratingsQuantity" }}
@@ -82,7 +78,6 @@ export async function HomeView() {
         <OfferSpotlight />
         <CollectionSection
           id="mugs"
-          eyebrow={t("mugs.eyebrow")}
           title={t("mugs.title")}
           description={t("mugs.description")}
           query={{ categorySlug: "mugs", limit: 8 }}
@@ -92,14 +87,12 @@ export async function HomeView() {
         <GiftingFeature />
         <CollectionSection
           id="self-care"
-          eyebrow={t("selfCare.eyebrow")}
           title={t("selfCare.title")}
           description={t("selfCare.description")}
           query={{ categorySlug: "self-care", limit: 8 }}
         />
         <CollectionSection
           id="gifts"
-          eyebrow={t("gifts.eyebrow")}
           title={t("gifts.title")}
           description={t("gifts.description")}
           query={{ categorySlug: "gifts", limit: 8 }}
@@ -110,7 +103,6 @@ export async function HomeView() {
 
         <CollectionSection
           id="new-arrivals"
-          eyebrow={t("newArrivals.eyebrow")}
           title={t("newArrivals.title")}
           description={t("newArrivals.description")}
           query={{ limit: 12, page: 2 }}
