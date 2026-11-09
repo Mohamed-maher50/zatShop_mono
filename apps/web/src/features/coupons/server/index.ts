@@ -5,3 +5,4 @@ export {
   deleteCouponAction,
   updateCouponAction,
 } from "./dashboard-coupon.actions";
+export { getCoupons } from "./coupons.queries";
