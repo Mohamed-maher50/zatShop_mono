@@ -783,9 +783,9 @@
       "description": "Sculptural ceramics and soft silhouettes. Find your size, your shape, your finishing touch."
     },
     "mostLoved": {
-      "eyebrow": "The popular list / 03",
-      "title": "Small things. Big favourites.",
-      "description": "An at-a-glance edit of the pieces worth a second look."
+      "eyebrow": "Customer favourites",
+      "title": "Most reviewed",
+      "description": "Discover the pieces customers have reviewed most."
     },
     "mugs": {
       "eyebrow": "Pick your daily companion / 04",
@@ -793,14 +793,14 @@
       "description": "From a quick espresso to a slow cup of tea. Explore all sizes and sets."
     },
     "selfCare": {
-      "eyebrow": "The feel-good edit / 05",
-      "title": "Rituals to keep. Gifts to give.",
-      "description": "Explore discovery sets, complete rituals, and beautifully considered gift boxes."
+      "eyebrow": "For you and yours",
+      "title": "Gifts & self-care",
+      "description": "Find a thoughtful gift or something for your daily routine."
     },
     "newArrivals": {
-      "eyebrow": "Keep discovering / 06",
-      "title": "More for your everyday.",
-      "description": "There’s always another size, another detail, another favourite to discover."
+      "eyebrow": "Fresh in",
+      "title": "New arrivals",
+      "description": "Meet the latest additions to the shop."
     },
     "pair": {
       "label": "Discover more collections",
