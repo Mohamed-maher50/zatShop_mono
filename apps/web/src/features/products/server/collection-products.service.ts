@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getStorefrontCategoryPage } from "@/features/categories/server";
-import { apiClient } from "@/lib";
+import { getProducts } from "./products.queries";
 
 import type { CollectionProduct } from "../types/collection-product.types";
 
@@ -64,13 +64,12 @@ export async function getCollectionProducts({
   const lists = await Promise.all(
     (categoryIds.length > 0 ? categoryIds : [undefined]).map(
       async (category) => {
-        const { data, error } = await apiClient.GET("/products", {
-          params: {
-            query: { category, limit: boundedLimit, page: boundedPage, sort },
-          },
+        const data = await getProducts({
+          category,
+          limit: boundedLimit,
+          page: boundedPage,
+          sort,
         });
-        if (error || !data)
-          throw new Error("Unable to load collection products");
         return data.data ?? [];
       },
     ),
