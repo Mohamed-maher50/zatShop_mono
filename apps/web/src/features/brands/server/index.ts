@@ -5,3 +5,4 @@ export {
   deleteBrandAction,
   updateBrandAction,
 } from "./dashboard-brand.actions";
+export { getBrands } from "./brands.queries";
