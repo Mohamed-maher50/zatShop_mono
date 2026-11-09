@@ -1,12 +1,17 @@
 import "server-only";
 
+import { cacheLife } from "next/cache";
 import { apiClient, type paths } from "@/lib";
 
-type ProductsQuery = NonNullable<
+export type ProductsQuery = NonNullable<
   paths["/products"]["get"]["parameters"]["query"]
 >;
 
 export async function getProducts(query: ProductsQuery) {
+  "use cache";
+
+  cacheLife("minutes");
+
   const { data, response } = await apiClient.GET("/products", {
     params: { query },
   });

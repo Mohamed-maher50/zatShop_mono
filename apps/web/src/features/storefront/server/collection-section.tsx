@@ -1,5 +1,7 @@
+import "server-only";
+
 import { ArrowUpRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Eyebrow, Paragraph, SectionTitle } from "@/components";
 import { Button } from "@/components/ui/button";
@@ -10,8 +12,10 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import type { CollectionProduct } from "@/features/products";
 import { ProductCard } from "@/features/products";
+import type { ProductsQuery } from "@/features/products/server";
+import { getProducts } from "@/features/products/server";
+import type { components } from "@/lib";
 import { cn } from "@/lib/utils";
 
 interface CollectionSectionProps {
@@ -19,21 +23,35 @@ interface CollectionSectionProps {
   eyebrow: string;
   title: string;
   description: string;
-  products: readonly CollectionProduct[];
-  error?: boolean;
+  query: ProductsQuery;
   variant?: "grid" | "rail" | "compact";
 }
 
-export function CollectionSection({
+export async function CollectionSection({
   id,
   eyebrow,
   title,
   description,
-  products,
-  error = false,
+  query,
   variant = "grid",
 }: CollectionSectionProps) {
-  const t = useTranslations("homePage.collection");
+  const t = await getTranslations("homePage.collection");
+  const locale = await getLocale();
+  const priceFormatter = new Intl.NumberFormat(
+    locale === "ar" ? "ar-EG" : "en-EG",
+    { style: "currency", currency: "EGP" },
+  );
+  let products: components["schemas"]["Product"][] = [];
+  let error = false;
+
+  try {
+    const result = await getProducts(query);
+    products = result.data ?? [];
+  } catch (cause) {
+    console.error("Failed to load collection products", cause);
+    error = true;
+  }
+
   return (
     <section
       id={id}
@@ -78,10 +96,26 @@ export function CollectionSection({
           <CarouselContent>
             {products.map((product) => (
               <CarouselItem
-                key={product.id}
+                key={product._id ?? product.slug}
                 className="basis-[72%] min-[420px]:basis-[46%] md:basis-1/3 lg:basis-1/4"
               >
-                <ProductCard {...product} />
+                <ProductCard
+                  id={product._id ?? product.slug}
+                  imageSrc={product.imageCover.url}
+                  imageAlt={product.title}
+                  name={product.title}
+                  amount={product.priceAfterDiscount ?? product.price}
+                  price={priceFormatter.format(
+                    product.priceAfterDiscount ?? product.price,
+                  )}
+                  rating={product.ratingsAverage ?? 0}
+                  reviewCount={product.ratingsQuantity ?? 0}
+                  category={
+                    typeof product.category === "string"
+                      ? undefined
+                      : product.category.name
+                  }
+                />
               </CarouselItem>
             ))}
           </CarouselContent>
@@ -96,8 +130,22 @@ export function CollectionSection({
         >
           {products.map((product) => (
             <ProductCard
-              key={product.id}
-              {...product}
+              key={product._id ?? product.slug}
+              id={product._id ?? product.slug}
+              imageSrc={product.imageCover.url}
+              imageAlt={product.title}
+              name={product.title}
+              amount={product.priceAfterDiscount ?? product.price}
+              price={priceFormatter.format(
+                product.priceAfterDiscount ?? product.price,
+              )}
+              rating={product.ratingsAverage ?? 0}
+              reviewCount={product.ratingsQuantity ?? 0}
+              category={
+                typeof product.category === "string"
+                  ? undefined
+                  : product.category.name
+              }
               layout={variant === "compact" ? "compact" : "default"}
             />
           ))}

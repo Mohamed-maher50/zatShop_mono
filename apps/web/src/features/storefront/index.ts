@@ -7,7 +7,6 @@ export { CategoryProductSection } from "./components/category-product-section";
 export { CategoryStrip } from "./components/category-strip";
 export { CategoryStripCard } from "./components/category-strip-card";
 export { CategoryStripSkeleton } from "./components/category-strip-skeleton";
-export { CollectionSection } from "./components/collection-section";
 export { GiftingFeature } from "./components/gifting-feature";
 export { HomeHero } from "./components/home-hero";
 export { MugsFeature } from "./components/mugs-feature";

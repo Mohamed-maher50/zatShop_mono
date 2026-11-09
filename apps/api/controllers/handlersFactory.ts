@@ -188,13 +188,14 @@ export const getOne = <TDocument>(
 export const getAll = <TDocument>(
   model: Model<TDocument>,
   modelName = "",
+  excludedFilterFields: readonly string[] = [],
 ): RequestHandler =>
   asyncHandler(async (request, response) => {
     const apiFeatures = new ApiFeatures(
       model.find(requestFilter<TDocument>(request)),
       request.query as QueryParameters,
     )
-      .filter()
+      .filter(excludedFilterFields)
       .search(modelName)
       .limitFields()
       .sort();

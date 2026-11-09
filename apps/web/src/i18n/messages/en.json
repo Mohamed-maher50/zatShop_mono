@@ -794,11 +794,16 @@
     },
     "selfCare": {
       "eyebrow": "The feel-good edit / 05",
-      "title": "Rituals to keep. Gifts to give.",
-      "description": "Explore discovery sets, complete rituals, and beautifully considered gift boxes."
+      "title": "A little time for yourself.",
+      "description": "Explore discovery sets and complete rituals for slower moments."
+    },
+    "gifts": {
+      "eyebrow": "Thoughtful giving / 06",
+      "title": "A good gift goes a long way.",
+      "description": "Ready-to-give boxes for the people and moments that matter."
     },
     "newArrivals": {
-      "eyebrow": "Keep discovering / 06",
+      "eyebrow": "Keep discovering / 07",
       "title": "More for your everyday.",
       "description": "There’s always another size, another detail, another favourite to discover."
     },

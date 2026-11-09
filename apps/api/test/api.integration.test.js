@@ -266,6 +266,42 @@ describe("authentication", () => {
 });
 
 describe("catalog, pagination, and multipart upload", () => {
+  test("filters products by one or more category slugs", async () => {
+    const { product } = await createProduct();
+    const secondCategory = await Category.create({
+      name: "Second Category",
+      slug: "second-category",
+    });
+    const secondProduct = await Product.create({
+      category: secondCategory._id,
+      description: "A second product for category filtering.",
+      imageCover: image,
+      images: [image],
+      price: 90,
+      slug: "second-product",
+      stock: 5,
+      title: "Second Product",
+    });
+
+    const oneCategory = await request(app)
+      .get("/api/v1/products?categorySlug=test-category")
+      .expect(200);
+    expect(oneCategory.body.data.map((item) => item._id)).toEqual([product.id]);
+
+    const bothCategories = await request(app)
+      .get("/api/v1/products?categorySlug=test-category,second-category")
+      .expect(200);
+    expect(bothCategories.body.data.map((item) => item._id)).toEqual(
+      expect.arrayContaining([product.id, secondProduct.id]),
+    );
+    expect(bothCategories.body.results).toBe(2);
+
+    const unknownCategory = await request(app)
+      .get("/api/v1/products?categorySlug=unknown")
+      .expect(200);
+    expect(unknownCategory.body.data).toEqual([]);
+  });
+
   test("enforces category authorization, then creates, lists, updates, and deletes categories", async () => {
     const { token } = await createUserAndToken("admin");
     const categoryBody = {
