@@ -5,4 +5,8 @@ export {
   deleteCategoryAction,
   updateCategoryAction,
 } from "./category.actions";
-export { listCategories, getStorefrontCategoryPage } from "./category.service";
+export {
+  getCategories,
+  getStorefrontCategoryPage,
+  listCategories,
+} from "./category.service";
