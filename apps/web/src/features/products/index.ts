@@ -4,6 +4,7 @@ export { CatalogueFilterSheet } from "./components/catalogue-filter-sheet";
 export { CatalogueResults } from "./components/catalogue-results";
 export { DashboardProductActions } from "./components/dashboard-product-actions";
 export { ProductCard } from "./components/product-card";
+export { ProductPurchasePanel } from "./components/product-purchase-panel";
 export { ProductQuickView } from "./components/product-quick-view";
 export { ProductRating } from "./components/product-rating";
 export { catalogProducts } from "./data/catalog-products";
@@ -20,7 +21,12 @@ export type {
   CatalogueSort,
 } from "./types/catalogue.types";
 export type { CollectionProduct } from "./types/collection-product.types";
+export type {
+  ProductDetail,
+  ProductDetailPageData,
+} from "./types/product-detail.types";
 export { DashboardProductEditorView } from "./views/dashboard-product-editor-view";
 export { DashboardProductsView } from "./views/dashboard-products-view";
 export { ProductsView } from "./views/products-view";
+export { ProductDetailView } from "./views/product-detail-view";
 export { SearchView } from "./views/search-view";
