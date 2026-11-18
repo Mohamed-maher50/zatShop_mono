@@ -70,24 +70,24 @@ All shared table rendering components are exported from `@/components`.
 Cards stay in their owning feature and are imported through that feature's
 public `index.ts` across feature boundaries.
 
-| Component                | Source                                                           | Purpose and key props                                                                       | Import                  |
-| ------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------- |
-| `ProductCard`            | `src/features/products/components/product-card.tsx`              | Product preview with image, price, favorite/cart actions, and layout choice.                | `@/features/products`   |
-| `ProductPurchasePanel`   | `src/features/products/components/product-purchase-panel.tsx`    | Product-detail quantity, bag, stock, and favorite controls. Client component.               | `@/features/products`   |
-| `CatalogCategoryCard`    | `src/features/categories/components/catalog-category-card.tsx`   | Category tile with product count and locale-aware link.                                     | `@/features/categories` |
-| `CategoryFeatureCard`    | `src/features/storefront/components/category-feature-card.tsx`   | Large editorial category feature with image, copy, and link.                                | `@/features/storefront` |
-| `CategoryMosaicCard`     | `src/features/storefront/components/category-mosaic-card.tsx`    | Full-image homepage category card; `category`, `index`, localized `name` and `description`. | `@/features/storefront` |
-| `CategoryPairCard`       | `src/features/storefront/components/category-pair-card.tsx`      | Paired category promotion tile.                                                             | `@/features/storefront` |
-| `CategoryStripCard`      | `src/features/storefront/components/category-strip-card.tsx`     | Uploaded category image shown as a compact icon; `category`, `locale`, `name`.              | `@/features/storefront` |
-| `StorefrontValueCard`    | `src/features/storefront/components/storefront-value-card.tsx`   | Store value or promise in the homepage values section.                                      | `@/features/storefront` |
-| `CartItemCard`           | `src/features/cart/components/cart-item-card.tsx`                | Cart line item with quantity and remove controls.                                           | `@/features/cart`       |
-| `CheckoutSectionCard`    | `src/features/checkout/components/checkout-section-card.tsx`     | Bordered checkout section with title, prefix, and content.                                  | `@/features/checkout`   |
-| `DeliveryOptionCard`     | `src/features/checkout/components/delivery-option-card.tsx`      | Selectable delivery method with description and price.                                      | `@/features/checkout`   |
-| `SavedAddressChoiceCard` | `src/features/checkout/components/saved-address-choice-card.tsx` | Selectable saved address with default and selected states.                                  | `@/features/checkout`   |
-| `AddressCard`            | `src/features/account/components/address-card.tsx`               | OpenAPI-backed saved address summary with edit, default, and delete actions.                | `@/features/account`    |
-| `DemoOrderCard`          | `src/features/account/components/demo-order-card.tsx`            | Browser-saved demo order summary.                                                           | `@/features/account`    |
-| `ProfileSummaryCard`     | `src/features/account/components/profile-summary-card.tsx`       | Profile identity and contact summary.                                                       | `@/features/account`    |
-| `KpiCard`                | `src/features/dashboard/components/kpi-card.tsx`                 | Dashboard metric, value, change, and icon.                                                  | `@/features/dashboard`  |
+| Component                | Source                                                           | Purpose and key props                                                                              | Import                  |
+| ------------------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------- |
+| `ProductCard`            | `src/features/products/components/product-card.tsx`              | Product preview linking to details by required `id`, with favorite/cart actions and layout choice. | `@/features/products`   |
+| `ProductPurchasePanel`   | `src/features/products/components/product-purchase-panel.tsx`    | Product-detail quantity, bag, stock, and favorite controls. Client component.                      | `@/features/products`   |
+| `CatalogCategoryCard`    | `src/features/categories/components/catalog-category-card.tsx`   | Category tile with product count and locale-aware link.                                            | `@/features/categories` |
+| `CategoryFeatureCard`    | `src/features/storefront/components/category-feature-card.tsx`   | Large editorial category feature with image, copy, and link.                                       | `@/features/storefront` |
+| `CategoryMosaicCard`     | `src/features/storefront/components/category-mosaic-card.tsx`    | Full-image homepage category card; `category`, `index`, localized `name` and `description`.        | `@/features/storefront` |
+| `CategoryPairCard`       | `src/features/storefront/components/category-pair-card.tsx`      | Paired category promotion tile.                                                                    | `@/features/storefront` |
+| `CategoryStripCard`      | `src/features/storefront/components/category-strip-card.tsx`     | Uploaded category image shown as a compact icon; `category`, `locale`, `name`.                     | `@/features/storefront` |
+| `StorefrontValueCard`    | `src/features/storefront/components/storefront-value-card.tsx`   | Store value or promise in the homepage values section.                                             | `@/features/storefront` |
+| `CartItemCard`           | `src/features/cart/components/cart-item-card.tsx`                | Cart line item with quantity and remove controls.                                                  | `@/features/cart`       |
+| `CheckoutSectionCard`    | `src/features/checkout/components/checkout-section-card.tsx`     | Bordered checkout section with title, prefix, and content.                                         | `@/features/checkout`   |
+| `DeliveryOptionCard`     | `src/features/checkout/components/delivery-option-card.tsx`      | Selectable delivery method with description and price.                                             | `@/features/checkout`   |
+| `SavedAddressChoiceCard` | `src/features/checkout/components/saved-address-choice-card.tsx` | Selectable saved address with default and selected states.                                         | `@/features/checkout`   |
+| `AddressCard`            | `src/features/account/components/address-card.tsx`               | OpenAPI-backed saved address summary with edit, default, and delete actions.                       | `@/features/account`    |
+| `DemoOrderCard`          | `src/features/account/components/demo-order-card.tsx`            | Browser-saved demo order summary.                                                                  | `@/features/account`    |
+| `ProfileSummaryCard`     | `src/features/account/components/profile-summary-card.tsx`       | Profile identity and contact summary.                                                              | `@/features/account`    |
+| `KpiCard`                | `src/features/dashboard/components/kpi-card.tsx`                 | Dashboard metric, value, change, and icon.                                                         | `@/features/dashboard`  |
 
 ## Other feature components and views
 
@@ -143,4 +143,6 @@ Component boundary. Existing feature exports are listed in each feature's
 | `DashboardContactsView`            | `src/features/contacts/views/dashboard-contacts-view.tsx`                       | Route-sized contact messages table composition; Client Component.                                                 | `@/features/contacts`      |
 | `DashboardGovernmentsView`         | `src/features/governments/views/dashboard-governments-view.tsx`                 | Route-sized governorates table composition; Client Component.                                                     | `@/features/governments`   |
 | `DashboardCitiesView`              | `src/features/cities/views/dashboard-cities-view.tsx`                           | Route-sized cities table composition; Client Component.                                                           | `@/features/cities`        |
-| `ProductDetailView`                | `src/features/products/views/product-detail-view.tsx`                           | Backend-backed product gallery, purchase details, availability, and related products.                             | `@/features/products`      |
+| `ProductDetailView`                | `src/features/products/views/product-detail-view.tsx`                           | Backend-backed product gallery, purchase details, and availability; `children` appends route-owned sections.      | `@/features/products`      |
+| `ProductImageGallery`              | `src/features/products/components/product-image-gallery.tsx`                    | Interactive product cover, thumbnail rail, and full-screen all-images viewer; `images`, `productTitle`.           | `@/features/products`      |
+| `ProductRecommendations`           | `src/features/products/components/product-recommendations.tsx`                  | Server-rendered product grid; `products`, `variant="recommended" \| "subcategory"`.                               | `@/features/products`      |

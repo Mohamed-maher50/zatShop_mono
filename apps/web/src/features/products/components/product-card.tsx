@@ -10,12 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useCart } from "@/features/cart";
 import { useShopping } from "@/features/shopping";
+import { Link } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
-import { ProductQuickView } from "./product-quick-view";
 import { ProductRating } from "./product-rating";
 
 interface ProductCardProps {
-  id?: string;
+  id: string;
   imageSrc: string;
   imageAlt?: string;
   name: string;
@@ -59,12 +59,17 @@ export function ProductCard({
   return (
     <Card
       className={cn(
-        "group gap-0 overflow-hidden rounded-none border-0 bg-transparent py-0 shadow-none",
+        "group relative gap-0 overflow-hidden rounded-none border-0 bg-transparent py-0 shadow-none",
         layout === "default" && "h-full",
         layout === "compact" && "flex-row items-center gap-4 border-b pb-5",
         className,
       )}
     >
+      <Link
+        href={`/products/${id}`}
+        aria-label={name}
+        className="absolute inset-0 z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      />
       <div
         className={cn(
           "relative aspect-[1/1.12] overflow-hidden bg-product-bg dark:bg-muted",
@@ -97,20 +102,10 @@ export function ProductCard({
           })}
           aria-pressed={isFavourite}
           onClick={() => toggleFavorite(favoriteId)}
-          className="absolute end-2 top-2 rounded-full bg-background/70 sm:end-3 sm:top-3"
+          className="absolute end-2 top-2 z-20 rounded-full bg-background/70 sm:end-3 sm:top-3"
         >
           <Heart className={cn("size-3.5", isFavourite && "fill-current")} />
         </Button>
-        <ProductQuickView
-          imageSrc={imageSrc}
-          imageAlt={imageAlt ?? name}
-          name={name}
-          category={category}
-          price={price}
-          rating={rating}
-          compact={layout === "compact"}
-          onAddToCart={addToCart}
-        />
       </div>
       <div
         className={cn(
@@ -139,7 +134,7 @@ export function ProductCard({
           <Button
             onClick={addToCart}
             variant="outline"
-            className="h-10 w-full rounded-none border-border bg-transparent text-xs hover:bg-primary hover:text-primary-foreground"
+            className="relative z-20 h-10 w-full rounded-none border-border bg-transparent text-xs hover:bg-primary hover:text-primary-foreground"
             aria-label={t("addToBagLabel", { name })}
           >
             <ShoppingBag className="size-3.5" />

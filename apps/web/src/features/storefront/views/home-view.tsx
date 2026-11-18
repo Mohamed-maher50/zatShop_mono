@@ -61,7 +61,6 @@ export async function HomeView() {
         </Suspense>
         <CollectionSection
           id="new-arrivals"
-          eyebrow={t("newArrivals.eyebrow")}
           title={t("newArrivals.title")}
           description={t("newArrivals.description")}
           products={newArrivals.products}
@@ -73,7 +72,6 @@ export async function HomeView() {
         <CategoryPair />
         <CollectionSection
           id="most-loved"
-          eyebrow={t("mostLoved.eyebrow")}
           title={t("mostLoved.title")}
           description={t("mostLoved.description")}
           products={mostReviewed.products.filter(
@@ -87,7 +85,6 @@ export async function HomeView() {
         <GiftingFeature />
         <CollectionSection
           id="self-care"
-          eyebrow={t("selfCare.eyebrow")}
           title={t("selfCare.title")}
           description={t("selfCare.description")}
           products={giftsAndSelfCare.products}

@@ -2,11 +2,7 @@ import "server-only";
 
 import { apiClient } from "@/lib";
 
-import type {
-  ProductDetail,
-  ProductDetailPageData,
-} from "../types/product-detail.types";
-import { getCollectionProducts } from "./collection-products.service";
+import type { ProductDetail } from "../types/product-detail.types";
 
 function getPriceFormatter(locale: string) {
   return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-EG", {
@@ -15,10 +11,10 @@ function getPriceFormatter(locale: string) {
   });
 }
 
-export async function getProductDetailPageData(
+export async function getProduct(
   id: string,
   locale: string,
-): Promise<ProductDetailPageData | null> {
+): Promise<ProductDetail | null> {
   const { data, error, response } = await apiClient.GET("/products/{id}", {
     params: { path: { id } },
   });
@@ -38,10 +34,23 @@ export async function getProductDetailPageData(
           name: source.category.name,
           slug: source.category.slug,
         };
+
   const brand =
     !source.brand || typeof source.brand === "string"
       ? undefined
       : { name: source.brand.name };
+
+  const subcategories = (source.subcategory ?? [])
+    .map((subcategory) =>
+      typeof subcategory === "string"
+        ? { id: subcategory }
+        : {
+            id: subcategory._id ?? "",
+            name: subcategory.name,
+            slug: subcategory.slug,
+          },
+    )
+    .filter((subcategory) => subcategory.id);
   const amount = source.priceAfterDiscount ?? source.price;
   const gallery = [
     { url: source.imageCover.url, alt: source.title },
@@ -54,7 +63,7 @@ export async function getProductDetailPageData(
       images.findIndex((candidate) => candidate.url === image.url) === index,
   );
 
-  const product: ProductDetail = {
+  return {
     id: source._id ?? id,
     slug: source.slug,
     title: source.title,
@@ -74,23 +83,7 @@ export async function getProductDetailPageData(
     reviewCount: source.ratingsQuantity ?? 0,
     freeShipping: source.isFreeShipping ?? false,
     category,
+    subcategories,
     brand,
   };
-
-  let relatedProducts: ProductDetailPageData["relatedProducts"] = [];
-  try {
-    const products = await getCollectionProducts({
-      categorySlugs: category?.slug ? [category.slug] : [],
-      limit: 4,
-      locale,
-      sort: "-ratingsQuantity",
-    });
-    relatedProducts = products
-      .filter((candidate) => candidate.id !== product.id)
-      .slice(0, 3);
-  } catch (relatedError) {
-    console.error("Failed to load related products", relatedError);
-  }
-
-  return { product, relatedProducts };
 }

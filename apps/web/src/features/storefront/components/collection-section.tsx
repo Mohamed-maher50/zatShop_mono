@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Eyebrow, Paragraph, SectionTitle } from "@/components";
+import { Paragraph, SectionTitle } from "@/components";
 import { Button } from "@/components/ui/button";
 import {
   Carousel,
@@ -16,7 +16,6 @@ import { cn } from "@/lib/utils";
 
 interface CollectionSectionProps {
   id: string;
-  eyebrow: string;
   title: string;
   description: string;
   products: readonly CollectionProduct[];
@@ -26,7 +25,6 @@ interface CollectionSectionProps {
 
 export function CollectionSection({
   id,
-  eyebrow,
   title,
   description,
   products,
@@ -42,7 +40,6 @@ export function CollectionSection({
     >
       <div className="mb-8 flex flex-wrap items-end justify-between gap-5 sm:mb-10">
         <div>
-          <Eyebrow className="mb-3 font-medium">{eyebrow}</Eyebrow>
           <SectionTitle id={`${id}-title`}>{title}</SectionTitle>
           <Paragraph muted className="mt-3 max-w-md leading-6">
             {description}

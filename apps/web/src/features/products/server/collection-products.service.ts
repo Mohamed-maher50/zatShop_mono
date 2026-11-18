@@ -11,6 +11,7 @@ export interface CollectionProductsQuery {
   locale?: string;
   page?: number;
   sort?: "-createdAt" | "-ratingsQuantity";
+  subcategoryIds?: readonly string[];
 }
 
 function getPriceFormatter(locale: string) {
@@ -47,6 +48,7 @@ export async function getCollectionProducts({
   locale = "en",
   page = 1,
   sort = "-createdAt",
+  subcategoryIds = [],
 }: CollectionProductsQuery): Promise<CollectionProduct[]> {
   const priceFormatter = getPriceFormatter(locale);
   const slugs = [
@@ -58,26 +60,51 @@ export async function getCollectionProducts({
   const boundedPage = Number.isFinite(page)
     ? Math.min(100, Math.max(1, Math.trunc(page)))
     : 1;
+  const normalizedSubcategoryIds = [
+    ...new Set(subcategoryIds.map((id) => id.trim())),
+  ].filter(Boolean);
   const categoryIds = await findCategoryIds(slugs);
-  if (slugs.length > 0 && categoryIds.length === 0) return [];
+  if (
+    normalizedSubcategoryIds.length === 0 &&
+    slugs.length > 0 &&
+    categoryIds.length === 0
+  )
+    return [];
+
+  const filters: { category?: string; subcategory?: string }[] =
+    normalizedSubcategoryIds.length > 0
+      ? normalizedSubcategoryIds.map((subcategory) => ({ subcategory }))
+      : (categoryIds.length > 0 ? categoryIds : [undefined]).map(
+          (category) => ({ category }),
+        );
 
   const lists = await Promise.all(
-    (categoryIds.length > 0 ? categoryIds : [undefined]).map(
-      async (category) => {
-        const { data, error } = await apiClient.GET("/products", {
-          params: {
-            query: { category, limit: boundedLimit, page: boundedPage, sort },
+    filters.map(async ({ category, subcategory }) => {
+      const { data, error } = await apiClient.GET("/products", {
+        params: {
+          query: {
+            category,
+            limit: boundedLimit,
+            page: boundedPage,
+            sort,
+            subcategory,
           },
-        });
-        if (error || !data)
-          throw new Error("Unable to load collection products");
-        return data.data ?? [];
-      },
-    ),
+        },
+      });
+      if (error || !data) throw new Error("Unable to load collection products");
+      return data.data ?? [];
+    }),
   );
 
   return lists
     .flat()
+    .filter(
+      (product, index, products) =>
+        products.findIndex(
+          (candidate) =>
+            (candidate._id ?? candidate.slug) === (product._id ?? product.slug),
+        ) === index,
+    )
     .sort((a, b) =>
       sort === "-ratingsQuantity"
         ? (b.ratingsQuantity ?? 0) - (a.ratingsQuantity ?? 0)

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { ProductDetailView } from "@/features/products";
-import { getProductDetailPageData } from "@/features/products/server";
+import { ProductDetailView, ProductRecommendations } from "@/features/products";
+import {
+  getProduct,
+  getProductRecommendations,
+} from "@/features/products/server";
 
 export const metadata: Metadata = {
   title: "Product details | zat.",
@@ -15,9 +18,27 @@ export default async function ProductDetailPage({
   params: Promise<{ id: string; locale: string }>;
 }) {
   const { id, locale } = await params;
-  const data = await getProductDetailPageData(id, locale);
+  const product = await getProduct(id, locale);
 
-  if (!data) notFound();
+  if (!product) notFound();
 
-  return <ProductDetailView {...data} />;
+  const { recommendedProducts, subcategoryProducts } =
+    await getProductRecommendations({
+      categorySlug: product.category?.slug,
+      locale,
+      productId: product.id,
+      subcategoryIds: product.subcategories.map(
+        (subcategory) => subcategory.id,
+      ),
+    });
+
+  return (
+    <ProductDetailView product={product}>
+      <ProductRecommendations
+        products={subcategoryProducts}
+        variant="subcategory"
+      />
+      <ProductRecommendations products={recommendedProducts} />
+    </ProductDetailView>
+  );
 }

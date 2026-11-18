@@ -1,22 +1,19 @@
-import Image from "next/image";
+import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 
-import {
-  PageBreadcrumb,
-  PageContainer,
-  PageTitle,
-  SectionTitle,
-} from "@/components";
-import { Link } from "@/lib/navigation";
+import { PageBreadcrumb, PageContainer, PageTitle } from "@/components";
 
-import { ProductCard } from "../components/product-card";
+import { ProductImageGallery } from "../components/product-image-gallery";
 import { ProductPurchasePanel } from "../components/product-purchase-panel";
-import type { ProductDetailPageData } from "../types/product-detail.types";
+import type { ProductDetail } from "../types/product-detail.types";
 
 export async function ProductDetailView({
+  children,
   product,
-  relatedProducts,
-}: ProductDetailPageData) {
+}: {
+  children?: ReactNode;
+  product: ProductDetail;
+}) {
   const t = await getTranslations("productDetail");
   const categoryLabel = product.category?.name ?? t("collection");
   const makerLabel = product.brand?.name ?? categoryLabel;
@@ -34,31 +31,10 @@ export async function ProductDetailView({
       />
 
       <section className="grid gap-10 border-t py-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.75fr)] lg:gap-14 lg:py-12">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {product.images.map((image, index) => (
-            <div
-              key={`${image.url}-${index}`}
-              className={
-                index === 0
-                  ? "relative min-h-80 overflow-hidden bg-product-bg sm:col-span-2 sm:min-h-[48rem]"
-                  : "relative min-h-80 overflow-hidden bg-product-bg sm:min-h-[28rem]"
-              }
-            >
-              <Image
-                src={image.url}
-                alt={image.alt}
-                fill
-                priority={index === 0}
-                sizes={
-                  index === 0
-                    ? "(max-width: 1024px) 100vw, 60vw"
-                    : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 30vw"
-                }
-                className="object-contain p-6 sm:p-10"
-              />
-            </div>
-          ))}
-        </div>
+        <ProductImageGallery
+          images={product.images}
+          productTitle={product.title}
+        />
 
         <aside className="self-start lg:sticky lg:top-32">
           <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
@@ -120,30 +96,7 @@ export async function ProductDetailView({
           </dl>
         </aside>
       </section>
-
-      {relatedProducts.length > 0 && (
-        <section className="border-t py-16 sm:py-24">
-          <div className="mb-8 flex items-end justify-between gap-6">
-            <div>
-              <p className="mb-3 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                {t("continueExploring")}
-              </p>
-              <SectionTitle>{t("youMayAlsoLike")}</SectionTitle>
-            </div>
-            <Link
-              href="/products"
-              className="border-b border-foreground pb-1 text-xs"
-            >
-              {t("viewAll")}
-            </Link>
-          </div>
-          <div className="grid gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {relatedProducts.map((relatedProduct) => (
-              <ProductCard key={relatedProduct.id} {...relatedProduct} />
-            ))}
-          </div>
-        </section>
-      )}
+      {children}
     </PageContainer>
   );
 }

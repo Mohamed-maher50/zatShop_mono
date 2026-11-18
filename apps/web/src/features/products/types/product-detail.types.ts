@@ -1,5 +1,3 @@
-import type { CollectionProduct } from "./collection-product.types";
-
 export interface ProductDetail {
   id: string;
   slug: string;
@@ -17,10 +15,6 @@ export interface ProductDetail {
   reviewCount: number;
   freeShipping: boolean;
   category?: { id: string; name: string; slug?: string };
+  subcategories: { id: string; name?: string; slug?: string }[];
   brand?: { name: string };
-}
-
-export interface ProductDetailPageData {
-  product: ProductDetail;
-  relatedProducts: CollectionProduct[];
 }

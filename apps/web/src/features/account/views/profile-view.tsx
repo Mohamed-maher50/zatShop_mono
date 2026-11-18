@@ -1,10 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { ArrowUpRight, Heart, MapPin, Package, UserRound } from "lucide-react";
-import { Link } from "@/lib/navigation";
 import {
-  Eyebrow,
   PageBreadcrumb,
   PageContainer,
   PageDescription,
@@ -17,6 +13,9 @@ import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useShopping } from "@/features/shopping";
+import { Link } from "@/lib/navigation";
+import { ArrowUpRight, Heart, MapPin, Package, UserRound } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { ProfileFields } from "../components/account-fields";
 import { AddressBook } from "../components/address-book";
 import { DemoOrderCard } from "../components/demo-order-card";
@@ -44,13 +43,9 @@ export function ProfileView({
     <PageContainer className="min-h-[65vh] pb-20">
       <PageBreadcrumb
         label={t("breadcrumb")}
-        items={[
-          { label: t("home"), href: "/" },
-          { label: t("title") },
-        ]}
+        items={[{ label: t("home"), href: "/" }, { label: t("title") }]}
       />
       <PageHeader className="block pb-10 sm:pb-10">
-        <Eyebrow>{t("eyebrow")}</Eyebrow>
         <PageTitle>{t("title")}</PageTitle>
         <PageDescription className="leading-normal">
           {t("description")}
@@ -196,10 +191,7 @@ export function ProfileView({
               ) : (
                 <div className="space-y-5">
                   {account.orders.map((order) => (
-                    <DemoOrderCard
-                      key={order.id}
-                      order={order}
-                    />
+                    <DemoOrderCard key={order.id} order={order} />
                   ))}
                 </div>
               )}

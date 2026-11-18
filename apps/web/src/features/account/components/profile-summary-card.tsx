@@ -1,5 +1,5 @@
-import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { useTranslations } from "next-intl";
 
@@ -32,9 +32,6 @@ export function ProfileSummaryCard({
       >
         {t("accountProfile")}
       </Badge>
-      <p className="mt-4 text-[11px] leading-6 text-muted-foreground">
-        {t("syncNotice")}
-      </p>
     </Card>
   );
 }
