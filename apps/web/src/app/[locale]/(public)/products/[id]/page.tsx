@@ -18,10 +18,7 @@ async function ProductContent({ params }: ProductPageProps) {
   const product = await getProductById(id);
   if (!product) notFound();
 
-  const categoryId =
-    typeof product.category === "string"
-      ? product.category
-      : product.category._id;
+  const categoryId = product.category._id;
 
   return (
     <ProductDetailView

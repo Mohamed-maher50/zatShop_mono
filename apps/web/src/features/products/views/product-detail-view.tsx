@@ -24,8 +24,7 @@ export async function ProductDetailView({
     getTranslations("productCard"),
     getLocale(),
   ]);
-  const categoryName =
-    typeof product.category === "string" ? undefined : product.category.name;
+  const categoryName = product.category.name;
   const brandName =
     product.brand && typeof product.brand !== "string"
       ? product.brand.name

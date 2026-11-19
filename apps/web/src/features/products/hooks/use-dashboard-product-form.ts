@@ -9,7 +9,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
-import { dashboardProductSchema, type DashboardProductInput } from "../schemas/dashboard-product.schema";
+import {
+  dashboardProductSchema,
+  type DashboardProductInput,
+} from "../schemas/dashboard-product.schema";
 
 type Product = components["schemas"]["Product"];
 
@@ -17,10 +20,16 @@ function formValues(product?: Product): DashboardProductInput {
   return {
     title: product?.title ?? "",
     description: product?.description ?? "",
-    category: typeof product?.category === "string" ? product.category : product?.category._id ?? "",
-    brand: typeof product?.brand === "string" ? product.brand : product?.brand?._id ?? "",
+    category: product?.category._id ?? "",
+    brand:
+      typeof product?.brand === "string"
+        ? product.brand
+        : (product?.brand?._id ?? ""),
     price: product?.price ?? 0,
-    priceAfterDiscount: product?.priceAfterDiscount != null ? String(product.priceAfterDiscount) : "",
+    priceAfterDiscount:
+      product?.priceAfterDiscount != null
+        ? String(product.priceAfterDiscount)
+        : "",
     stock: product?.stock ?? 0,
     isFreeShipping: product?.isFreeShipping ?? false,
     imageCover: undefined,
@@ -33,8 +42,12 @@ export function useDashboardProductForm(product?: Product) {
   const t = useTranslations("products.form");
   const router = useRouter();
   const queryClient = useQueryClient();
-  const categories = apiQuery.useQuery("get", "/categories", { params: { query: { page: 1, limit: 100 } } });
-  const brands = apiQuery.useQuery("get", "/brands", { params: { query: { page: 1, limit: 100 } } });
+  const categories = apiQuery.useQuery("get", "/categories", {
+    params: { query: { page: 1, limit: 100 } },
+  });
+  const brands = apiQuery.useQuery("get", "/brands", {
+    params: { query: { page: 1, limit: 100 } },
+  });
   const uploadImages = apiQuery.useMutation("post", "/products/images");
   const createProduct = apiQuery.useMutation("post", "/products");
   const updateProduct = apiQuery.useMutation("put", "/products/{id}");
@@ -55,7 +68,10 @@ export function useDashboardProductForm(product?: Product) {
       if (values.imageCover) data.set("imageCover", values.imageCover);
       for (const image of values.images) data.append("images", image);
       const uploaded = await uploadImages.mutateAsync({
-        body: { imageCover: values.imageCover?.name, images: values.images.map((image) => image.name) },
+        body: {
+          imageCover: values.imageCover?.name,
+          images: values.images.map((image) => image.name),
+        },
         bodySerializer: () => data,
       });
       imageCover = uploaded?.data?.imageCover ?? imageCover;
@@ -67,7 +83,9 @@ export function useDashboardProductForm(product?: Product) {
       title: values.title,
       description: values.description,
       price: values.price,
-      priceAfterDiscount: values.priceAfterDiscount ? Number(values.priceAfterDiscount) : null,
+      priceAfterDiscount: values.priceAfterDiscount
+        ? Number(values.priceAfterDiscount)
+        : null,
       stock: values.stock,
       isFreeShipping: values.isFreeShipping,
       imageCover: { url: imageCover.url, id: imageCover.id },
@@ -75,11 +93,16 @@ export function useDashboardProductForm(product?: Product) {
     };
     if (product?._id) {
       await updateProduct.mutateAsync({
-        body, params: { path: { id: product._id } },
+        body,
+        params: { path: { id: product._id } },
       });
     } else {
       await createProduct.mutateAsync({
-        body: { ...body, category: values.category, brand: values.brand || undefined },
+        body: {
+          ...body,
+          category: values.category,
+          brand: values.brand || undefined,
+        },
       });
     }
     await queryClient.invalidateQueries({ queryKey: ["get", "/products"] });

@@ -3648,7 +3648,7 @@ export interface components {
                 url: string;
                 id?: string | null;
             };
-            category: components["schemas"]["ObjectId"] | components["schemas"]["Category"];
+            category: components["schemas"]["Category"];
             subcategory?: (components["schemas"]["ObjectId"] | components["schemas"]["SubCategory"])[];
             brand?: (components["schemas"]["ObjectId"] | components["schemas"]["Brand"]) | null;
             /** @example 4.7 */
