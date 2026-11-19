@@ -17,6 +17,7 @@ work being done; do not load every reference pre-emptively.
 | Add, rename, move, or remove module exports in `apps/web`                            | [module index rules](.agents/references/module-indexes.md)                     |
 | Start work that changes a module, feature, or app                                    | [module branch workflow](.agents/references/module-branches.md)                |
 | Change a form, server action, request payload, webhook payload, or domain input type | [validation and actions](.agents/references/validation-and-actions.md)         |
+| Extract or define OpenAPI components, or use API request/response types              | [OpenAPI components](reference/openapi-components.md)                          |
 | Change next-intl, message keys, locale files, or API/UI shared copy                  | [localization](.agents/references/localization.md)                             |
 | Create or change a client form, including search and filter inputs                   | [React Hook Form](.agents/references/react-hook-form.md)                       |
 | Move legacy code or complete verification                                            | [migration and verification](.agents/references/migration-and-verification.md) |
@@ -32,6 +33,9 @@ table. More-specific AGENTS.md instructions always take precedence.
 - Before editing a subdirectory, read and follow any nearer `AGENTS.md`.
 - Use focused changes and proportionate verification.
 - Import another feature only through its public API.
+- Before extracting API schemas or defining API-facing types, follow the
+  [OpenAPI components reference](reference/openapi-components.md). Reuse
+  generated component types and never hand-edit `apps/web/src/lib/api-schema.ts`.
 - Document every new `apps/web` component in the component catalog in the same change.
 - Make each module's change on its own scoped branch.
 - Keep generated files and build output out of hand-authored architecture work.
