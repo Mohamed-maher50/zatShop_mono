@@ -19,9 +19,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useShopping } from "@/features/shopping";
 import { ProfileFields } from "../components/account-fields";
 import { AddressBook } from "../components/address-book";
-import { DemoOrderCard } from "../components/demo-order-card";
+import { UserOrders } from "../components/user-orders";
 import { ProfileSummaryCard } from "../components/profile-summary-card";
-import { useAccount } from "../hooks/use-account";
 import { useProfileForm } from "../hooks/use-profile-form";
 
 export function ProfileView({
@@ -30,7 +29,6 @@ export function ProfileView({
   initialTab?: "details" | "address" | "orders";
 }) {
   const t = useTranslations("account.profile");
-  const account = useAccount();
   const { form, onSubmit, profile, profileQuery, saving } = useProfileForm();
   const { favorites } = useShopping();
   const initials = profile?.name
@@ -141,8 +139,7 @@ export function ProfileView({
               >
                 <Package className="size-3.5" />
                 <span>
-                  <span className="hidden sm:inline">{t("demo")} </span>
-                  {t("orders")} ({account.orders.length})
+                  {t("orders")}
                 </span>
               </TabsTrigger>
             </TabsList>
@@ -172,37 +169,7 @@ export function ProfileView({
               <AddressBook />
             </TabsContent>
             <TabsContent value="orders">
-              <SectionTitle variant="compact" className="mb-3">
-                {t("ordersTitle")}
-              </SectionTitle>
-              <Paragraph size="small" muted className="mb-6">
-                {t("ordersDescription")}
-              </Paragraph>
-              {account.orders.length === 0 ? (
-                <div className="flex flex-col items-center border bg-muted/40 px-6 py-12 text-center">
-                  <Package className="mb-5 size-8" strokeWidth={1} />
-                  <h3 className="text-xl font-medium">{t("emptyTitle")}</h3>
-                  <Paragraph size="small" muted className="mt-3">
-                    {t("emptyDescription")}
-                  </Paragraph>
-                  <Button
-                    asChild
-                    variant="outline"
-                    className="mt-6 rounded-none text-xs"
-                  >
-                    <Link href="/search">{t("findFavorite")}</Link>
-                  </Button>
-                </div>
-              ) : (
-                <div className="space-y-5">
-                  {account.orders.map((order) => (
-                    <DemoOrderCard
-                      key={order.id}
-                      order={order}
-                    />
-                  ))}
-                </div>
-              )}
+              <UserOrders key={profile._id} userId={profile._id ?? ""} />
             </TabsContent>
           </Tabs>
         </div>

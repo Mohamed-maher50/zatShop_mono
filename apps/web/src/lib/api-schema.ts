@@ -3134,6 +3134,8 @@ export interface paths {
                     limit?: components["parameters"]["LimitQuery"];
                     /** @description Sort fields — prefix with - for descending */
                     sort?: components["parameters"]["SortQuery"];
+                    /** @description Filter by user ID. Customer requests must use their own ID. */
+                    user?: components["schemas"]["ObjectId"];
                     isPaid?: boolean;
                     isDelivered?: boolean;
                 };
