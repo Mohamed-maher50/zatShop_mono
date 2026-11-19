@@ -22,3 +22,16 @@ export async function getProducts(query: ProductsQuery) {
 
   return data;
 }
+
+export async function getProductById(id: string) {
+  const { data, response } = await apiClient.GET("/products/{id}", {
+    params: { path: { id } },
+  });
+
+  if (response.status === 404 || response.status === 400) return null;
+  if (!response.ok || !data?.data) {
+    throw new Error(`Failed to load product (${response.status})`);
+  }
+
+  return data.data;
+}

@@ -266,6 +266,49 @@ describe("authentication", () => {
 });
 
 describe("catalog, pagination, and multipart upload", () => {
+  test("returns a category object for created, updated, and fetched products", async () => {
+    const category = await Category.create({
+      name: "Product Category",
+      slug: "product-category",
+    });
+    const { token } = await createUserAndToken("admin");
+    const created = await request(app)
+      .post("/api/v1/products")
+      .set(authorizationHeader(token))
+      .send({
+        category: category.id,
+        description: "Product category response contract.",
+        imageCover: image,
+        images: [image],
+        price: 125,
+        stock: 5,
+        title: "Category Contract Product",
+      })
+      .expect(201);
+
+    const updated = await request(app)
+      .put("/api/v1/products/" + created.body.data._id)
+      .set(authorizationHeader(token))
+      .send({ price: 120 })
+      .expect(200);
+    const detail = await request(app)
+      .get("/api/v1/products/" + created.body.data._id)
+      .expect(200);
+    const list = await request(app).get("/api/v1/products").expect(200);
+
+    for (const product of [
+      created.body.data,
+      updated.body.data,
+      detail.body.data,
+      list.body.data[0],
+    ]) {
+      expect(product.category).toMatchObject({
+        _id: category.id,
+        name: "Product Category",
+      });
+    }
+  });
+
   test("filters products by one or more category slugs", async () => {
     const { product } = await createProduct();
     const secondCategory = await Category.create({

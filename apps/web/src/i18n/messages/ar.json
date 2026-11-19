@@ -680,6 +680,26 @@
     "description": "استكشف قطعًا مختارة للطقوس اليومية والزوايا الهادئة والهدايا ذات المعنى. استخدم الفلاتر للعثور على ما يناسبك.",
     "pieces": "{count, plural, =0 {لا قطع} =1 {قطعة واحدة} =2 {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}}"
   },
+  "productDetails": {
+    "breadcrumb": "مسار التنقل",
+    "home": "الرئيسية",
+    "products": "المنتجات",
+    "quantity": "الكمية",
+    "decreaseQuantity": "قلل الكمية",
+    "increaseQuantity": "زود الكمية",
+    "addToBag": "أضف إلى السلة",
+    "addedToBag": "تمت الإضافة إلى السلة",
+    "addedAnnouncement": "تمت إضافة {title} إلى سلتك",
+    "saveFavorite": "أضف إلى المفضلة",
+    "removeFavorite": "احذف من المفضلة",
+    "inStock": "متوفر وجاهز للشحن",
+    "outOfStock": "غير متوفر حاليًا",
+    "maxInBag": "الكمية المتاحة موجودة في السلة",
+    "freeShipping": "شحن مجاني لهذا المنتج",
+    "description": "التفاصيل",
+    "relatedEyebrow": "من نفس التشكيلة",
+    "relatedTitle": "قد يعجبك أيضًا"
+  },
   "searchPage": {
     "breadcrumb": "مسار التنقل",
     "home": "الرئيسية",

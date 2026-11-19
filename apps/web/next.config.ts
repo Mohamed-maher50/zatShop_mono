@@ -8,6 +8,9 @@ const createNextIntlPlugin = createNextIntlPluginFactory(
 );
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
+const apiOrigin = new URL(
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1",
+);
 
 export default createNextIntlPlugin({
   reactStrictMode: true,
@@ -29,6 +32,12 @@ export default createNextIntlPlugin({
 
   images: {
     remotePatterns: [
+      {
+        protocol: apiOrigin.protocol === "https:" ? "https" : "http",
+        hostname: apiOrigin.hostname,
+        port: apiOrigin.port,
+        pathname: "/products/**",
+      },
       {
         protocol: "https",
         hostname: "res.cloudinary.com",

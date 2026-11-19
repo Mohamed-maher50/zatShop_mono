@@ -214,12 +214,12 @@ export const validateProductRelations: RequestHandler = asyncHandler(
 // @desc      Create product
 // @route     POST /api/v1/products
 // @access    Private
-export const createProduct = factory.createOne(ProductModel);
+export const createProduct = factory.createOne(ProductModel, "category");
 
 // @desc      Update product
 // @route     PATCH /api/v1/products/:id
 // @access    Private
-export const updateProduct = factory.updateOne(ProductModel);
+export const updateProduct = factory.updateOne(ProductModel, "category");
 
 // @desc      Delete product
 // @route     DELETE /api/v1/products/:id
