@@ -10,12 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useCart } from "@/features/cart";
 import { useShopping } from "@/features/shopping";
+import { Link } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
-import { ProductQuickView } from "./product-quick-view";
 import { ProductRating } from "./product-rating";
 
 interface ProductCardProps {
   id?: string;
+  href?: string;
   imageSrc: string;
   imageAlt?: string;
   name: string;
@@ -30,6 +31,7 @@ interface ProductCardProps {
 
 export function ProductCard({
   id,
+  href,
   imageSrc,
   imageAlt,
   name,
@@ -49,10 +51,23 @@ export function ProductCard({
   const cart = useCart();
   function addToCart() {
     const numericPrice = amount ?? Number(price.replace(/[^0-9.]/g, ""));
-    if (!Number.isFinite(numericPrice) || numericPrice <= 0) return;
+    if (!Number.isFinite(numericPrice) || numericPrice < 0) return;
     cart?.addItem({ id: id ?? name, name, imageSrc, price: numericPrice });
     setAdded(true);
   }
+
+  const productImage = (
+    <Image
+      src={imageSrc}
+      alt={imageAlt ?? name}
+      fill
+      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
+      className={cn(
+        "object-contain p-6 transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none sm:p-9",
+        layout === "compact" && "p-3 sm:p-4",
+      )}
+    />
+  );
 
   return (
     <Card
@@ -69,16 +84,17 @@ export function ProductCard({
           layout === "compact" && "aspect-square w-28 shrink-0 sm:w-32",
         )}
       >
-        <Image
-          src={imageSrc}
-          alt={imageAlt ?? name}
-          fill
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
-          className={cn(
-            "object-contain p-6 transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none sm:p-9",
-            layout === "compact" && "p-3 sm:p-4",
-          )}
-        />
+        {href ? (
+          <Link
+            href={href}
+            aria-label={name}
+            className="absolute inset-0 block"
+          >
+            {productImage}
+          </Link>
+        ) : (
+          productImage
+        )}
         {badge && layout !== "compact" && (
           <Badge
             variant="secondary"
@@ -95,7 +111,7 @@ export function ProductCard({
           })}
           aria-pressed={isFavourite}
           onClick={() => toggleFavorite(favoriteId)}
-          className="absolute end-2 top-2 rounded-full bg-background/70 sm:end-3 sm:top-3"
+          className="absolute end-2 top-2 z-10 rounded-full bg-background/70 sm:end-3 sm:top-3"
         >
           <Heart className={cn("size-3.5", isFavourite && "fill-current")} />
         </Button>
@@ -108,7 +124,16 @@ export function ProductCard({
         )}
       >
         <h3 className="text-sm font-medium leading-relaxed sm:text-base">
-          {name}
+          {href ? (
+            <Link
+              href={href}
+              className="hover:underline focus-visible:underline"
+            >
+              {name}
+            </Link>
+          ) : (
+            name
+          )}
         </h3>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-medium sm:text-sm">{price}</p>
