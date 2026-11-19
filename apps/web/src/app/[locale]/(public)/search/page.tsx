@@ -6,7 +6,7 @@ import { searchProducts } from "@/features/products/server";
 export const metadata: Metadata = {
   title: "Search the collection | zat.",
   description:
-    "Find your next favourite. Search and filter home decor, mugs, antiques and thoughtful gifts.",
+    "Find your next favourite. Search and filter home tools, beauty products, appliances, accessories and toys.",
 };
 
 export default async function SearchPage({

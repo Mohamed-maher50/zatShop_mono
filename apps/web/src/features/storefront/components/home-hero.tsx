@@ -9,11 +9,15 @@ import { ContentContainer } from "@/components";
 import { Link } from "@/lib/navigation";
 
 const heroSlides = [
-  { id: "decor", href: "/categories/decor", image: "/home/products/vase.png" },
   {
-    id: "gifts",
-    href: "/categories/gifts",
-    image: "/home/products/gift-box.png",
+    id: "homeTools",
+    href: "/categories/home-tools",
+    image: "/categories/home-tools.png",
+  },
+  {
+    id: "toys",
+    href: "/categories/toys",
+    image: "/categories/toys.png",
   },
 ] as const;
 

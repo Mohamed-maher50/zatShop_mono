@@ -138,6 +138,7 @@ export const resolveProductCategorySlug: RequestHandler = asyncHandler(
         categorySlug.split(",").map((slug) => slug.trim().toLowerCase()),
       ),
     ].filter(Boolean);
+
     if (slugs.length === 0) {
       throw new ApiError("Invalid categorySlug filter", 400);
     }
@@ -145,6 +146,7 @@ export const resolveProductCategorySlug: RequestHandler = asyncHandler(
     const categories = await CategoryModel.find({ slug: { $in: slugs } })
       .select("_id")
       .lean();
+
     request.filterObject ??= {};
     request.filterObject.category = {
       $in: categories.map((category) => category._id),

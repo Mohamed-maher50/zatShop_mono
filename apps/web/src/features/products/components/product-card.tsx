@@ -23,7 +23,6 @@ interface ProductCardProps {
   amount?: number;
   rating: number;
   reviewCount?: number;
-  category?: string;
   badge?: string;
   className?: string;
   layout?: "default" | "compact";
@@ -38,7 +37,6 @@ export function ProductCard({
   amount,
   rating,
   reviewCount,
-  category,
   badge,
   className,
   layout = "default",
@@ -101,16 +99,6 @@ export function ProductCard({
         >
           <Heart className={cn("size-3.5", isFavourite && "fill-current")} />
         </Button>
-        <ProductQuickView
-          imageSrc={imageSrc}
-          imageAlt={imageAlt ?? name}
-          name={name}
-          category={category}
-          price={price}
-          rating={rating}
-          compact={layout === "compact"}
-          onAddToCart={addToCart}
-        />
       </div>
       <div
         className={cn(
@@ -119,11 +107,6 @@ export function ProductCard({
           layout === "compact" && "flex-1 pt-0",
         )}
       >
-        {category && (
-          <p className="mb-1 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-            {category}
-          </p>
-        )}
         <h3 className="text-sm font-medium leading-relaxed sm:text-base">
           {name}
         </h3>

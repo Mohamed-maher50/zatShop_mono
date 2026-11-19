@@ -23,4 +23,5 @@ export const storefrontCategoryIconArt = {
   accessories: '<path d="M4 8h16l-1 13H5L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/>',
   "electrical-appliances":
     '<path d="M8 3v6m8-6v6M6 9h12v3a6 6 0 0 1-6 6v3m0-3a6 6 0 0 1-6-6V9Z"/>',
+  toys: '<path d="M6 7 4 5m14 2 2-2M8 6l-2-3m12 3 2-3M5 11h14a2 2 0 0 1 2 2v3a5 5 0 0 1-5 5h-1l-2-3h-2l-2 3H8a5 5 0 0 1-5-5v-3a2 2 0 0 1 2-2Zm3 3h.01m2 2h.01m5-2h.01m2 2h.01"/>',
 } as const;

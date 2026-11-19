@@ -7,7 +7,7 @@ import { searchProducts } from "@/features/products/server";
 export const metadata: Metadata = {
   title: "Shop all products | zat.",
   description:
-    "Browse the complete zat. collection of home decor, mugs, antiques, self-care essentials and thoughtful gifts.",
+    "Browse home tools, beauty products, cleaning supplies, antiques, electrical appliances, accessories and toys at zat.",
 };
 
 export default async function ProductsPage({

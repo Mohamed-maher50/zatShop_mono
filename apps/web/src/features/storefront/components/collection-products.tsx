@@ -97,11 +97,6 @@ export function CollectionProducts({
                   )}
                   rating={product.ratingsAverage ?? 0}
                   reviewCount={product.ratingsQuantity ?? 0}
-                  category={
-                    typeof product.category === "string"
-                      ? undefined
-                      : product.category.name
-                  }
                 />
               </CarouselItem>
             ))}
@@ -128,11 +123,7 @@ export function CollectionProducts({
               )}
               rating={product.ratingsAverage ?? 0}
               reviewCount={product.ratingsQuantity ?? 0}
-              category={
-                typeof product.category === "string"
-                  ? undefined
-                  : product.category.name
-              }
+
               layout={variant === "compact" ? "compact" : "default"}
             />
           ))}

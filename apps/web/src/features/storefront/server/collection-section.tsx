@@ -52,6 +52,7 @@ export async function CollectionSection({
           </a>
         </Button>
       </div>
+
       {!firstPage || !firstPage.data ? (
         <p
           role="alert"

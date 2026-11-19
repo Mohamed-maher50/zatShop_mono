@@ -28,44 +28,35 @@ export function StorefrontFooter() {
               {t("explore")}
             </h2>
             <div className="flex flex-col items-start gap-3 text-xs">
-              <Link
-                href="/categories/decor"
-                className="hover:underline"
-              >
-                {t("decor")}
+              <Link href="/categories/home-tools" className="hover:underline">
+                {t("homeTools")}
               </Link>
               <Link
-                href="/categories/antique"
+                href="/categories/beauty-products"
                 className="hover:underline"
               >
-                {t("antique")}
+                {t("beautyProducts")}
               </Link>
               <Link
-                href="/categories/mugs"
+                href="/categories/cleaning-supplies"
                 className="hover:underline"
               >
-                {t("mugs")}
+                {t("cleaningSupplies")}
               </Link>
-              <Link href="/products" className="hover:underline">
-                {t("collection")}
-              </Link>
-              <Link
-                href="/products?sort=rating"
-                className="hover:underline"
-              >
-                {t("mostLoved")}
+              <Link href="/categories/antiques" className="hover:underline">
+                {t("antiques")}
               </Link>
               <Link
-                href="/#new-arrivals"
+                href="/categories/electrical-appliances"
                 className="hover:underline"
               >
-                {t("newArrivals")}
+                {t("electricalAppliances")}
               </Link>
-              <Link
-                href="/categories/gifts"
-                className="hover:underline"
-              >
-                {t("thoughtfulGifts")}
+              <Link href="/categories/accessories" className="hover:underline">
+                {t("accessories")}
+              </Link>
+              <Link href="/categories/toys" className="hover:underline">
+                {t("toys")}
               </Link>
             </div>
           </div>

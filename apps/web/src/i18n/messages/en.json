@@ -693,17 +693,17 @@
     "eyebrow": "The everyday edit",
     "heroLabel": "Featured zat collections",
     "heroSlides": {
-      "decor": {
-        "titleLead": "MAKE ROOM",
-        "titleStrong": "FOR YOU.",
-        "description": "Simple pieces can change the feel of a room. Find decor that feels like yours.",
-        "imageAlt": "Ceramic vase from the zat decor collection"
+      "homeTools": {
+        "titleLead": "A TIDIER HOME",
+        "titleStrong": "EVERY DAY.",
+        "description": "Practical picks for the kitchen, storage and everyday home tasks.",
+        "imageAlt": "Home tools for kitchen and storage"
       },
-      "gifts": {
-        "titleLead": "GIVE A",
-        "titleStrong": "GOOD FEELING.",
-        "description": "A small gesture can stay with someone. Find a thoughtful gift at zat.",
-        "imageAlt": "Zat gift box wrapped with a gold ribbon"
+      "toys": {
+        "titleLead": "PLAYTIME",
+        "titleStrong": "MADE BRIGHTER.",
+        "description": "Selected toys that bring joy to every moment of play.",
+        "imageAlt": "Wooden children's toys and a plush rabbit"
       }
     },
     "previousSlide": "Previous collection",
@@ -738,32 +738,19 @@
       }
     },
     "metadata": {
-      "title": "zat. — Everyday objects, thoughtfully chosen",
-      "description": "Discover considered home objects, ceramics, self-care essentials and thoughtful gifts. A little less, a little better."
+      "title": "zat. | Home Essentials, Beauty & Accessories",
+      "description": "Shop home tools, beauty products, cleaning supplies, antiques, electrical appliances, accessories and toys in curated collections at zat."
     },
     "categoriesTitle": "Find your world.",
     "categoriesDescription": "Explore collections for the spaces and moments that matter.",
     "categoryNames": {
-      "fashion": "Fashion",
-      "electronics": "Electronics",
-      "decor": "Decor",
-      "antique": "Antique",
-      "mugs": "Mugs",
-      "self-care": "Self-care",
-      "gifts": "Thoughtful gifts",
       "home-tools": "Home essentials",
       "beauty-products": "Beauty",
-      "printed-goods": "Prints",
       "antiques": "Antiques",
       "cleaning-supplies": "Cleaning",
-      "office-supplies": "Office",
       "accessories": "Accessories",
-      "electrical-appliances": "Appliances"
-    },
-    "categoryDescriptions": {
-      "decor": "Objects that make a space",
-      "antique": "Character in every detail",
-      "mugs": "A better everyday ritual"
+      "electrical-appliances": "Appliances",
+      "toys": "Toys"
     },
     "collection": {
       "explore": "Explore collections",
@@ -809,6 +796,34 @@
       "eyebrow": "Keep discovering / 07",
       "title": "More for your everyday.",
       "description": "There’s always another size, another detail, another favourite to discover."
+    },
+    "homeTools": {
+      "title": "Home Tools for Kitchen and Storage",
+      "description": "Shop kitchen tools, food containers and organisers for everyday tasks at home."
+    },
+    "beautyProducts": {
+      "title": "Beauty Products and Daily Skincare",
+      "description": "Explore makeup and skincare essentials for your everyday routine."
+    },
+    "cleaningSupplies": {
+      "title": "Home Cleaning Supplies",
+      "description": "Find floor, glass and kitchen cleaners alongside practical cleaning tools."
+    },
+    "antiques": {
+      "title": "Antiques and Classic Home Decor",
+      "description": "Discover clocks, lanterns and vintage-inspired details with character."
+    },
+    "electricalAppliances": {
+      "title": "Electrical Appliances for Kitchen and Home",
+      "description": "Shop useful appliances for cooking, coffee and everyday care at home."
+    },
+    "accessories": {
+      "title": "Accessories for Everyday Style",
+      "description": "Explore bags, watches, sunglasses and finishing touches for your look."
+    },
+    "toys": {
+      "title": "Toys for Kids and Playtime",
+      "description": "Browse toys for fun moments and thoughtful gifts."
     },
     "pair": {
       "label": "Discover more collections",
@@ -996,13 +1011,13 @@
     "descriptionStart": "Everyday objects.",
     "descriptionEnd": "Thoughtful gifts. A little more you.",
     "explore": "Explore",
-    "decor": "Decor",
-    "antique": "Antique",
-    "mugs": "Mugs",
-    "collection": "The collection",
-    "mostLoved": "Most loved",
-    "newArrivals": "New arrivals",
-    "thoughtfulGifts": "Thoughtful gifts",
+    "homeTools": "Home tools",
+    "beautyProducts": "Beauty products",
+    "cleaningSupplies": "Cleaning supplies",
+    "antiques": "Antiques",
+    "electricalAppliances": "Electrical appliances",
+    "accessories": "Accessories",
+    "toys": "Toys",
     "closer": "A little closer",
     "ourStory": "Our story",
     "contact": "Get in touch",

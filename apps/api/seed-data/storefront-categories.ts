@@ -9,19 +9,13 @@ import { CategoryModel } from "../models/categoryModel.js";
 import { storefrontCategoryIconArt } from "./storefront-category-icon-art.js";
 
 const storefrontCategories = [
-  { slug: "decor", name: "Decor" },
-  { slug: "antique", name: "Antique" },
-  { slug: "mugs", name: "Mugs" },
-  { slug: "self-care", name: "Self-care" },
-  { slug: "gifts", name: "Thoughtful gifts" },
   { slug: "home-tools", name: "أدوات منزلية" },
   { slug: "beauty-products", name: "مستحضرات" },
-  { slug: "printed-goods", name: "مطبوعات" },
   { slug: "antiques", name: "أنتيكات" },
   { slug: "cleaning-supplies", name: "منظفات" },
-  { slug: "office-supplies", name: "أدوات مكتبية" },
   { slug: "accessories", name: "إكسسوارات" },
   { slug: "electrical-appliances", name: "أجهزة كهربائية" },
+  { slug: "toys", name: "ألعاب" },
 ] as const;
 
 const uploadDirectory = fileURLToPath(

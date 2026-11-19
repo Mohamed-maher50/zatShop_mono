@@ -86,14 +86,25 @@ export function filterCatalogue(
   );
   const subcategories = Array.from(
     new Map(
-      products.map((product) => [
-        `${product.categorySlug}/${product.subcategorySlug}`,
-        {
-          slug: product.subcategorySlug,
-          name: product.subcategory,
-          category: product.categorySlug,
-        },
-      ]),
+      products
+        .filter(
+          (
+            product,
+          ): product is typeof product & {
+            subcategory: string;
+            subcategorySlug: string;
+          } =>
+            typeof product.subcategory === "string" &&
+            typeof product.subcategorySlug === "string",
+        )
+        .map((product) => [
+          `${product.categorySlug}/${product.subcategorySlug}`,
+          {
+            slug: product.subcategorySlug,
+            name: product.subcategory,
+            category: product.categorySlug,
+          },
+        ]),
     ).values(),
   );
   return {
