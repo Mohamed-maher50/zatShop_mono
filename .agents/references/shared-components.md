@@ -89,7 +89,7 @@ public `index.ts` across feature boundaries.
 | `SavedAddressChoiceCard` | `src/features/checkout/components/saved-address-choice-card.tsx` | Selectable saved address with default and selected states.                                           | `@/features/checkout`        |
 | `AddressCard`            | `src/features/account/components/address-card.tsx`               | OpenAPI-backed saved address summary with edit, default, and delete actions.                         | `@/features/account`         |
 | `DemoOrderCard`          | `src/features/account/components/demo-order-card.tsx`            | Browser-saved demo order summary.                                                                    | `@/features/account`         |
-| `ProfileSummaryCard`     | `src/features/account/components/profile-summary-card.tsx`       | Profile identity and contact summary.                                                                | `@/features/account`         |
+| `ProfileSummaryCard`     | `src/features/account/components/profile-summary-card.tsx`       | Compact profile identity row with avatar, name, and email; wraps long values and supports RTL. Props: `initials`, `name`, `email`, optional `image`. | `@/features/account`         |
 | `KpiCard`                | `src/features/dashboard/components/kpi-card.tsx`                 | Dashboard metric, value, change, and icon.                                                           | `@/features/dashboard`       |
 
 ## Other feature components and views
