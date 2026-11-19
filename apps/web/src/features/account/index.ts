@@ -1,5 +1,7 @@
 export { AddressCard } from "./components/address-card";
-export { DemoOrderCard } from "./components/demo-order-card";
+export { OrderCard } from "./components/order-card";
+export { UserOrders } from "./components/user-orders";
+export type { AccountOrder } from "./types/order.types";
 export { ProfileSummaryCard } from "./components/profile-summary-card";
 export { AddressBook } from "./components/address-book";
 export { useAccount } from "./hooks/use-account";

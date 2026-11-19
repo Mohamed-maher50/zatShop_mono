@@ -2803,6 +2803,11 @@ paths:
         - $ref: "#/components/parameters/PageQuery"
         - $ref: "#/components/parameters/LimitQuery"
         - $ref: "#/components/parameters/SortQuery"
+        - name: user
+          in: query
+          description: Filter by user ID. Customer requests must use their own ID.
+          schema:
+            $ref: "#/components/schemas/ObjectId"
         - name: isPaid
           in: query
           schema:
