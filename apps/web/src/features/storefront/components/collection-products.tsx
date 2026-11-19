@@ -88,6 +88,7 @@ export function CollectionProducts({
               >
                 <ProductCard
                   id={product._id ?? product.slug}
+                  href={product._id ? `/products/${product._id}` : undefined}
                   imageSrc={product.imageCover.url}
                   imageAlt={product.title}
                   name={product.title}
@@ -114,6 +115,7 @@ export function CollectionProducts({
             <ProductCard
               key={product._id ?? product.slug}
               id={product._id ?? product.slug}
+              href={product._id ? `/products/${product._id}` : undefined}
               imageSrc={product.imageCover.url}
               imageAlt={product.title}
               name={product.title}

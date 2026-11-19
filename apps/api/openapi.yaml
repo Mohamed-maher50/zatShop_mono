@@ -379,9 +379,7 @@ components:
                   type: string
                   nullable: true
             category:
-              oneOf:
-                - $ref: "#/components/schemas/ObjectId"
-                - $ref: "#/components/schemas/Category"
+              $ref: "#/components/schemas/Category"
             subcategory:
               type: array
               items:

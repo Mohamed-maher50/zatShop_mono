@@ -680,6 +680,26 @@
     "description": "Explore thoughtful pieces for everyday rituals, quiet corners, and meaningful gifts. Use filters to find exactly your kind of good.",
     "pieces": "{count, plural, =0 {No pieces} =1 {# piece} other {# pieces}}"
   },
+  "productDetails": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "products": "Products",
+    "quantity": "Quantity",
+    "decreaseQuantity": "Decrease quantity",
+    "increaseQuantity": "Increase quantity",
+    "addToBag": "Add to bag",
+    "addedToBag": "Added to bag",
+    "addedAnnouncement": "{title} added to your bag",
+    "saveFavorite": "Save to favourites",
+    "removeFavorite": "Remove from favourites",
+    "inStock": "In stock and ready to ship",
+    "outOfStock": "Currently out of stock",
+    "maxInBag": "Available quantity already in bag",
+    "freeShipping": "Complimentary shipping for this item",
+    "description": "The details",
+    "relatedEyebrow": "From the same collection",
+    "relatedTitle": "You may also like"
+  },
   "searchPage": {
     "breadcrumb": "Breadcrumb",
     "home": "Home",

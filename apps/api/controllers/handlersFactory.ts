@@ -118,7 +118,10 @@ export const deleteOne = <TDocument>(model: Model<TDocument>): RequestHandler =>
   });
 
 // @desc    Update a single document
-export const updateOne = <TDocument>(model: Model<TDocument>): RequestHandler =>
+export const updateOne = <TDocument>(
+  model: Model<TDocument>,
+  populatePath?: string,
+): RequestHandler =>
   asyncHandler(async (request, response, next) => {
     const document = await model.findByIdAndUpdate(
       request.params.id,
@@ -139,6 +142,10 @@ export const updateOne = <TDocument>(model: Model<TDocument>): RequestHandler =>
 
     const savedDocument = await document.save();
 
+    if (populatePath) {
+      await model.populate(savedDocument, populatePath);
+    }
+
     if (isProduct(savedDocument)) {
       setImageUrl(savedDocument);
     }
@@ -147,9 +154,16 @@ export const updateOne = <TDocument>(model: Model<TDocument>): RequestHandler =>
   });
 
 // @desc    Create a new document
-export const createOne = <TDocument>(model: Model<TDocument>): RequestHandler =>
+export const createOne = <TDocument>(
+  model: Model<TDocument>,
+  populatePath?: string,
+): RequestHandler =>
   asyncHandler(async (request, response) => {
     const newDocument = await model.create(request.body);
+
+    if (populatePath) {
+      await model.populate(newDocument, populatePath);
+    }
 
     if (isProduct(newDocument)) {
       setImageUrl(newDocument);
