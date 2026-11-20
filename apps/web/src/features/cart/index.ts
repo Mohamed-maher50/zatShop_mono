@@ -1,5 +1,6 @@
 export { CartItemCard } from "./components/cart-item-card";
 export { CartButton, CartProvider, useCart } from "./components/cart-provider";
+export type { CartContextValue } from "./components/cart-provider";
 export {
   cartItemSchema,
   cartProductSchema,
@@ -14,4 +15,5 @@ export {
   getNextQuantity,
   isApiProductId,
   toCartItems,
+  toCartSnapshot,
 } from "./shared/cart-state";

@@ -14,9 +14,10 @@ const bundle = await build({
   platform: "node",
   write: false,
 });
-const { getNextQuantity, isApiProductId, toCartItems } = await import(
-  `data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`
-);
+const { getNextQuantity, isApiProductId, toCartItems, toCartSnapshot } =
+  await import(
+    `data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`
+  );
 
 test("calculates the absolute quantity for API writes", () => {
   assert.equal(getNextQuantity(2, 1), 3);
@@ -59,4 +60,27 @@ test("API cart items use the server price and a safe image fallback", () => {
 
 test("a missing server cart is an empty cart", () => {
   assert.deepEqual(toCartItems(null), []);
+  assert.deepEqual(toCartSnapshot(null), {
+    cartId: null,
+    items: [],
+    subtotal: 0,
+    total: 0,
+  });
+});
+
+test("checkout receives the server cart ID and totals", () => {
+  assert.deepEqual(
+    toCartSnapshot({
+      _id: "507f1f77bcf86cd799439011",
+      items: [],
+      subtotal: 100,
+      totalPriceAfterDiscount: 80,
+    }),
+    {
+      cartId: "507f1f77bcf86cd799439011",
+      items: [],
+      subtotal: 100,
+      total: 80,
+    },
+  );
 });

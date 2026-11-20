@@ -346,20 +346,28 @@ export function AddressFields({
 
 interface AddressBookFieldsProps {
   form: UseFormReturn<AddressBookEntry>;
+  showDefault?: boolean;
 }
 
-export function AddressBookFields({ form }: AddressBookFieldsProps) {
+export function AddressBookFields({
+  form,
+  showDefault = true,
+}: AddressBookFieldsProps) {
   const t = useTranslations("account.fields");
   const tBook = useTranslations("account.addressBook");
   const governorateId = useWatch({
     control: form.control,
     name: "governorate",
   });
-  const governorates = apiQuery.useQuery("get", "/governments");
+  const governorates = apiQuery.useQuery("get", "/governments", {
+    params: { query: { limit: 100, page: 1 } },
+  });
   const cities = apiQuery.useQuery(
     "get",
     "/cities",
-    { params: { query: { government_id: governorateId } } },
+    {
+      params: { query: { government_id: governorateId, limit: 100, page: 1 } },
+    },
     { enabled: Boolean(governorateId) },
   );
 
@@ -522,25 +530,27 @@ export function AddressBookFields({ form }: AddressBookFieldsProps) {
           </Field>
         )}
       />
-      <FormField
-        control={form.control}
-        name="isDefault"
-        render={({ field }) => (
-          <Field className="text-xs sm:col-span-2" orientation="horizontal">
-            <FormItem className="flex items-center gap-3 space-y-0">
-              <FormControl>
-                <Checkbox
-                  checked={field.value === true}
-                  onCheckedChange={field.onChange}
-                />
-              </FormControl>
-              <FormLabel className="font-normal">
-                {tBook("useAsDefault")}
-              </FormLabel>
-            </FormItem>
-          </Field>
-        )}
-      />
+      {showDefault && (
+        <FormField
+          control={form.control}
+          name="isDefault"
+          render={({ field }) => (
+            <Field className="text-xs sm:col-span-2" orientation="horizontal">
+              <FormItem className="flex items-center gap-3 space-y-0">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value === true}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+                <FormLabel className="font-normal">
+                  {tBook("useAsDefault")}
+                </FormLabel>
+              </FormItem>
+            </Field>
+          )}
+        />
+      )}
     </FieldGroup>
   );
 }

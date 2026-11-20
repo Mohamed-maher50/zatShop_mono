@@ -3,6 +3,7 @@
 import type { FormEvent } from "react";
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useSession } from "next-auth/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -38,8 +39,22 @@ import { checkoutSchema } from "../schemas/checkout.schema";
 import type { CheckoutInput } from "../schemas/checkout.schema";
 import { getCheckoutTotals } from "../shared/checkout-totals";
 import type { DeliveryMethod } from "../shared/checkout-totals";
+import { CashCheckoutView } from "./cash-checkout-view";
 
 export function CheckoutView() {
+  const { status } = useSession();
+  const tCheckout = useTranslations("checkoutCash");
+  if (status === "authenticated") return <CashCheckoutView />;
+  if (status === "loading")
+    return (
+      <PageContainer className="py-16">
+        <p role="status">{tCheckout("loading")}</p>
+      </PageContainer>
+    );
+  return <DemoCheckoutView />;
+}
+
+function DemoCheckoutView() {
   const tCart = useTranslations("cart");
   const cart = useCart();
   const account = useAccount();
