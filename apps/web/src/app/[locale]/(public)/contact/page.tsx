@@ -1,10 +1,14 @@
 import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import type { Metadata } from "next";
+import { getLocalizedAlternates } from "@/app/seo";
+import { getSiteOrigin } from "@/app/site-origin";
 
 export const metadata: Metadata = {
   title: "تواصل معنا | متجر ذات",
   description:
     "تواصل مع متجر ذات. نحن هنا لمساعدتك في الأسئلة المتعلقة بالمنتجات والطلبات وغير ذلك.",
+  alternates: getLocalizedAlternates("/contact", "ar", getSiteOrigin()),
+  robots: { index: false, follow: true },
 };
 
 export default function ContactPage() {

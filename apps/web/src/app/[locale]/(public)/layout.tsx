@@ -7,11 +7,18 @@ import { notFound } from "next/navigation";
 import { StorefrontFooter, StorefrontHeader } from "@/features/storefront";
 import { CartProvider } from "@/features/cart";
 import { routing } from "@/i18n/routing";
+import { getSiteOrigin } from "@/app/site-origin";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteOrigin()),
   title: "zat. — Everyday objects, thoughtfully chosen",
   description:
     "Explore home decor, vintage-inspired details, mugs, self-care essentials and thoughtful gifts.",
+  openGraph: {
+    siteName: "zat.",
+    type: "website",
+    images: ["/home/editorial-hero.webp"],
+  },
 };
 
 export default async function RootLayout({

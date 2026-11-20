@@ -9,10 +9,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 
 import { getTranslations } from "next-intl/server";
-import { CatalogueResults } from "../components/catalogue-results";
-import type { CatalogueResult } from "../types/catalogue.types";
+import { SearchCatalogueResults } from "../components/search-catalogue-results";
+import type { SearchCatalogueResult } from "../types/search-catalogue.types";
 interface ProductsViewProps {
-  result: CatalogueResult;
+  result: SearchCatalogueResult;
 }
 
 export async function ProductsView({ result }: ProductsViewProps) {
@@ -39,7 +39,7 @@ export async function ProductsView({ result }: ProductsViewProps) {
         </Badge>
       </PageHeader>
 
-      <CatalogueResults result={result} basePath="/products" />
+      <SearchCatalogueResults result={result} />
     </PageContainer>
   );
 }

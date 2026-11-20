@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
-import { catalogProducts } from "@/features/products";
+import { getProducts } from "@/features/products/server";
 import { apiClient, type paths } from "@/lib";
 import { catalogCategories } from "../data/catalog-categories";
 import type { CategorySummary } from "../types/category.types";
@@ -37,19 +37,44 @@ export async function getStorefrontCategoryPage(page: number) {
   };
 }
 
-export function listCategories(): CategorySummary[] {
-  return catalogCategories.map((category) => ({
-    ...category,
-    productCount: catalogProducts.filter(
-      (product) => product.categorySlug === category.slug,
-    ).length,
-    subcategories: category.subcategories.map((subcategory) => ({
-      ...subcategory,
-      productCount: catalogProducts.filter(
-        (product) =>
-          product.categorySlug === category.slug &&
-          product.subcategorySlug === subcategory.slug,
-      ).length,
-    })),
-  }));
+export async function listCategories(): Promise<CategorySummary[]> {
+  "use cache";
+
+  cacheLife("minutes");
+  cacheTag(storefrontCategoriesTag);
+
+  const firstPage = await getCategories({ page: 1, limit: 100 });
+  const pageCount = firstPage.paginationResult?.numberOfPages ?? 1;
+  const otherPages = await Promise.all(
+    Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) =>
+      getCategories({ page: index + 2, limit: 100 }),
+    ),
+  );
+  const categories = [firstPage, ...otherPages]
+    .flatMap((page) => page.data ?? [])
+    .flatMap((category) =>
+      category.slug ? [{ ...category, slug: category.slug }] : [],
+    );
+
+  return Promise.all(
+    categories.map(async (category) => {
+      const slug = category.slug;
+      const curated = catalogCategories.find((item) => item.slug === slug);
+      const products = await getProducts({
+        categorySlug: slug,
+        page: 1,
+        limit: 1,
+      });
+
+      return {
+        slug,
+        name: category.name,
+        image: category.image ?? curated?.image ?? "/placeholder.jpg",
+        description: curated?.description ?? "",
+        detail: curated?.detail ?? category.name,
+        subcategories: [],
+        productCount: products.results ?? products.data?.length ?? 0,
+      } satisfies CategorySummary;
+    }),
+  );
 }

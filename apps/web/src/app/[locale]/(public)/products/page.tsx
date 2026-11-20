@@ -1,21 +1,54 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-import { ProductsView } from "@/features/products";
-import type { CatalogueSearchParams } from "@/features/products";
-import { searchProducts } from "@/features/products/server";
+import { loadSearchQuery, ProductsView } from "@/features/products";
+import { getSearchCatalogue } from "@/features/products/server";
+import { routing } from "@/i18n/routing";
+import { getLocalizedAlternates } from "@/app/seo";
+import { getSiteOrigin } from "@/app/site-origin";
 
-export const metadata: Metadata = {
-  title: "Shop all products | zat.",
-  description:
-    "Browse home tools, beauty products, cleaning supplies, antiques, electrical appliances, accessories and toys at zat.",
-};
+interface ProductsPageProps {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export async function generateMetadata({
+  params,
+  searchParams,
+}: ProductsPageProps): Promise<Metadata> {
+  const [{ locale }, query] = await Promise.all([params, searchParams]);
+  const t = await getTranslations({ locale, namespace: "productsPage" });
+  const title = `${t("products")} | zat.`;
+  const description = t("description");
+
+  return {
+    title,
+    description,
+    alternates: getLocalizedAlternates(
+      "/products",
+      locale,
+      getSiteOrigin(),
+      routing.locales,
+    ),
+    robots:
+      Object.keys(query).length > 0
+        ? { index: false, follow: true }
+        : undefined,
+    openGraph: {
+      title,
+      description,
+      url: `/${locale}/products`,
+      locale,
+      siteName: "zat.",
+      type: "website",
+    },
+  };
+}
 
 export default async function ProductsPage({
   searchParams,
-}: {
-  searchParams: Promise<CatalogueSearchParams>;
-}) {
-  const query = await searchParams;
+}: ProductsPageProps) {
+  const filters = await loadSearchQuery(searchParams);
 
-  return <ProductsView result={searchProducts(query)} />;
+  return <ProductsView result={await getSearchCatalogue(filters)} />;
 }

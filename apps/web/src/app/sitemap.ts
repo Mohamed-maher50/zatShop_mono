@@ -4,14 +4,11 @@ import { routing } from "@/i18n/routing";
 import { getProducts } from "@/features/products/server";
 import { getSiteOrigin } from "./site-origin";
 
-const publicPaths = [
-  "",
-  "/about",
-  "/categories",
-  "/contact",
-  "/products",
-  "/search",
-];
+const translatedPaths = ["", "/products"];
+const singleLanguagePaths = [
+  { path: "/about", locale: "ar" },
+  { path: "/categories", locale: "en" },
+] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
@@ -38,15 +35,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("Unable to include product pages in sitemap", error);
   }
 
-  return [...publicPaths, ...productIds.map((id) => `/products/${id}`)].flatMap(
-    (path) => {
-      const languages = Object.fromEntries(
-        routing.locales.map((locale) => [locale, `${origin}/${locale}${path}`]),
-      );
-      return routing.locales.map((locale) => ({
-        url: `${origin}/${locale}${path}`,
-        alternates: { languages },
-      }));
-    },
-  );
+  const translatedPages = translatedPaths.flatMap((path) => {
+    const languages = Object.fromEntries(
+      routing.locales.map((locale) => [locale, `${origin}/${locale}${path}`]),
+    );
+    return routing.locales.map((locale) => ({
+      url: `${origin}/${locale}${path}`,
+      alternates: { languages },
+    }));
+  });
+
+  return [
+    ...translatedPages,
+    ...singleLanguagePaths.map(({ path, locale }) => ({
+      url: `${origin}/${locale}${path}`,
+    })),
+    ...[...new Set(productIds)].flatMap((id) =>
+      routing.locales.map((locale) => ({
+        url: `${origin}/${locale}/products/${id}`,
+      })),
+    ),
+  ];
 }

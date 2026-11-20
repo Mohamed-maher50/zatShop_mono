@@ -9,7 +9,7 @@
     "generate:api": "openapi-typescript ../api/openapi.yaml -o src/lib/api-schema.ts",
     "lint": "eslint .",
     "start": "next start",
-    "test": "node --test tests/cart-state.test.mjs tests/checkout-new-order.test.mjs tests/shopping-image-schema.test.mjs",
+    "test": "node --test tests/cart-state.test.mjs tests/checkout-new-order.test.mjs tests/shopping-image-schema.test.mjs tests/seo.test.mjs",
     "test:ui": "node --test tests/ui-direction.test.mjs"
   },
   "dependencies": {

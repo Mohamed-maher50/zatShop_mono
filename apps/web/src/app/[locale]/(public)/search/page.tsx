@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Search the collection | zat.",
   description:
     "Find your next favourite. Search and filter home tools, beauty products, appliances, accessories and toys.",
+  robots: { index: false, follow: true },
 };
 
 export default async function SearchPage({

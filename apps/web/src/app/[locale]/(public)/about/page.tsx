@@ -1,11 +1,23 @@
 import { CheckCircle, Heart, Globe } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
+import { getLocalizedAlternates } from "@/app/seo";
+import { getSiteOrigin } from "@/app/site-origin";
 
-export const metadata: Metadata = {
-  title: "من نحن | متجر ذات",
-  description:
-    "تعرّف على متجر ذات — رسالتنا، قيمنا، والتزامنا بتقديم منتجات مختارة بعناية لمنزلك واحتياجات الجمال.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    title: "من نحن | متجر ذات",
+    description:
+      "تعرّف على متجر ذات — رسالتنا، قيمنا، والتزامنا بتقديم منتجات مختارة بعناية لمنزلك واحتياجات الجمال.",
+    alternates: getLocalizedAlternates("/about", "ar", getSiteOrigin()),
+    robots: locale === "en" ? { index: false, follow: true } : undefined,
+  };
+}
 
 export default function AboutPage() {
   return (
@@ -45,11 +57,13 @@ export default function AboutPage() {
                 لاحتياجات المنزل ومنتجات الجمال تجربة ممتعة وسلسة.
               </p>
             </div>
-            <div className="h-96 bg-muted  overflow-hidden">
-              <img
-                src="/artisan-craftsmanship-workshop.jpg"
-                alt="حِرفية ذات"
-                className="w-full h-full object-cover"
+            <div className="relative h-96 overflow-hidden bg-muted">
+              <Image
+                src="/home/ceramics.webp"
+                alt="قطع خزفية مختارة للمنزل"
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover"
               />
             </div>
           </div>
