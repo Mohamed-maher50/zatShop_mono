@@ -956,6 +956,19 @@ describe("coupon edge cases", () => {
 });
 
 describe("contacts", () => {
+  test("lists public contact subjects from the submission schema", async () => {
+    const response = await request(app)
+      .get("/api/v1/contacts/subjects")
+      .expect(200);
+    expect(response.body.data).toEqual([
+      "product",
+      "order",
+      "feedback",
+      "partnership",
+      "other",
+    ]);
+  });
+
   test("accepts public messages and restricts contact management to staff", async () => {
     const contactBody = {
       email: "customer@example.com",

@@ -12,11 +12,14 @@ import {
   createContact,
   deleteContact,
   getContact,
+  getContactSubjects,
   getContacts,
   updateContact,
 } from "../controllers/ContactsController.js";
 import { executeDeletedMiddleware } from "../middlewares/softDeleteMiddleware.js";
 const router = express.Router();
+
+router.get("/subjects", getContactSubjects);
 
 router.route("/").post(validate({ body: createContactSchema }), createContact);
 

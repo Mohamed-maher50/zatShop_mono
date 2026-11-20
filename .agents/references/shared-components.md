@@ -67,6 +67,11 @@ All shared table rendering components are exported from `@/components`.
 
 ## Feature cards
 
+| Component     | Source                                              | Purpose and key props                                                | Import                |
+| ------------- | --------------------------------------------------- | -------------------------------------------------------------------- | --------------------- |
+| `ContactForm` | `src/features/contacts/components/contact-form.tsx` | Submits a public contact message; `subjects` from the API.           | `@/features/contacts` |
+| `ContactView` | `src/features/contacts/views/contact-view.tsx`      | Public contact page layout; `subjects` and optional contact details. | `@/features/contacts` |
+
 Cards stay in their owning feature and are imported through that feature's
 public `index.ts` across feature boundaries.
 

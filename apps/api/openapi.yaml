@@ -2456,6 +2456,25 @@ paths:
                         items:
                           $ref: "#/components/schemas/Contact"
 
+  /contacts/subjects:
+    get:
+      tags: [Contacts]
+      summary: List available contact subjects
+      responses:
+        "200":
+          description: Contact subject values
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: string
+                      enum: [product, order, feedback, partnership, other]
+
   /contacts/{id}:
     get:
       tags: [Contacts]

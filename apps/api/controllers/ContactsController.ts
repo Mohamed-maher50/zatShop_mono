@@ -1,5 +1,13 @@
 import { ContactModel } from "../models/ContactModel.js";
 import * as factory from "./handlersFactory.js";
+import { createContactSchema } from "@repo/zod";
+import type { Request, Response } from "express";
+
+export function getContactSubjects(_request: Request, response: Response) {
+  response
+    .status(200)
+    .json({ data: createContactSchema.shape.subject.options });
+}
 
 // @desc      Create contact
 // @route     POST /api/v1/contacts
