@@ -72,7 +72,7 @@ public `index.ts` across feature boundaries.
 
 | Component                | Source                                                           | Purpose and key props                                                                                | Import                       |
 | ------------------------ | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `ProductCard`            | `src/features/products/components/product-card.tsx`              | Product preview with image, price, favorite/cart actions, optional detail `href`, and layout choice. | `@/features/products`        |
+| `ProductCard`            | `src/features/products/components/product-card.tsx`              | Product preview with image, price, favorite/cart actions, optional detail `href`, layout choice, and controlled `favoriteState`. | `@/features/products`        |
 | `ProductDetailSkeleton`  | `src/features/products/components/product-detail-skeleton.tsx`   | Minimal loading shell for the product detail route.                                                  | `@/features/products`        |
 | `ProductGallery`         | `src/features/products/components/product-gallery.tsx`           | Product cover and selectable thumbnails; `title`, `images`. Client component.                        | `@/features/products`        |
 | `ProductPurchaseActions` | `src/features/products/components/product-purchase-actions.tsx`  | Quantity, cart, and favourite actions; product ID, title, image, price, stock. Client component.     | `@/features/products`        |
