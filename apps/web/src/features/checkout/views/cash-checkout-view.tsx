@@ -104,7 +104,7 @@ export function CashCheckoutView() {
           <Form {...form}>
             <form onSubmit={onSubmit} className="space-y-7" noValidate>
               <h2 className="text-xl font-medium">{t("shippingAddress")}</h2>
-              {savedAddresses.data && savedAddresses.data.length > 0 && (
+              {savedAddresses.length > 0 && (
                 <label className="block space-y-2 text-sm">
                   <span>{t("savedAddress")}</span>
                   <select
@@ -113,11 +113,13 @@ export function CashCheckoutView() {
                     className="h-11 w-full border border-border bg-background px-3"
                   >
                     <option value="">{t("newAddress")}</option>
-                    {savedAddresses.data.map((address) => (
-                      <option key={address.id} value={address.id}>
-                        {address.fullName} — {address.address}
-                      </option>
-                    ))}
+                    {savedAddresses.map((address) =>
+                      address._id ? (
+                        <option key={address._id} value={address._id}>
+                          {address.fullName} — {address.address}
+                        </option>
+                      ) : null,
+                    )}
                   </select>
                 </label>
               )}
