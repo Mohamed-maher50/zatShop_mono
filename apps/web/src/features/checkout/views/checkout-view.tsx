@@ -2,6 +2,7 @@
 
 import type { FormEvent } from "react";
 import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
   ArrowRight,
@@ -39,6 +40,7 @@ import { getCheckoutTotals } from "../shared/checkout-totals";
 import type { DeliveryMethod } from "../shared/checkout-totals";
 
 export function CheckoutView() {
+  const tCart = useTranslations("cart");
   const cart = useCart();
   const account = useAccount();
   const [step, setStep] = useState<"details" | "review">("details");
@@ -77,7 +79,7 @@ export function CheckoutView() {
     setDraft(result.data);
     setStep("review");
   }
-  function createDemoOrder() {
+  async function createDemoOrder() {
     if (!draft || !cart.ready || cart.items.length === 0 || submitted.current)
       return;
     submitted.current = true;
@@ -88,6 +90,10 @@ export function CheckoutView() {
       ...getCheckoutTotals(cart.items, delivery),
       delivery,
     };
+    if (!(await cart.clearCart())) {
+      submitted.current = false;
+      return;
+    }
     setPersisted(account.addDemoOrder(order));
     if (saveDetails) {
       const {
@@ -107,7 +113,6 @@ export function CheckoutView() {
       );
     }
     setCompletedOrder(order);
-    cart.clearCart();
   }
 
   return (
@@ -162,7 +167,16 @@ export function CheckoutView() {
         })}
       </ol>
 
-      {!cart.ready || !account.ready ? (
+      {cart.loadFailed ? (
+        <div className="py-16">
+          <p role="alert" className="text-sm text-destructive">
+            {tCart("loadFailed")}
+          </p>
+          <Button variant="outline" onClick={cart.retry} className="mt-4">
+            {tCart("retry")}
+          </Button>
+        </div>
+      ) : !cart.ready || !account.ready ? (
         <p role="status" className="py-16 text-sm text-muted-foreground">
           Loading your bag and saved details…
         </p>
@@ -404,7 +418,10 @@ export function CheckoutView() {
                 </p>
                 <Button
                   type="button"
-                  onClick={createDemoOrder}
+                  onClick={() => {
+                    void createDemoOrder();
+                  }}
+                  disabled={cart.isSaving}
                   className="h-12 w-full rounded-none text-xs"
                 >
                   Create demo order <ArrowRight className="size-4" />

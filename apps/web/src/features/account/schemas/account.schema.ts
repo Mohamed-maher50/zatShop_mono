@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { cartItemSchema } from "@/features/shopping";
+import { cartItemSchema } from "@/features/cart";
 
 export const contactSchema = z.object({
   firstName: z.string().trim().min(2, "Enter at least 2 characters.").max(60),

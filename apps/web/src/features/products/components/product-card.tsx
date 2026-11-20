@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { useCart } from "@/features/cart";
+import { isApiProductId, useCart } from "@/features/cart";
 import { useWishlist } from "@/features/wishlist";
 import { Link } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -44,17 +44,24 @@ export function ProductCard({
   layout = "default",
 }: ProductCardProps) {
   const t = useTranslations("productCard");
+  const tCart = useTranslations("cart");
   const canFavorite = Boolean(id && /^[a-f\d]{24}$/i.test(id));
   const { isAuthenticated, isLoading, isMutating, products, toggleProduct } =
     useWishlist({ enabled: canFavorite });
   const isFavourite = products.some((product) => product._id === id);
   const [added, setAdded] = useState(false);
   const cart = useCart();
-  function addToCart() {
+  const canAddToCart = !isAuthenticated || Boolean(id && isApiProductId(id));
+  async function addToCart() {
     const numericPrice = amount ?? Number(price.replace(/[^0-9.]/g, ""));
     if (!Number.isFinite(numericPrice) || numericPrice < 0) return;
-    cart?.addItem({ id: id ?? name, name, imageSrc, price: numericPrice });
-    setAdded(true);
+    const saved = await cart.addItem({
+      id: id ?? name,
+      name,
+      imageSrc,
+      price: numericPrice,
+    });
+    if (saved) setAdded(true);
   }
 
   const productImage = (
@@ -151,10 +158,18 @@ export function ProductCard({
         </div>
         <div className={cn("pt-4", layout === "default" && "mt-auto")}>
           <Button
-            onClick={addToCart}
+            onClick={() => {
+              void addToCart();
+            }}
+            disabled={!cart.ready || cart.isSaving || !canAddToCart}
             variant="outline"
             className="h-10 w-full rounded-none border-border bg-transparent text-xs hover:bg-primary hover:text-primary-foreground"
-            aria-label={t("addToBagLabel", { name })}
+            aria-label={
+              canAddToCart
+                ? t("addToBagLabel", { name })
+                : tCart("unavailableProduct")
+            }
+            title={!canAddToCart ? tCart("unavailableProduct") : undefined}
           >
             <ShoppingBag className="size-3.5" />
             {t("addToBag")}

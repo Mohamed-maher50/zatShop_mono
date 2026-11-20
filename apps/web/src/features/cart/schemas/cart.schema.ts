@@ -15,11 +15,11 @@ export const cartProductSchema = z.object({
   price: z.number().finite().nonnegative(),
 });
 export const cartItemSchema = cartProductSchema.extend({
-  quantity: z.number().int().min(1).max(99),
+  quantity: z.number().int().min(1),
 });
-export const shoppingSchema = z.object({
+export const cartStorageSchema = z.object({
   items: z.array(cartItemSchema).max(100),
 });
 export type CartProduct = z.infer<typeof cartProductSchema>;
 export type CartItem = z.infer<typeof cartItemSchema>;
-export type ShoppingState = z.infer<typeof shoppingSchema>;
+export type CartStorageState = z.infer<typeof cartStorageSchema>;

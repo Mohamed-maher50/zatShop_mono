@@ -614,7 +614,12 @@
     "remove": "إزالة {name}",
     "subtotal": "المجموع الفرعي",
     "continueToCheckout": "المتابعة إلى إتمام الطلب",
-    "demoNotice": "تشكيلة تجريبية · لا يتم تحصيل أي دفعة."
+    "demoNotice": "تشكيلة تجريبية · لا يتم تحصيل أي دفعة.",
+    "loading": "جارٍ تحميل سلتك…",
+    "loadFailed": "تعذر تحميل سلتك.",
+    "retry": "حاول مرة أخرى",
+    "updateFailed": "تعذر تحديث سلتك. حاول مرة أخرى.",
+    "unavailableProduct": "لا يمكن إضافة هذا المنتج إلى سلتك."
   },
   "catalogue": {
     "catalogueLabel": "كتالوج المنتجات",

@@ -614,7 +614,12 @@
     "remove": "Remove {name}",
     "subtotal": "Subtotal",
     "continueToCheckout": "Continue to checkout",
-    "demoNotice": "Demo collection · no payment is taken."
+    "demoNotice": "Demo collection · no payment is taken.",
+    "loading": "Loading your bag…",
+    "loadFailed": "Your bag could not be loaded.",
+    "retry": "Try again",
+    "updateFailed": "Your bag could not be updated. Please try again.",
+    "unavailableProduct": "This product cannot be added to your bag."
   },
   "catalogue": {
     "catalogueLabel": "Product catalogue",
