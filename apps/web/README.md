@@ -3,7 +3,7 @@
 Run the API and web app from the repository root with `pnpm dev`. The web app
 uses port `3002` and calls the API at `http://localhost:8000/api/v1` by default.
 
-## Authentication setup
+## Environment setup
 
 Set these variables for the web app in `apps/web/.env.local` during local
 development, or in the deployment environment:
@@ -12,10 +12,15 @@ development, or in the deployment environment:
 NEXTAUTH_SECRET=<a stable random secret of at least 32 bytes>
 NEXTAUTH_URL=http://localhost:3002
 NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+SITE_URL=http://localhost:3002
 ```
 
 Set `NEXTAUTH_URL` to the deployed web origin outside local development. The
-API requires its own database, JWT, and SMTP configuration; see
+optional `SITE_URL` sets the canonical origin in `sitemap.xml` and `robots.txt`;
+it falls back to `NEXTAUTH_URL`, then the Vercel deployment URL. Set it to the
+production web origin when a deployment has multiple hostnames.
+
+The API requires its own database, JWT, and SMTP configuration; see
 `apps/api/ENVIRONMENT.md`. Password recovery sends a six-digit email code.
 
 Google sign-in is optional. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
