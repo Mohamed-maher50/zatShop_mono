@@ -21,7 +21,14 @@ export function useCashCheckoutForm() {
   const userId = session?.user.id;
   const queryClient = useQueryClient();
   const submitting = useRef(false);
-  const [order, setOrder] = useState<Order | null>(null);
+  const [completedOrder, setCompletedOrder] = useState<{
+    cartId: string;
+    order: Order;
+  } | null>(null);
+  const order =
+    completedOrder && (!cart.cartId || cart.cartId === completedOrder.cartId)
+      ? completedOrder.order
+      : null;
   const [submissionError, setSubmissionError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { chooseAddress, form, savedAddresses, selectedAddressId } =
@@ -39,7 +46,7 @@ export function useCashCheckoutForm() {
         body: { shippingAddress: values },
       });
       if (!result.data) throw new Error("Order response was empty.");
-      setOrder(result.data);
+      setCompletedOrder({ cartId: cart.cartId, order: result.data });
       await Promise.allSettled([
         queryClient.invalidateQueries({ queryKey: ["get", "/cart", userId] }),
         queryClient.invalidateQueries({ queryKey: ["get", "/orders"] }),
