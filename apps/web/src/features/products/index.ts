@@ -9,12 +9,25 @@ export { ProductGallery } from "./components/product-gallery";
 export { ProductPurchaseActions } from "./components/product-purchase-actions";
 export { ProductQuickView } from "./components/product-quick-view";
 export { ProductRating } from "./components/product-rating";
+export { SearchCatalogueResults } from "./components/search-catalogue-results";
 export { catalogProducts } from "./data/catalog-products";
 export type { CatalogProduct } from "./data/catalog-products";
 export { useProductsTable } from "./hooks/use-products-table";
+export { useSearchCatalogueForm } from "./hooks/use-search-catalogue-form";
+export {
+  createCatalogueFiltersSchema,
+  catalogueSearchSchema,
+} from "./schemas/search-catalogue.schema";
+export type {
+  CatalogueFiltersInput,
+  CatalogueSearchInput,
+} from "./schemas/search-catalogue.schema";
 export { dashboardProductSchema } from "./schemas/dashboard-product.schema";
 export type { DashboardProductInput } from "./schemas/dashboard-product.schema";
 export { filterCatalogue } from "./shared/filter-catalogue";
+export { loadSearchQuery, searchQueryParsers } from "./shared/search-query";
+export type { SearchQuery } from "./shared/search-query";
+export type { SearchCatalogueResult } from "./types/search-catalogue.types";
 export type {
   CatalogueFilters,
   CatalogueResult,

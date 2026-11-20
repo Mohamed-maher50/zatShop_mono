@@ -1364,6 +1364,12 @@ export interface paths {
                     category?: components["schemas"]["ObjectId"];
                     /** @description Filter by one or more comma-separated category slugs; cannot be combined with category */
                     categorySlug?: string;
+                    /** @description Filter by subcategory slug */
+                    subcategorySlug?: string;
+                    /** @description Minimum product price */
+                    "price[gte]"?: number;
+                    /** @description Maximum product price */
+                    "price[lte]"?: number;
                     /** @description Filter by brand ID */
                     brand?: components["schemas"]["ObjectId"];
                     /**

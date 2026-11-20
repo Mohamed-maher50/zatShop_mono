@@ -1614,6 +1614,23 @@ paths:
           schema:
             type: string
           description: Filter by one or more comma-separated category slugs; cannot be combined with category
+        - name: subcategorySlug
+          in: query
+          schema:
+            type: string
+          description: Filter by subcategory slug
+        - name: price[gte]
+          in: query
+          schema:
+            type: number
+            minimum: 0
+          description: Minimum product price
+        - name: price[lte]
+          in: query
+          schema:
+            type: number
+            minimum: 0
+          description: Maximum product price
         - name: brand
           in: query
           schema:

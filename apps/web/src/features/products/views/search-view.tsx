@@ -7,23 +7,16 @@ import {
   PageHeader,
   PageTitle,
 } from "@/components";
-import { CatalogueResults } from "../components/catalogue-results";
-import type { CatalogueResult } from "../types/catalogue.types";
+import { SearchCatalogueResults } from "../components/search-catalogue-results";
+import type { SearchCatalogueResult } from "../types/search-catalogue.types";
 
-export function SearchView({
-  result,
-}: {
-  result: CatalogueResult;
-}) {
+export function SearchView({ result }: { result: SearchCatalogueResult }) {
   const t = useTranslations("searchPage");
   return (
     <PageContainer>
       <PageBreadcrumb
         label={t("breadcrumb")}
-        items={[
-          { label: t("home"), href: "/" },
-          { label: t("search") },
-        ]}
+        items={[{ label: t("home"), href: "/" }, { label: t("search") }]}
       />
       <PageHeader className="block pb-9 sm:pb-12">
         <Eyebrow>{t("eyebrow")}</Eyebrow>
@@ -36,7 +29,7 @@ export function SearchView({
           {t("description")}
         </PageDescription>
       </PageHeader>
-      <CatalogueResults result={result} basePath="/search" />
+      <SearchCatalogueResults result={result} />
     </PageContainer>
   );
 }

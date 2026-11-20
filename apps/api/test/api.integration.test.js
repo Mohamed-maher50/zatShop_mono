@@ -23,6 +23,7 @@ import { CityModel } from "../models/CitiesModel.js";
 import { GovernmentModel } from "../models/governmentModel.js";
 import Order from "../models/orderModel.js";
 import Product from "../models/productModel.js";
+import SubCategory from "../models/subCategoryModel.js";
 import User from "../models/userModel.js";
 
 process.env.GOOGLE_CLIENT_ID = "test-client-id";
@@ -343,6 +344,68 @@ describe("catalog, pagination, and multipart upload", () => {
       .get("/api/v1/products?categorySlug=unknown")
       .expect(200);
     expect(unknownCategory.body.data).toEqual([]);
+  });
+
+  test("filters paginated products by subcategory slug and price range", async () => {
+    const { category, product } = await createProduct();
+    const subcategory = await SubCategory.create({
+      category: category._id,
+      name: "Kitchen Tools",
+      slug: "kitchen-tools",
+    });
+    await Product.updateOne(
+      { _id: product._id },
+      { $set: { subcategory: [subcategory._id] } },
+    );
+    await Product.create({
+      category: category._id,
+      description: "Another kitchen product.",
+      imageCover: image,
+      images: [image],
+      price: 250,
+      slug: "expensive-kitchen-product",
+      stock: 2,
+      subcategory: [subcategory._id],
+      title: "Expensive Kitchen Product",
+    });
+    await Product.create({
+      category: category._id,
+      description: "A cheap kitchen product.",
+      imageCover: image,
+      images: [image],
+      price: 50,
+      slug: "cheap-kitchen-product",
+      stock: 2,
+      subcategory: [subcategory._id],
+      title: "Cheap Kitchen Product",
+    });
+    await Product.create({
+      category: category._id,
+      description: "A product outside the chosen subcategory.",
+      imageCover: image,
+      images: [image],
+      price: 150,
+      slug: "other-subcategory-product",
+      stock: 2,
+      title: "Other Subcategory Product",
+    });
+
+    const response = await request(app)
+      .get("/api/v1/products")
+      .query({
+        categorySlug: "test-category",
+        subcategorySlug: "kitchen-tools",
+        "price[gte]": 100,
+        "price[lte]": 200,
+        page: 1,
+        limit: 12,
+      })
+      .expect(200);
+
+    expect(response.body.results).toBe(1);
+    expect(response.body.data.map((item) => item.slug)).toEqual([
+      "test-product",
+    ]);
   });
 
   test("enforces category authorization, then creates, lists, updates, and deletes categories", async () => {

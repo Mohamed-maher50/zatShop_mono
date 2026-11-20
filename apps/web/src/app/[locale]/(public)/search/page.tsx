@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SearchView } from "@/features/products";
-import type { CatalogueSearchParams } from "@/features/products";
-import { searchProducts } from "@/features/products/server";
+import { loadSearchQuery } from "@/features/products";
+import { getSearchCatalogue } from "@/features/products/server";
 
 export const metadata: Metadata = {
   title: "Search the collection | zat.",
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<CatalogueSearchParams>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const query = await searchParams;
-  return <SearchView result={searchProducts(query)} />;
+  const filters = await loadSearchQuery(searchParams);
+  return <SearchView result={await getSearchCatalogue(filters)} />;
 }
