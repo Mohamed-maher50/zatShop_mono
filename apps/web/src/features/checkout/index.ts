@@ -7,6 +7,6 @@ export { SavedAddressChoiceCard } from "./components/saved-address-choice-card";
 export { checkoutSchema } from "./schemas/checkout.schema";
 export type { CheckoutInput } from "./schemas/checkout.schema";
 export { getCheckoutTotals } from "./shared/checkout-totals";
-export { toOrderAddress } from "./shared/order-request";
 export { useCashCheckoutForm } from "./hooks/use-cash-checkout-form";
+export { useCheckoutAddresses } from "./hooks/use-checkout-addresses";
 export type { DeliveryMethod } from "./shared/checkout-totals";
