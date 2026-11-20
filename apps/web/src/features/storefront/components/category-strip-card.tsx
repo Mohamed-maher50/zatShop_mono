@@ -12,7 +12,11 @@ interface CategoryStripCardProps {
 export function CategoryStripCard({ category, name }: CategoryStripCardProps) {
   return (
     <Link
-      href={`/categories/${category.slug}`}
+      href={
+        category.slug
+          ? `/search?category=${encodeURIComponent(category.slug)}`
+          : "/search"
+      }
       className="group flex min-h-24 flex-col items-center justify-center px-2 py-2 text-center outline-offset-2 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-primary active:opacity-70 motion-reduce:transition-none"
     >
       {category.image ? (

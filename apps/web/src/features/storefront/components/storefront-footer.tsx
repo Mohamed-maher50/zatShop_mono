@@ -28,34 +28,43 @@ export function StorefrontFooter() {
               {t("explore")}
             </h2>
             <div className="flex flex-col items-start gap-3 text-xs">
-              <Link href="/categories/home-tools" className="hover:underline">
+              <Link
+                href="/search?category=home-tools"
+                className="hover:underline"
+              >
                 {t("homeTools")}
               </Link>
               <Link
-                href="/categories/beauty-products"
+                href="/search?category=beauty-products"
                 className="hover:underline"
               >
                 {t("beautyProducts")}
               </Link>
               <Link
-                href="/categories/cleaning-supplies"
+                href="/search?category=cleaning-supplies"
                 className="hover:underline"
               >
                 {t("cleaningSupplies")}
               </Link>
-              <Link href="/categories/antiques" className="hover:underline">
+              <Link
+                href="/search?category=antiques"
+                className="hover:underline"
+              >
                 {t("antiques")}
               </Link>
               <Link
-                href="/categories/electrical-appliances"
+                href="/search?category=electrical-appliances"
                 className="hover:underline"
               >
                 {t("electricalAppliances")}
               </Link>
-              <Link href="/categories/accessories" className="hover:underline">
+              <Link
+                href="/search?category=accessories"
+                className="hover:underline"
+              >
                 {t("accessories")}
               </Link>
-              <Link href="/categories/toys" className="hover:underline">
+              <Link href="/search?category=toys" className="hover:underline">
                 {t("toys")}
               </Link>
             </div>

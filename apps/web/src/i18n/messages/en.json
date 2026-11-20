@@ -675,6 +675,8 @@
     "priceRange": "Price range",
     "minimum": "Minimum (EGP)",
     "maximum": "Maximum (EGP)",
+    "invalidPrice": "Enter a valid price.",
+    "maxBelowMin": "Maximum price must be at least the minimum price.",
     "any": "Any",
     "sortBy": "Sort by",
     "featured": "Featured",

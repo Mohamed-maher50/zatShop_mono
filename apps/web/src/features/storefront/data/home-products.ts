@@ -8,7 +8,7 @@ export const homeCategories = catalogCategories.map((category) => ({
   name: category.name,
   description: category.description,
   image: category.image,
-  href: `/categories/${category.slug}`,
+  href: `/search?category=${encodeURIComponent(category.slug)}`,
 }));
 
 export const homeCategorySections = [

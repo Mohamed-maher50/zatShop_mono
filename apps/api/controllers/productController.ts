@@ -155,11 +155,59 @@ export const resolveProductCategorySlug: RequestHandler = asyncHandler(
   },
 );
 
+export const resolveProductSearchFilters: RequestHandler = asyncHandler(
+  async (request, _response, next) => {
+    const subcategorySlug = request.query.subcategorySlug;
+    if (subcategorySlug !== undefined) {
+      if (typeof subcategorySlug !== "string" || !subcategorySlug.trim()) {
+        throw new ApiError("Invalid subcategorySlug filter", 400);
+      }
+      const subcategories = await SubCategory.find({
+        slug: subcategorySlug.trim().toLowerCase(),
+        isDeleted: { $ne: true },
+      })
+        .select("_id")
+        .lean();
+      request.filterObject ??= {};
+      request.filterObject.subcategory = {
+        $in: subcategories.map((subcategory) => subcategory._id),
+      };
+    }
+
+    const priceFilter: { $gte?: number; $lte?: number } = {};
+    for (const [key, operator] of [
+      ["price[gte]", "$gte"],
+      ["price[lte]", "$lte"],
+    ] as const) {
+      const value = request.query[key];
+      if (value === undefined) continue;
+      const parsed = Number(value);
+      if (
+        typeof value !== "string" ||
+        !value.trim() ||
+        !Number.isFinite(parsed) ||
+        parsed < 0
+      ) {
+        throw new ApiError(`Invalid ${key} filter`, 400);
+      }
+      priceFilter[operator] = parsed;
+    }
+    if (priceFilter.$gte !== undefined || priceFilter.$lte !== undefined) {
+      request.filterObject ??= {};
+      request.filterObject.price = priceFilter;
+    }
+    next();
+  },
+);
+
 // @desc      Get all products
 // @route     GET /api/v1/products
 // @access    Public
 export const getProducts = factory.getAll(ProductModel, "Products", [
   "categorySlug",
+  "subcategorySlug",
+  "price[gte]",
+  "price[lte]",
 ]);
 
 // @desc      Get specific product by id

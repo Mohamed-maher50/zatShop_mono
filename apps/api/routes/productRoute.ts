@@ -12,6 +12,7 @@ import {
   getProduct,
   getProducts,
   resolveProductCategorySlug,
+  resolveProductSearchFilters,
   saveUploadedProductImages,
   updateProduct,
   setProductSlug,
@@ -30,7 +31,12 @@ router.use("/:productId/reviews", reviewRoute);
 
 router
   .route("/")
-  .get(executeDeletedMiddleware, resolveProductCategorySlug, getProducts)
+  .get(
+    executeDeletedMiddleware,
+    resolveProductCategorySlug,
+    resolveProductSearchFilters,
+    getProducts,
+  )
   .post(
     authController.auth,
     authController.allowedTo("admin", "manager"),

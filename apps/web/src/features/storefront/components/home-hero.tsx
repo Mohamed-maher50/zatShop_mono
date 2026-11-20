@@ -11,12 +11,12 @@ import { Link } from "@/lib/navigation";
 const heroSlides = [
   {
     id: "homeTools",
-    href: "/categories/home-tools",
+    href: "/search?category=home-tools",
     image: "/categories/home-tools.png",
   },
   {
     id: "toys",
-    href: "/categories/toys",
+    href: "/search?category=toys",
     image: "/categories/toys.png",
   },
 ] as const;

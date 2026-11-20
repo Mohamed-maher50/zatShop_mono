@@ -17,7 +17,10 @@ export function CatalogCategoryCard({
 }: CatalogCategoryCardProps) {
   return (
     <Card className="gap-0 overflow-hidden rounded-none border-0 bg-transparent py-0 shadow-none">
-      <Link href={`/categories/${category.slug}`} className="group">
+      <Link
+        href={`/search?category=${encodeURIComponent(category.slug)}`}
+        className="group"
+      >
         <div className="relative aspect-[1.6/1] overflow-hidden bg-muted">
           <Image
             src={category.image}
@@ -47,7 +50,7 @@ export function CatalogCategoryCard({
       <div className="flex flex-wrap gap-2 border-t pt-4">
         {category.subcategories.map((subcategory) => (
           <Link
-            href={`/categories/${category.slug}/${subcategory.slug}`}
+            href={`/search?category=${encodeURIComponent(category.slug)}&subcategory=${encodeURIComponent(subcategory.slug)}`}
             key={subcategory.slug}
             className="border px-3 py-2 text-[10px] transition-colors hover:bg-primary hover:text-primary-foreground"
           >
