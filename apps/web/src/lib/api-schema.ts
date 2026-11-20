@@ -1808,7 +1808,11 @@ export interface paths {
                          *       ]
                          *     }
                          */
-                        "application/json": unknown;
+                        "application/json": {
+                            /** @enum {string} */
+                            status: "success";
+                            data: components["schemas"]["Product"][];
+                        };
                     };
                 };
             };

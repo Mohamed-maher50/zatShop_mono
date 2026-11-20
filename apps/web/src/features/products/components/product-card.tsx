@@ -27,6 +27,11 @@ interface ProductCardProps {
   badge?: string;
   className?: string;
   layout?: "default" | "compact";
+  favoriteState?: {
+    isFavorite: boolean;
+    onToggle: () => void;
+    disabled?: boolean;
+  };
 }
 
 export function ProductCard({
@@ -42,11 +47,13 @@ export function ProductCard({
   badge,
   className,
   layout = "default",
+  favoriteState,
 }: ProductCardProps) {
   const t = useTranslations("productCard");
   const { favorites, toggleFavorite } = useShopping();
   const favoriteId = id ?? name;
-  const isFavourite = favorites.includes(favoriteId);
+  const isFavourite =
+    favoriteState?.isFavorite ?? favorites.includes(favoriteId);
   const [added, setAdded] = useState(false);
   const cart = useCart();
   function addToCart() {
@@ -110,7 +117,12 @@ export function ProductCard({
             name,
           })}
           aria-pressed={isFavourite}
-          onClick={() => toggleFavorite(favoriteId)}
+          onClick={() =>
+            favoriteState
+              ? favoriteState.onToggle()
+              : toggleFavorite(favoriteId)
+          }
+          disabled={favoriteState?.disabled}
           className="absolute end-2 top-2 z-10 rounded-full bg-background/70 sm:end-3 sm:top-3"
         >
           <Heart className={cn("size-3.5", isFavourite && "fill-current")} />

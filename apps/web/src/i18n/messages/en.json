@@ -1037,6 +1037,25 @@
       "saveSessionOnly": "Your details are saved for this session. Browser storage is unavailable."
     }
   },
+  "favoritesPage": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "title": "Your favorites.",
+    "eyebrow": "Keep the good things close",
+    "accountDescription": "A little collection of things you love, saved to your account.",
+    "browserDescription": "A little collection of things you love, saved in this browser.",
+    "loadingCount": "Loading favorites…",
+    "loading": "Loading your saved pieces…",
+    "savedCount": "{count, plural, one {# saved piece} other {# saved pieces}}",
+    "loadError": "Could not load your wishlist.",
+    "retry": "Try again",
+    "emptyTitle": "Good things are worth saving.",
+    "emptyDescription": "Tap the heart on any product to add it here. Your next favourite is waiting to be found.",
+    "explore": "Explore the collection",
+    "footerDescription": "Change your mind? Tap a filled heart to remove a piece. Add your favourites to your bag whenever you’re ready.",
+    "discover": "Discover more collections",
+    "updateError": "Could not update your wishlist. Try again."
+  },
   "footer": {
     "homeLabel": "Back to Zat home",
     "descriptionStart": "Everyday objects.",
