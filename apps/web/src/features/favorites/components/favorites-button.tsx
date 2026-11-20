@@ -1,22 +1,25 @@
 "use client";
 
 import { Heart } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
-import { useShopping } from "@/features/shopping";
+import { useWishlist } from "@/features/wishlist";
 
 export function FavoritesButton() {
-  const { favorites } = useShopping();
+  const t = useTranslations("footer");
+  const { isAuthenticated, products } = useWishlist();
+  if (!isAuthenticated) return null;
   return (
     <Button asChild variant="ghost" size="icon-sm" className="relative">
       <Link
         href="/favorites"
-        aria-label={`Favorites, ${favorites.length} saved products`}
+        aria-label={`${t("favorites")} (${products.length})`}
       >
         <Heart className="size-4" />
-        {favorites.length > 0 && (
+        {products.length > 0 && (
           <span className="absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[9px] text-primary-foreground">
-            {favorites.length}
+            {products.length}
           </span>
         )}
       </Link>

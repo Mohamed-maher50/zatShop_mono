@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useShopping } from "@/features/shopping";
+import { useWishlist } from "@/features/wishlist";
 import { ProfileFields } from "../components/account-fields";
 import { AddressBook } from "../components/address-book";
 import { UserOrders } from "../components/user-orders";
@@ -30,7 +30,7 @@ export function ProfileView({
 }) {
   const t = useTranslations("account.profile");
   const { form, onSubmit, profile, profileQuery, saving } = useProfileForm();
-  const { favorites } = useShopping();
+  const { products: favorites } = useWishlist();
   const initials = profile?.name
     .split(/\s+/)
     .filter(Boolean)
@@ -42,10 +42,7 @@ export function ProfileView({
     <PageContainer className="min-h-[65vh] pb-20">
       <PageBreadcrumb
         label={t("breadcrumb")}
-        items={[
-          { label: t("home"), href: "/" },
-          { label: t("title") },
-        ]}
+        items={[{ label: t("home"), href: "/" }, { label: t("title") }]}
       />
       <PageHeader className="block pb-10 sm:pb-10">
         <Eyebrow>{t("eyebrow")}</Eyebrow>
@@ -138,9 +135,7 @@ export function ProfileView({
                 className="gap-1 rounded-none border-0 px-1 py-3 text-[10px] data-[state=active]:border-b data-[state=active]:border-primary data-[state=active]:shadow-none sm:gap-1.5 sm:px-3 sm:text-xs"
               >
                 <Package className="size-3.5" />
-                <span>
-                  {t("orders")}
-                </span>
+                <span>{t("orders")}</span>
               </TabsTrigger>
             </TabsList>
             <TabsContent value="details">

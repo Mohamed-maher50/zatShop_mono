@@ -17,7 +17,7 @@ const bundle = await build({
   platform: "node",
   write: false,
 });
-const { cartProductSchema } = await import(
+const { cartProductSchema, shoppingSchema } = await import(
   `data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`
 );
 
@@ -61,4 +61,15 @@ test("cart accepts a free product price from the product API", () => {
     }).success,
     true,
   );
+});
+
+test("existing browser cart survives removal of local favorites", () => {
+  const result = shoppingSchema.parse({
+    items: [
+      { ...product, imageSrc: "/categories/home-tools.png", quantity: 1 },
+    ],
+    favorites: ["home-tools-1"],
+  });
+  assert.equal(result.items.length, 1);
+  assert.equal("favorites" in result, false);
 });

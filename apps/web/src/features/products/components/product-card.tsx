@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useCart } from "@/features/cart";
-import { useShopping } from "@/features/shopping";
+import { useWishlist } from "@/features/wishlist";
 import { Link } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { ProductRating } from "./product-rating";
@@ -27,11 +27,6 @@ interface ProductCardProps {
   badge?: string;
   className?: string;
   layout?: "default" | "compact";
-  favoriteState?: {
-    isFavorite: boolean;
-    onToggle: () => void;
-    disabled?: boolean;
-  };
 }
 
 export function ProductCard({
@@ -47,13 +42,12 @@ export function ProductCard({
   badge,
   className,
   layout = "default",
-  favoriteState,
 }: ProductCardProps) {
   const t = useTranslations("productCard");
-  const { favorites, toggleFavorite } = useShopping();
-  const favoriteId = id ?? name;
-  const isFavourite =
-    favoriteState?.isFavorite ?? favorites.includes(favoriteId);
+  const canFavorite = Boolean(id && /^[a-f\d]{24}$/i.test(id));
+  const { isAuthenticated, isLoading, isMutating, products, toggleProduct } =
+    useWishlist({ enabled: canFavorite });
+  const isFavourite = products.some((product) => product._id === id);
   const [added, setAdded] = useState(false);
   const cart = useCart();
   function addToCart() {
@@ -110,23 +104,23 @@ export function ProductCard({
             {badge}
           </Badge>
         )}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t(isFavourite ? "removeFavorite" : "saveFavorite", {
-            name,
-          })}
-          aria-pressed={isFavourite}
-          onClick={() =>
-            favoriteState
-              ? favoriteState.onToggle()
-              : toggleFavorite(favoriteId)
-          }
-          disabled={favoriteState?.disabled}
-          className="absolute end-2 top-2 z-10 rounded-full bg-background/70 sm:end-3 sm:top-3"
-        >
-          <Heart className={cn("size-3.5", isFavourite && "fill-current")} />
-        </Button>
+        {isAuthenticated && canFavorite && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t(isFavourite ? "removeFavorite" : "saveFavorite", {
+              name,
+            })}
+            aria-pressed={isFavourite}
+            onClick={() => {
+              if (id) toggleProduct(id);
+            }}
+            disabled={isLoading || isMutating}
+            className="absolute end-2 top-2 z-10 rounded-full bg-background/70 sm:end-3 sm:top-3"
+          >
+            <Heart className={cn("size-3.5", isFavourite && "fill-current")} />
+          </Button>
+        )}
       </div>
       <div
         className={cn(

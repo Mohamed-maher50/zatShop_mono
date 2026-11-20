@@ -6,13 +6,12 @@ import { useBrowserState } from "@/lib/use-browser-state";
 import type { CartProduct, ShoppingState } from "../schemas/shopping.schema";
 import { shoppingSchema } from "../schemas/shopping.schema";
 
-const emptyShopping: ShoppingState = { items: [], favorites: [] };
+const emptyShopping: ShoppingState = { items: [] };
 export interface ShoppingContextValue extends ShoppingState {
   ready: boolean;
   addItem: (product: CartProduct) => void;
   changeQuantity: (id: string, amount: number) => void;
   clearCart: () => void;
-  toggleFavorite: (id: string) => void;
 }
 const ShoppingContext = createContext<ShoppingContextValue | null>(null);
 
@@ -49,16 +48,6 @@ export function ShoppingProvider({ children }: { children: ReactNode }) {
         .filter((item) => item.quantity > 0),
     }));
   }
-  function toggleFavorite(id: string) {
-    update((current) => ({
-      ...current,
-      favorites: current.favorites.includes(id)
-        ? current.favorites.filter((saved) => saved !== id)
-        : current.favorites.length < 300
-          ? [...current.favorites, id]
-          : current.favorites,
-    }));
-  }
   return (
     <ShoppingContext.Provider
       value={{
@@ -67,7 +56,6 @@ export function ShoppingProvider({ children }: { children: ReactNode }) {
         addItem,
         changeQuantity,
         clearCart: () => update((current) => ({ ...current, items: [] })),
-        toggleFavorite,
       }}
     >
       {children}
