@@ -25,3 +25,14 @@ export function toCartItems(cart: ApiCart | null): CartItem[] {
     }),
   );
 }
+
+export function toCartSnapshot(cart: ApiCart | null) {
+  const items = toCartItems(cart);
+  const subtotal = cart?.subtotal ?? 0;
+  return {
+    cartId: cart?._id ?? null,
+    items,
+    subtotal,
+    total: cart?.totalPriceAfterDiscount ?? subtotal,
+  };
+}

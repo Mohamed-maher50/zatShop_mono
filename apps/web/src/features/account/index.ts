@@ -8,6 +8,7 @@ export { useAccount } from "./hooks/use-account";
 export { useAddressBookForm } from "./hooks/use-address-book-form";
 export { useProfileForm } from "./hooks/use-profile-form";
 export {
+  AddressBookFields,
   AddressFields,
   ContactFields,
   ProfileFields,

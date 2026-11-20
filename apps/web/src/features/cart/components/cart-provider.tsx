@@ -29,11 +29,14 @@ import { CartItemCard } from "./cart-item-card";
 import {
   getNextQuantity,
   isApiProductId,
-  toCartItems,
+  toCartSnapshot,
 } from "../shared/cart-state";
 
-interface CartContextValue {
+export interface CartContextValue {
+  cartId: string | null;
   items: CartItem[];
+  subtotal: number;
+  total: number;
   ready: boolean;
   isSaving: boolean;
   loadFailed: boolean;
@@ -65,10 +68,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const { data, error, response } = await apiClient.GET("/cart", {
         signal,
       });
-      if (response.status === 404) return [];
+      if (response.status === 404) return toCartSnapshot(null);
       if (error) throw error;
       if (!data?.data) throw new Error("Cart response was empty.");
-      return toCartItems(data.data);
+      return toCartSnapshot(data.data);
     },
     enabled: Boolean(userId),
     placeholderData: undefined,
@@ -123,7 +126,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return false;
     }
     const current =
-      cartQuery.data?.find((item) => item.id === product.id)?.quantity ?? 0;
+      cartQuery.data?.items.find((item) => item.id === product.id)?.quantity ??
+      0;
     const next = getNextQuantity(current, quantity);
     if (next === current) return false;
     return save(() =>
@@ -146,7 +150,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }));
       return true;
     }
-    const current = cartQuery.data?.find((item) => item.id === id)?.quantity;
+    const current = cartQuery.data?.items.find(
+      (item) => item.id === id,
+    )?.quantity;
     if (current === undefined) return false;
     const next = getNextQuantity(current, amount);
     if (next === current) return false;
@@ -172,10 +178,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   return (
     <CartContext.Provider
       value={{
+        cartId:
+          status === "authenticated" ? (cartQuery.data?.cartId ?? null) : null,
+        subtotal:
+          status === "authenticated" ? (cartQuery.data?.subtotal ?? 0) : 0,
+        total: status === "authenticated" ? (cartQuery.data?.total ?? 0) : 0,
         items:
           status === "unauthenticated"
             ? guest.value.items
-            : (cartQuery.data ?? []),
+            : (cartQuery.data?.items ?? []),
         ready:
           status === "unauthenticated"
             ? guest.ready
@@ -203,13 +214,14 @@ export function useCart(): CartContextValue {
 
 export function CartButton() {
   const cart = useCart();
+  const { status } = useSession();
   const t = useTranslations("cart");
   const items = cart.items;
   const count = items.reduce((total, item) => total + item.quantity, 0);
-  const total = items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0,
-  );
+  const total =
+    status === "authenticated"
+      ? cart.total
+      : items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -279,7 +291,9 @@ export function CartButton() {
                 </Link>
               </Button>
             </SheetClose>
-            <p className="text-xs text-muted-foreground">{t("demoNotice")}</p>
+            {status === "unauthenticated" && (
+              <p className="text-xs text-muted-foreground">{t("demoNotice")}</p>
+            )}
           </div>
         )}
       </SheetContent>
