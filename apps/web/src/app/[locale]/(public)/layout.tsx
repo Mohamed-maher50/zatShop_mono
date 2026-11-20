@@ -5,6 +5,7 @@ import { AppToaster } from "@/components/ui/app-toaster";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { StorefrontFooter, StorefrontHeader } from "@/features/storefront";
+import { CartProvider } from "@/features/cart";
 import { routing } from "@/i18n/routing";
 
 export const metadata: Metadata = {
@@ -33,10 +34,12 @@ export default async function RootLayout({
       className="min-h-screen bg-background antialiased"
     >
       <AuthSessionProvider>
-        <StorefrontHeader />
-        <NuqsAdapter>{children}</NuqsAdapter>
-        <StorefrontFooter />
-        <AppToaster />
+        <CartProvider>
+          <StorefrontHeader />
+          <NuqsAdapter>{children}</NuqsAdapter>
+          <StorefrontFooter />
+          <AppToaster />
+        </CartProvider>
       </AuthSessionProvider>
     </div>
   );

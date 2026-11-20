@@ -5,18 +5,20 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import type { CartItem } from "@/features/shopping";
+import type { CartItem } from "../schemas/cart.schema";
 import { cn } from "@/lib/utils";
 
 interface CartItemCardProps {
   item: CartItem;
-  onChangeQuantity: (id: string, delta: number) => void;
+  onChangeQuantity: (id: string, delta: number) => void | Promise<boolean>;
+  disabled?: boolean;
   variant?: "drawer" | "summary";
 }
 
 export function CartItemCard({
   item,
   onChangeQuantity,
+  disabled = false,
   variant = "drawer",
 }: CartItemCardProps) {
   const t = useTranslations("cart");
@@ -76,7 +78,10 @@ export function CartItemCard({
             variant="outline"
             size="icon-xs"
             aria-label={t("decreaseQuantity", { name: item.name })}
-            onClick={() => onChangeQuantity(item.id, -1)}
+            disabled={disabled}
+            onClick={() => {
+              void onChangeQuantity(item.id, -1);
+            }}
           >
             <Minus />
           </Button>
@@ -88,8 +93,10 @@ export function CartItemCard({
             variant="outline"
             size="icon-xs"
             aria-label={t("increaseQuantity", { name: item.name })}
-            disabled={item.quantity >= 99}
-            onClick={() => onChangeQuantity(item.id, 1)}
+            disabled={disabled || item.quantity >= 99}
+            onClick={() => {
+              void onChangeQuantity(item.id, 1);
+            }}
           >
             <Plus />
           </Button>
@@ -99,7 +106,10 @@ export function CartItemCard({
             size="icon-xs"
             className="ms-auto"
             aria-label={t("remove", { name: item.name })}
-            onClick={() => onChangeQuantity(item.id, -item.quantity)}
+            disabled={disabled}
+            onClick={() => {
+              void onChangeQuantity(item.id, -item.quantity);
+            }}
           >
             <Trash2 />
           </Button>

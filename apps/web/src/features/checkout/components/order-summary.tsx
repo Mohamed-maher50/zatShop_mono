@@ -22,6 +22,7 @@ export function OrderSummary({ delivery }: { delivery: DeliveryMethod }) {
             key={item.id}
             item={item}
             onChangeQuantity={cart.changeQuantity}
+            disabled={cart.isSaving}
             variant="summary"
           />
         ))}

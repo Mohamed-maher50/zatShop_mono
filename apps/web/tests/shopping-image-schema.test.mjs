@@ -6,10 +6,7 @@ import { build } from "esbuild";
 const bundle = await build({
   entryPoints: [
     fileURLToPath(
-      new URL(
-        "../src/features/shopping/schemas/shopping.schema.ts",
-        import.meta.url,
-      ),
+      new URL("../src/features/cart/schemas/cart.schema.ts", import.meta.url),
     ),
   ],
   bundle: true,
@@ -17,7 +14,7 @@ const bundle = await build({
   platform: "node",
   write: false,
 });
-const { cartProductSchema, shoppingSchema } = await import(
+const { cartProductSchema, cartStorageSchema } = await import(
   `data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`
 );
 
@@ -64,7 +61,7 @@ test("cart accepts a free product price from the product API", () => {
 });
 
 test("existing browser cart survives removal of local favorites", () => {
-  const result = shoppingSchema.parse({
+  const result = cartStorageSchema.parse({
     items: [
       { ...product, imageSrc: "/categories/home-tools.png", quantity: 1 },
     ],

@@ -5,7 +5,6 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { Noto_Kufi_Arabic, Manrope } from "next/font/google";
 import { notFound } from "next/navigation";
-import { CartProvider } from "@/features/cart";
 import { ReactQueryProvider } from "@/providers/ReactQueryProvider";
 import { routing } from "@/i18n/routing";
 import { DirectionProvider } from "@/components/ui";
@@ -54,9 +53,7 @@ export default async function LocaleLayout({
       <body className="bg-background">
         <DirectionProvider direction={dir}>
           <NextIntlClientProvider>
-            <ReactQueryProvider>
-              <CartProvider>{children}</CartProvider>
-            </ReactQueryProvider>
+            <ReactQueryProvider>{children}</ReactQueryProvider>
           </NextIntlClientProvider>
         </DirectionProvider>
       </body>

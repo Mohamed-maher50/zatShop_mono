@@ -35,12 +35,13 @@ export function ProductPurchaseActions({
   const selectedQuantity = Math.min(quantity, maxQuantity);
   const isFavorite = products.some((product) => product._id === id);
 
-  function addToCart() {
+  async function addToCart() {
     if (selectedQuantity === 0) return;
-    for (let index = 0; index < selectedQuantity; index++) {
-      cart.addItem({ id, name: title, imageSrc, price });
-    }
-    setAdded(true);
+    const saved = await cart.addItem(
+      { id, name: title, imageSrc, price },
+      selectedQuantity,
+    );
+    if (saved) setAdded(true);
   }
 
   return (
@@ -86,8 +87,10 @@ export function ProductPurchaseActions({
       <div className="flex gap-3">
         <Button
           type="button"
-          onClick={addToCart}
-          disabled={maxQuantity === 0}
+          onClick={() => {
+            void addToCart();
+          }}
+          disabled={maxQuantity === 0 || !cart.ready || cart.isSaving}
           className="h-12 flex-1 rounded-none text-xs uppercase tracking-[0.15em]"
         >
           {added ? (
