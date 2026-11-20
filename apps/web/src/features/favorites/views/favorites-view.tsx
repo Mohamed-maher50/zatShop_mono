@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/features/products";
 import { useWishlist } from "@/features/wishlist";
+import { FavoritesSkeleton } from "../components/favorites-skeleton";
 
 export function FavoritesView() {
   const t = useTranslations("favoritesPage");
@@ -49,9 +50,7 @@ export function FavoritesView() {
         </p>
       </PageHeader>
       {isLoading ? (
-        <p role="status" className="py-16 text-sm text-muted-foreground">
-          {t("loading")}
-        </p>
+        <FavoritesSkeleton label={t("loading")} />
       ) : query.isError ? (
         <div className="flex flex-col items-start gap-4 py-16">
           <p role="alert" className="text-sm text-destructive">
