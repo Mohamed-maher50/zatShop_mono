@@ -1043,7 +1043,6 @@
     "title": "Your favorites.",
     "eyebrow": "Keep the good things close",
     "accountDescription": "A little collection of things you love, saved to your account.",
-    "browserDescription": "A little collection of things you love, saved in this browser.",
     "loadingCount": "Loading favorites…",
     "loading": "Loading your saved pieces…",
     "savedCount": "{count, plural, one {# saved piece} other {# saved pieces}}",

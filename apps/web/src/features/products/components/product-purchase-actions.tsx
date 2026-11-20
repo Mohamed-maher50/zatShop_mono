@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/features/cart";
-import { useShopping } from "@/features/shopping";
+import { useWishlist } from "@/features/wishlist";
 import { cn } from "@/lib/utils";
 
 interface ProductPurchaseActionsProps {
@@ -26,13 +26,14 @@ export function ProductPurchaseActions({
 }: ProductPurchaseActionsProps) {
   const t = useTranslations("productDetails");
   const cart = useCart();
-  const { favorites, toggleFavorite } = useShopping();
+  const { isAuthenticated, isLoading, isMutating, products, toggleProduct } =
+    useWishlist();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const inCart = cart.items.find((item) => item.id === id)?.quantity ?? 0;
   const maxQuantity = Math.min(Math.max(0, Math.min(stock, 99) - inCart), 10);
   const selectedQuantity = Math.min(quantity, maxQuantity);
-  const isFavorite = favorites.includes(id);
+  const isFavorite = products.some((product) => product._id === id);
 
   function addToCart() {
     if (selectedQuantity === 0) return;
@@ -102,17 +103,20 @@ export function ProductPurchaseActions({
                 ? t("addedToBag")
                 : t("addToBag")}
         </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon-lg"
-          onClick={() => toggleFavorite(id)}
-          aria-label={t(isFavorite ? "removeFavorite" : "saveFavorite")}
-          aria-pressed={isFavorite}
-          className="size-12 rounded-none"
-        >
-          <Heart className={cn("size-4", isFavorite && "fill-current")} />
-        </Button>
+        {isAuthenticated && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-lg"
+            onClick={() => toggleProduct(id)}
+            disabled={isLoading || isMutating}
+            aria-label={t(isFavorite ? "removeFavorite" : "saveFavorite")}
+            aria-pressed={isFavorite}
+            className="size-12 rounded-none"
+          >
+            <Heart className={cn("size-4", isFavorite && "fill-current")} />
+          </Button>
+        )}
       </div>
       <span className="sr-only" role="status">
         {added ? t("addedAnnouncement", { title }) : ""}

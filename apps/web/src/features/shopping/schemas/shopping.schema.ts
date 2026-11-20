@@ -19,7 +19,6 @@ export const cartItemSchema = cartProductSchema.extend({
 });
 export const shoppingSchema = z.object({
   items: z.array(cartItemSchema).max(100),
-  favorites: z.array(z.string().min(1).max(200)).max(300),
 });
 export type CartProduct = z.infer<typeof cartProductSchema>;
 export type CartItem = z.infer<typeof cartItemSchema>;

@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 import { apiClient, apiQuery } from "@/lib";
 
-export function useWishlist() {
+export function useWishlist({ enabled = true }: { enabled?: boolean } = {}) {
   const t = useTranslations("favoritesPage");
   const { data: session, status } = useSession();
   const queryClient = useQueryClient();
@@ -21,7 +21,7 @@ export function useWishlist() {
       if (!data) throw new Error("Wishlist response was empty.");
       return data;
     },
-    enabled: Boolean(userId),
+    enabled: Boolean(userId) && enabled,
     placeholderData: undefined,
   });
   const addToWishlist = apiQuery.useMutation("post", "/wishlist", {
