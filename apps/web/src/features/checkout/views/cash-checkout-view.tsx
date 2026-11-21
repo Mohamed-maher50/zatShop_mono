@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useWatch } from "react-hook-form";
 import { useState } from "react";
 import { ArrowRight, MapPin, Truck } from "lucide-react";
@@ -14,6 +14,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import type { CarouselApi } from "@/components/ui/carousel";
 import { AddressBookFields } from "@/features/account";
 import { CartItemCard } from "@/features/cart";
 import { apiQuery } from "@/lib";
@@ -27,6 +35,7 @@ import { cn } from "@/lib/utils";
 
 export function CashCheckoutView() {
   const t = useTranslations("checkoutCash");
+  const locale = useLocale();
   const {
     cart,
     chooseAddress,
@@ -40,6 +49,7 @@ export function CashCheckoutView() {
     submissionError,
   } = useCashCheckoutForm();
   const [step, setStep] = useState<"details" | "review">("details");
+  const [addressCarousel, setAddressCarousel] = useState<CarouselApi>();
   const governorateId = useWatch({
     control: form.control,
     name: "governorate",
@@ -127,31 +137,66 @@ export function CashCheckoutView() {
                       <RadioGroup
                         aria-label={t("savedAddress")}
                         value={selectedAddressId || "new-address"}
-                        onValueChange={(id) =>
-                          chooseAddress(id === "new-address" ? "" : id)
-                        }
-                        className="gap-3"
+                        onValueChange={(id) => {
+                          chooseAddress(id === "new-address" ? "" : id);
+                          const index =
+                            id === "new-address"
+                              ? savedAddresses.length
+                              : savedAddresses.findIndex(
+                                  (address) => address._id === id,
+                                );
+                          if (index >= 0) addressCarousel?.scrollTo(index);
+                        }}
                       >
-                        {savedAddresses.map((address) =>
-                          address._id ? (
-                            <CheckoutAddressChoiceCard
-                              key={address._id}
-                              id={address._id}
-                              address={address}
-                              selected={selectedAddressId === address._id}
-                              defaultLabel={t("defaultAddress")}
-                            />
-                          ) : null,
-                        )}
-                        <label
-                          className={cn(
-                            "flex cursor-pointer items-center gap-3 border p-4 text-xs",
-                            !selectedAddressId && "border-primary bg-muted/40",
-                          )}
+                        <Carousel
+                          aria-label={t("savedAddress")}
+                          opts={{
+                            align: "start",
+                            direction: locale === "ar" ? "rtl" : "ltr",
+                          }}
+                          setApi={setAddressCarousel}
+                          className="mx-9"
                         >
-                          <RadioGroupItem value="new-address" />
-                          {t("newAddress")}
-                        </label>
+                          <CarouselContent className="-ml-3 items-stretch rtl:ml-0 rtl:-mr-3">
+                            {savedAddresses.map((address) =>
+                              address._id ? (
+                                <CarouselItem
+                                  key={address._id}
+                                  className="flex basis-full pl-3 sm:basis-1/2 rtl:pl-0 rtl:pr-3"
+                                >
+                                  <CheckoutAddressChoiceCard
+                                    id={address._id}
+                                    address={address}
+                                    selected={selectedAddressId === address._id}
+                                    defaultLabel={t("defaultAddress")}
+                                  />
+                                </CarouselItem>
+                              ) : null,
+                            )}
+                            <CarouselItem className="flex basis-full pl-3 sm:basis-1/2 rtl:pl-0 rtl:pr-3">
+                              <label
+                                className={cn(
+                                  "flex w-full cursor-pointer items-center gap-3 border p-4 text-xs",
+                                  !selectedAddressId &&
+                                    "border-primary bg-muted/40",
+                                )}
+                              >
+                                <RadioGroupItem value="new-address" />
+                                {t("newAddress")}
+                              </label>
+                            </CarouselItem>
+                          </CarouselContent>
+                          <CarouselPrevious
+                            type="button"
+                            aria-label={t("previousAddress")}
+                            className="-left-9 size-8 rounded-none rtl:left-auto rtl:-right-9 rtl:[&_svg]:rotate-180"
+                          />
+                          <CarouselNext
+                            type="button"
+                            aria-label={t("nextAddress")}
+                            className="-right-9 size-8 rounded-none rtl:right-auto rtl:-left-9 rtl:[&_svg]:rotate-180"
+                          />
+                        </Carousel>
                       </RadioGroup>
                     </div>
                   )}

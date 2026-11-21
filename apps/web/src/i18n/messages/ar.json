@@ -639,6 +639,8 @@
     "savedAddress": "استخدم عنوانًا محفوظًا",
     "newAddress": "أدخل عنوانًا جديدًا",
     "defaultAddress": "افتراضي",
+    "previousAddress": "العناوين السابقة",
+    "nextAddress": "العناوين التالية",
     "summary": "طلبك",
     "subtotal": "المجموع الفرعي",
     "discount": "الخصم",

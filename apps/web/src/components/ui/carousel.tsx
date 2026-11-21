@@ -77,6 +77,11 @@ function Carousel({
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('[role="radiogroup"]')
+      )
+        return;
       if (event.key === "ArrowLeft") {
         event.preventDefault();
         scrollPrev();

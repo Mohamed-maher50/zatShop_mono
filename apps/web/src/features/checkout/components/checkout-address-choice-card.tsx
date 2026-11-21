@@ -17,7 +17,7 @@ export function CheckoutAddressChoiceCard({
   return (
     <label
       className={cn(
-        "flex cursor-pointer items-start gap-3 border p-4",
+        "flex w-full cursor-pointer items-start gap-3 border p-4",
         selected && "border-primary bg-muted/40",
       )}
     >
