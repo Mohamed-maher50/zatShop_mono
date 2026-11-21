@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { cartItemSchema } from "@/features/cart";
 
 export const contactSchema = z.object({
   firstName: z.string().trim().min(2, "Enter at least 2 characters.").max(60),
@@ -86,16 +85,6 @@ export const accountSchema = z.object({
   addresses: z.array(savedAddressSchema).optional(),
   defaultAddressId: z.string().min(1).max(80).nullable().optional(),
 });
-export const demoOrderSchema = z.object({
-  id: z.string().min(1).max(80),
-  createdAt: z.string().datetime(),
-  items: z.array(cartItemSchema).min(1).max(100),
-  subtotal: z.number().finite().nonnegative(),
-  shipping: z.number().finite().nonnegative(),
-  total: z.number().finite().nonnegative(),
-  delivery: z.enum(["standard", "express"]),
-});
-export const demoOrdersSchema = z.array(demoOrderSchema).max(50);
 export type ContactDetails = z.infer<typeof contactSchema>;
 export type ProfileInput = z.infer<typeof profileSchema>;
 export type ShippingAddress = z.infer<typeof addressSchema>;
@@ -103,4 +92,3 @@ export type SavedAddress = z.infer<typeof savedAddressSchema>;
 export type AddressBookEntry = z.infer<typeof apiAddressSchema>;
 export type AccountAddress = z.infer<typeof accountAddressSchema>;
 export type AccountDetails = z.infer<typeof accountSchema>;
-export type DemoOrder = z.infer<typeof demoOrderSchema>;

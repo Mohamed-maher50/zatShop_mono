@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signIn } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -16,6 +17,8 @@ import { getPathname, useRouter } from "@/lib/navigation";
 export function useSignupForm() {
   const router = useRouter();
   const locale = useLocale();
+  const destinationPath =
+    useSearchParams().get("callbackUrl") === "/checkout" ? "/checkout" : "/";
   const t = useTranslations("auth");
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
@@ -54,12 +57,12 @@ export function useSignupForm() {
       const result = await signIn("credentials", {
         email: values.email,
         password: values.password,
-        callbackUrl: getPathname({ href: "/", locale }),
+        callbackUrl: getPathname({ href: destinationPath, locale }),
         redirect: false,
       });
       if (result?.ok && !result.error) {
         toast.success(t("accountCreated"));
-        router.replace(`/`);
+        router.replace(destinationPath);
         router.refresh();
         return;
       }
@@ -67,7 +70,11 @@ export function useSignupForm() {
       // The account was created; let the user sign in manually.
     }
     toast.success(t("accountCreatedSignIn"));
-    router.replace(AUTH_LINKS_ENUM.SIGNIN_PAGE);
+    router.replace(
+      destinationPath === "/checkout"
+        ? "/auth/signin?callbackUrl=/checkout"
+        : AUTH_LINKS_ENUM.SIGNIN_PAGE,
+    );
   }
 
   return { form, onSubmit: form.handleSubmit(submit) };

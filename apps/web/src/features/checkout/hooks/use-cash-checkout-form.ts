@@ -66,6 +66,10 @@ export function useCashCheckoutForm() {
     void form.handleSubmit(submit)(event);
   }
 
+  function submitOrder() {
+    return form.handleSubmit(submit)();
+  }
+
   return {
     cart,
     chooseAddress,
@@ -73,6 +77,7 @@ export function useCashCheckoutForm() {
     form,
     isSubmitting,
     onSubmit,
+    submitOrder,
     order,
     savedAddresses,
     selectedAddressId,

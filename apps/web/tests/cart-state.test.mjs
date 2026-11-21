@@ -27,6 +27,11 @@ test("calculates the absolute quantity for API writes", () => {
   assert.equal(getNextQuantity(200, -1), 199);
 });
 
+test("combines a browser cart quantity with the account cart without exceeding the limit", () => {
+  assert.equal(getNextQuantity(3, 2), 5);
+  assert.equal(getNextQuantity(98, 4), 99);
+});
+
 test("only MongoDB product IDs can be sent to the cart API", () => {
   assert.equal(isApiProductId("507f1f77bcf86cd799439011"), true);
   assert.equal(isApiProductId("home-tools"), false);

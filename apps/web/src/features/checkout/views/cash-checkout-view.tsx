@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useWatch } from "react-hook-form";
+import { useState } from "react";
+import { ArrowRight, MapPin, Truck } from "lucide-react";
 
 import {
   PageContainer,
@@ -17,6 +19,8 @@ import { apiQuery } from "@/lib";
 import { Link } from "@/lib/navigation";
 
 import { useCashCheckoutForm } from "../hooks/use-cash-checkout-form";
+import { CheckoutSectionCard } from "../components/checkout-section-card";
+import { CheckoutProgress } from "../components/checkout-progress";
 
 export function CashCheckoutView() {
   const t = useTranslations("checkoutCash");
@@ -26,12 +30,13 @@ export function CashCheckoutView() {
     clearSubmissionError,
     form,
     isSubmitting,
-    onSubmit,
+    submitOrder,
     order,
     savedAddresses,
     selectedAddressId,
     submissionError,
   } = useCashCheckoutForm();
+  const [step, setStep] = useState<"details" | "review">("details");
   const governorateId = useWatch({
     control: form.control,
     name: "governorate",
@@ -49,6 +54,7 @@ export function CashCheckoutView() {
         <PageTitle>{t("title")}</PageTitle>
         <PageDescription>{t("description")}</PageDescription>
       </PageHeader>
+      <CheckoutProgress current={order ? 2 : step === "review" ? 1 : 0} />
       {order ? (
         <section className="mx-auto max-w-2xl space-y-5 py-12 text-center">
           <h2 className="text-2xl font-medium">{t("successTitle")}</h2>
@@ -102,48 +108,106 @@ export function CashCheckoutView() {
       ) : (
         <div className="grid gap-10 pt-10 lg:grid-cols-[1.2fr_0.8fr]">
           <Form {...form}>
-            <form onSubmit={onSubmit} className="space-y-7" noValidate>
-              <h2 className="text-xl font-medium">{t("shippingAddress")}</h2>
-              {savedAddresses.length > 0 && (
-                <label className="block space-y-2 text-sm">
-                  <span>{t("savedAddress")}</span>
-                  <select
-                    value={selectedAddressId}
-                    onChange={(event) => chooseAddress(event.target.value)}
-                    className="h-11 w-full border border-border bg-background px-3"
-                  >
-                    <option value="">{t("newAddress")}</option>
-                    {savedAddresses.map((address) =>
-                      address._id ? (
-                        <option key={address._id} value={address._id}>
-                          {address.fullName} — {address.address}
-                        </option>
-                      ) : null,
-                    )}
-                  </select>
-                </label>
-              )}
-              <AddressBookFields form={form} showDefault={false} />
-              {governorates.isError && (
-                <p role="alert" className="text-sm text-destructive">
-                  {t("locationsLoadFailed")}
-                </p>
-              )}
-              {submissionError && (
-                <p role="alert" className="text-sm text-destructive">
-                  {submissionError}
-                </p>
-              )}
-              <Button
-                type="submit"
-                disabled={
-                  isSubmitting || cart.isSaving || shippingPrice === undefined
-                }
-                className="h-12 w-full rounded-none"
+            {step === "details" ? (
+              <form
+                onSubmit={form.handleSubmit(() => setStep("review"))}
+                className="space-y-7"
+                noValidate
               >
-                {isSubmitting ? t("placingOrder") : t("placeOrder")}
-              </Button>
-            </form>
+                <CheckoutSectionCard
+                  title={t("shippingAddress")}
+                  prefix={<MapPin className="size-4" />}
+                >
+                  {savedAddresses.length > 0 && (
+                    <label className="block space-y-2 text-sm">
+                      <span>{t("savedAddress")}</span>
+                      <select
+                        value={selectedAddressId}
+                        onChange={(event) => chooseAddress(event.target.value)}
+                        className="h-11 w-full border border-border bg-background px-3"
+                      >
+                        <option value="">{t("newAddress")}</option>
+                        {savedAddresses.map((address) =>
+                          address._id ? (
+                            <option key={address._id} value={address._id}>
+                              {address.fullName} — {address.address}
+                            </option>
+                          ) : null,
+                        )}
+                      </select>
+                    </label>
+                  )}
+                  <AddressBookFields form={form} showDefault={false} />
+                  {governorates.isError && (
+                    <p role="alert" className="text-sm text-destructive">
+                      {t("locationsLoadFailed")}
+                    </p>
+                  )}
+                </CheckoutSectionCard>
+                <CheckoutSectionCard
+                  title={t("shipping")}
+                  prefix={<Truck className="size-4" />}
+                >
+                  <p className="text-sm text-muted-foreground">
+                    {shippingPrice === undefined
+                      ? t("chooseGovernorate")
+                      : `EGP ${shippingPrice.toLocaleString("en-US")}`}
+                  </p>
+                </CheckoutSectionCard>
+                {submissionError && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {submissionError}
+                  </p>
+                )}
+                <Button
+                  type="submit"
+                  disabled={
+                    isSubmitting || cart.isSaving || shippingPrice === undefined
+                  }
+                  className="h-12 w-full rounded-none"
+                >
+                  {t("reviewOrder")} <ArrowRight className="size-4" />
+                </Button>
+              </form>
+            ) : (
+              <section className="space-y-6 border p-6 sm:p-8">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xl font-medium">{t("reviewTitle")}</h2>
+                  <Button
+                    type="button"
+                    variant="link"
+                    onClick={() => setStep("details")}
+                  >
+                    {t("editDetails")}
+                  </Button>
+                </div>
+                <div className="border-y py-6 text-sm">
+                  <p className="font-medium">{form.getValues("fullName")}</p>
+                  <p className="mt-2 text-muted-foreground">
+                    {form.getValues("address")}, {form.getValues("city")}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {form.getValues("phone")}
+                  </p>
+                </div>
+                <p className="text-sm">
+                  {t("estimatedTotal")}: EGP{" "}
+                  {shippingPrice === undefined
+                    ? "—"
+                    : (cart.total + shippingPrice).toLocaleString("en-US")}
+                </p>
+                <Button
+                  type="button"
+                  onClick={() => void submitOrder()}
+                  disabled={
+                    isSubmitting || cart.isSaving || shippingPrice === undefined
+                  }
+                  className="h-12 w-full rounded-none"
+                >
+                  {isSubmitting ? t("placingOrder") : t("placeOrder")}
+                </Button>
+              </section>
+            )}
           </Form>
           <aside className="h-fit space-y-5 border bg-muted/30 p-6">
             <h2 className="text-xl font-medium">{t("summary")}</h2>
