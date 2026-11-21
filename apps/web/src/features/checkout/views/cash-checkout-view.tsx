@@ -131,23 +131,23 @@ export function CashCheckoutView() {
                   title={t("shippingAddress")}
                   prefix={<MapPin className="size-4" />}
                 >
-                  {savedAddresses.length > 0 && (
-                    <div className="mb-7 space-y-3">
-                      <p className="text-sm">{t("savedAddress")}</p>
-                      <RadioGroup
-                        aria-label={t("savedAddress")}
-                        value={selectedAddressId || "new-address"}
-                        onValueChange={(id) => {
-                          chooseAddress(id === "new-address" ? "" : id);
-                          const index =
-                            id === "new-address"
-                              ? savedAddresses.length
-                              : savedAddresses.findIndex(
-                                  (address) => address._id === id,
-                                );
-                          if (index >= 0) addressCarousel?.scrollTo(index);
-                        }}
-                      >
+                  <RadioGroup
+                    aria-label={t("savedAddress")}
+                    value={selectedAddressId || "new-address"}
+                    onValueChange={(id) => {
+                      chooseAddress(id === "new-address" ? "" : id);
+                      if (id !== "new-address") {
+                        const index = savedAddresses.findIndex(
+                          (address) => address._id === id,
+                        );
+                        if (index >= 0) addressCarousel?.scrollTo(index);
+                      }
+                    }}
+                    className="mb-7 gap-3"
+                  >
+                    {savedAddresses.length > 0 && (
+                      <div className="space-y-3">
+                        <p className="text-sm">{t("savedAddress")}</p>
                         <Carousel
                           aria-label={t("savedAddress")}
                           opts={{
@@ -173,18 +173,6 @@ export function CashCheckoutView() {
                                 </CarouselItem>
                               ) : null,
                             )}
-                            <CarouselItem className="flex basis-full pl-3 sm:basis-1/2 rtl:pl-0 rtl:pr-3">
-                              <label
-                                className={cn(
-                                  "flex w-full cursor-pointer items-center gap-3 border p-4 text-xs",
-                                  !selectedAddressId &&
-                                    "border-primary bg-muted/40",
-                                )}
-                              >
-                                <RadioGroupItem value="new-address" />
-                                {t("newAddress")}
-                              </label>
-                            </CarouselItem>
                           </CarouselContent>
                           <CarouselPrevious
                             type="button"
@@ -197,9 +185,18 @@ export function CashCheckoutView() {
                             className="-right-9 size-8 rounded-none rtl:right-auto rtl:-left-9 rtl:[&_svg]:rotate-180"
                           />
                         </Carousel>
-                      </RadioGroup>
-                    </div>
-                  )}
+                      </div>
+                    )}
+                    <label
+                      className={cn(
+                        "flex cursor-pointer items-center gap-3 border p-4 text-xs",
+                        !selectedAddressId && "border-primary bg-muted/40",
+                      )}
+                    >
+                      <RadioGroupItem value="new-address" />
+                      {t("newAddress")}
+                    </label>
+                  </RadioGroup>
                   <AddressBookFields form={form} showDefault={false} />
                   {governorates.isError && (
                     <p role="alert" className="text-sm text-destructive">
