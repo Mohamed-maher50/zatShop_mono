@@ -119,12 +119,12 @@ export function CashCheckoutView() {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-10 pt-10 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="grid min-w-0 gap-10 pt-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
           <Form {...form}>
             {step === "details" ? (
               <form
                 onSubmit={form.handleSubmit(() => setStep("review"))}
-                className="space-y-7"
+                className="min-w-0 space-y-7"
                 noValidate
               >
                 <CheckoutSectionCard
@@ -143,10 +143,10 @@ export function CashCheckoutView() {
                         if (index >= 0) addressCarousel?.scrollTo(index);
                       }
                     }}
-                    className="mb-7 gap-3"
+                    className="mb-7 min-w-0 gap-3"
                   >
                     {savedAddresses.length > 0 && (
-                      <div className="space-y-3">
+                      <div className="min-w-0 space-y-3">
                         <Carousel
                           aria-label={t("savedAddress")}
                           opts={{
@@ -154,7 +154,7 @@ export function CashCheckoutView() {
                             direction: locale === "ar" ? "rtl" : "ltr",
                           }}
                           setApi={setAddressCarousel}
-                          className="space-y-3"
+                          className="min-w-0 max-w-full space-y-3"
                         >
                           <div className="flex items-center justify-between gap-3">
                             <p className="text-sm">{t("savedAddress")}</p>
@@ -278,7 +278,7 @@ export function CashCheckoutView() {
               </section>
             )}
           </Form>
-          <aside className="h-fit space-y-5 border bg-muted/30 p-6">
+          <aside className="min-w-0 h-fit space-y-5 border bg-muted/30 p-6">
             <h2 className="text-xl font-medium">{t("summary")}</h2>
             {cart.items.map((item) => (
               <CartItemCard
