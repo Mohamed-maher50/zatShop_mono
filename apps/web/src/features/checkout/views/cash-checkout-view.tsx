@@ -119,35 +119,34 @@ export function CashCheckoutView() {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-10 pt-10 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="grid min-w-0 gap-10 pt-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
           <Form {...form}>
             {step === "details" ? (
               <form
                 onSubmit={form.handleSubmit(() => setStep("review"))}
-                className="space-y-7"
+                className="min-w-0 space-y-7"
                 noValidate
               >
                 <CheckoutSectionCard
                   title={t("shippingAddress")}
                   prefix={<MapPin className="size-4" />}
                 >
-                  {savedAddresses.length > 0 && (
-                    <div className="mb-7 space-y-3">
-                      <p className="text-sm">{t("savedAddress")}</p>
-                      <RadioGroup
-                        aria-label={t("savedAddress")}
-                        value={selectedAddressId || "new-address"}
-                        onValueChange={(id) => {
-                          chooseAddress(id === "new-address" ? "" : id);
-                          const index =
-                            id === "new-address"
-                              ? savedAddresses.length
-                              : savedAddresses.findIndex(
-                                  (address) => address._id === id,
-                                );
-                          if (index >= 0) addressCarousel?.scrollTo(index);
-                        }}
-                      >
+                  <RadioGroup
+                    aria-label={t("savedAddress")}
+                    value={selectedAddressId || "new-address"}
+                    onValueChange={(id) => {
+                      chooseAddress(id === "new-address" ? "" : id);
+                      if (id !== "new-address") {
+                        const index = savedAddresses.findIndex(
+                          (address) => address._id === id,
+                        );
+                        if (index >= 0) addressCarousel?.scrollTo(index);
+                      }
+                    }}
+                    className="mb-7 min-w-0 gap-3"
+                  >
+                    {savedAddresses.length > 0 && (
+                      <div className="min-w-0 space-y-3">
                         <Carousel
                           aria-label={t("savedAddress")}
                           opts={{
@@ -155,14 +154,34 @@ export function CashCheckoutView() {
                             direction: locale === "ar" ? "rtl" : "ltr",
                           }}
                           setApi={setAddressCarousel}
-                          className="mx-9"
+                          className="min-w-0 max-w-full space-y-3"
                         >
+                          <div className="flex items-center justify-between gap-3">
+                            <p className="text-sm">{t("savedAddress")}</p>
+                            {savedAddresses.length > 1 && (
+                              <div className="flex gap-2">
+                                <CarouselPrevious
+                                  type="button"
+                                  aria-label={t("previousAddress")}
+                                  className="static size-8 translate-y-0 rounded-none border-border bg-muted/40 shadow-none hover:bg-muted rtl:[&_svg]:rotate-180"
+                                />
+                                <CarouselNext
+                                  type="button"
+                                  aria-label={t("nextAddress")}
+                                  className="static size-8 translate-y-0 rounded-none border-border bg-muted/40 shadow-none hover:bg-muted rtl:[&_svg]:rotate-180"
+                                />
+                              </div>
+                            )}
+                          </div>
                           <CarouselContent className="-ml-3 items-stretch rtl:ml-0 rtl:-mr-3">
                             {savedAddresses.map((address) =>
                               address._id ? (
                                 <CarouselItem
                                   key={address._id}
-                                  className="flex basis-full pl-3 sm:basis-1/2 rtl:pl-0 rtl:pr-3"
+                                  className={cn(
+                                    "flex basis-[88%] pl-3 rtl:pl-0 rtl:pr-3",
+                                    savedAddresses.length === 1 && "basis-full",
+                                  )}
                                 >
                                   <CheckoutAddressChoiceCard
                                     id={address._id}
@@ -173,33 +192,20 @@ export function CashCheckoutView() {
                                 </CarouselItem>
                               ) : null,
                             )}
-                            <CarouselItem className="flex basis-full pl-3 sm:basis-1/2 rtl:pl-0 rtl:pr-3">
-                              <label
-                                className={cn(
-                                  "flex w-full cursor-pointer items-center gap-3 border p-4 text-xs",
-                                  !selectedAddressId &&
-                                    "border-primary bg-muted/40",
-                                )}
-                              >
-                                <RadioGroupItem value="new-address" />
-                                {t("newAddress")}
-                              </label>
-                            </CarouselItem>
                           </CarouselContent>
-                          <CarouselPrevious
-                            type="button"
-                            aria-label={t("previousAddress")}
-                            className="-left-9 size-8 rounded-none rtl:left-auto rtl:-right-9 rtl:[&_svg]:rotate-180"
-                          />
-                          <CarouselNext
-                            type="button"
-                            aria-label={t("nextAddress")}
-                            className="-right-9 size-8 rounded-none rtl:right-auto rtl:-left-9 rtl:[&_svg]:rotate-180"
-                          />
                         </Carousel>
-                      </RadioGroup>
-                    </div>
-                  )}
+                      </div>
+                    )}
+                    <label
+                      className={cn(
+                        "flex cursor-pointer items-center gap-3 border p-4 text-xs",
+                        !selectedAddressId && "border-primary bg-muted/40",
+                      )}
+                    >
+                      <RadioGroupItem value="new-address" />
+                      {t("newAddress")}
+                    </label>
+                  </RadioGroup>
                   <AddressBookFields form={form} showDefault={false} />
                   {governorates.isError && (
                     <p role="alert" className="text-sm text-destructive">
@@ -272,7 +278,7 @@ export function CashCheckoutView() {
               </section>
             )}
           </Form>
-          <aside className="h-fit space-y-5 border bg-muted/30 p-6">
+          <aside className="min-w-0 h-fit space-y-5 border bg-muted/30 p-6">
             <h2 className="text-xl font-medium">{t("summary")}</h2>
             {cart.items.map((item) => (
               <CartItemCard
