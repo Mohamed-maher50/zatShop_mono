@@ -639,6 +639,8 @@
     "savedAddress": "Use a saved address",
     "newAddress": "Enter a new address",
     "defaultAddress": "Default",
+    "previousAddress": "Previous addresses",
+    "nextAddress": "Next addresses",
     "summary": "Your order",
     "subtotal": "Subtotal",
     "discount": "Discount",
