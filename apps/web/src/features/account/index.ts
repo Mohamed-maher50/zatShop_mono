@@ -6,6 +6,7 @@ export { ProfileSummaryCard } from "./components/profile-summary-card";
 export { AddressBook } from "./components/address-book";
 export { useAccount } from "./hooks/use-account";
 export { useAddressBookForm } from "./hooks/use-address-book-form";
+export { getSelectedLocationName } from "./shared/location-label";
 export { useProfileForm } from "./hooks/use-profile-form";
 export {
   AddressBookFields,

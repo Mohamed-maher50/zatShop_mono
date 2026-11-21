@@ -638,6 +638,7 @@
     "shippingAddress": "عنوان التوصيل",
     "savedAddress": "استخدم عنوانًا محفوظًا",
     "newAddress": "أدخل عنوانًا جديدًا",
+    "defaultAddress": "افتراضي",
     "summary": "طلبك",
     "subtotal": "المجموع الفرعي",
     "discount": "الخصم",
