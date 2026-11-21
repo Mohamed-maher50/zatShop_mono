@@ -13,6 +13,7 @@ import {
 } from "@/components";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { AddressBookFields } from "@/features/account";
 import { CartItemCard } from "@/features/cart";
 import { apiQuery } from "@/lib";
@@ -21,6 +22,8 @@ import { Link } from "@/lib/navigation";
 import { useCashCheckoutForm } from "../hooks/use-cash-checkout-form";
 import { CheckoutSectionCard } from "../components/checkout-section-card";
 import { CheckoutProgress } from "../components/checkout-progress";
+import { CheckoutAddressChoiceCard } from "../components/checkout-address-choice-card";
+import { cn } from "@/lib/utils";
 
 export function CashCheckoutView() {
   const t = useTranslations("checkoutCash");
@@ -119,23 +122,38 @@ export function CashCheckoutView() {
                   prefix={<MapPin className="size-4" />}
                 >
                   {savedAddresses.length > 0 && (
-                    <label className="block space-y-2 text-sm">
-                      <span>{t("savedAddress")}</span>
-                      <select
-                        value={selectedAddressId}
-                        onChange={(event) => chooseAddress(event.target.value)}
-                        className="h-11 w-full border border-border bg-background px-3"
+                    <div className="mb-7 space-y-3">
+                      <p className="text-sm">{t("savedAddress")}</p>
+                      <RadioGroup
+                        aria-label={t("savedAddress")}
+                        value={selectedAddressId || "new-address"}
+                        onValueChange={(id) =>
+                          chooseAddress(id === "new-address" ? "" : id)
+                        }
+                        className="gap-3"
                       >
-                        <option value="">{t("newAddress")}</option>
                         {savedAddresses.map((address) =>
                           address._id ? (
-                            <option key={address._id} value={address._id}>
-                              {address.fullName} — {address.address}
-                            </option>
+                            <CheckoutAddressChoiceCard
+                              key={address._id}
+                              id={address._id}
+                              address={address}
+                              selected={selectedAddressId === address._id}
+                              defaultLabel={t("defaultAddress")}
+                            />
                           ) : null,
                         )}
-                      </select>
-                    </label>
+                        <label
+                          className={cn(
+                            "flex cursor-pointer items-center gap-3 border p-4 text-xs",
+                            !selectedAddressId && "border-primary bg-muted/40",
+                          )}
+                        >
+                          <RadioGroupItem value="new-address" />
+                          {t("newAddress")}
+                        </label>
+                      </RadioGroup>
+                    </div>
                   )}
                   <AddressBookFields form={form} showDefault={false} />
                   {governorates.isError && (

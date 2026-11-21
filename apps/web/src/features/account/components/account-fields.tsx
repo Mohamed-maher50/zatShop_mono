@@ -33,6 +33,7 @@ import type {
   ProfileInput,
   ShippingAddress,
 } from "../schemas/account.schema";
+import { getSelectedLocationName } from "../shared/location-label";
 
 interface AccountFieldsProps {
   values?: Partial<ContactDetails & ShippingAddress>;
@@ -507,7 +508,9 @@ export function AddressBookFields({
                       placeholder={
                         governorateId ? t("city") : t("selectGovernorateFirst")
                       }
-                    />
+                    >
+                      {getSelectedLocationName(field.value, cities.data?.data)}
+                    </SelectValue>
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>

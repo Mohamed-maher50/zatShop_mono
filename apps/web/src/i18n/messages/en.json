@@ -638,6 +638,7 @@
     "shippingAddress": "Delivery address",
     "savedAddress": "Use a saved address",
     "newAddress": "Enter a new address",
+    "defaultAddress": "Default",
     "summary": "Your order",
     "subtotal": "Subtotal",
     "discount": "Discount",
