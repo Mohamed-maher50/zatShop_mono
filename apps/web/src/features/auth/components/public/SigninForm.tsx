@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { Link } from "@/lib/navigation";
 import type { HTMLAttributes } from "react";
 import { useCredentialsForm } from "../../hooks/use-credentials-form";
@@ -22,6 +23,7 @@ export function SigninForm({
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   const t = useTranslations("auth");
+  const returnToCheckout = useSearchParams().get("callbackUrl") === "/checkout";
   const { form, onSubmit } = useCredentialsForm("shop");
 
   return (
@@ -115,7 +117,11 @@ export function SigninForm({
       <div className="text-center text-sm">
         {t("signIn.noAccount")}
         <Link
-          href={AUTH_LINKS_ENUM.SIGNUP_PAGE}
+          href={
+            returnToCheckout
+              ? "/auth/signup?callbackUrl=/checkout"
+              : AUTH_LINKS_ENUM.SIGNUP_PAGE
+          }
           className="underline mx-2 underline-offset-4"
         >
           {t("signIn.signUp")}

@@ -16,6 +16,7 @@ import {
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { Spinner } from "@/components/ui/spinner";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { AuthFormShell } from "../auth-form-shell";
 import { useSignupForm } from "../../hooks/use-signup-form";
 
@@ -23,6 +24,7 @@ type SignupFormProps = HTMLAttributes<HTMLDivElement>;
 
 export function SignupForm({ className, ...props }: SignupFormProps) {
   const t = useTranslations("auth");
+  const returnToCheckout = useSearchParams().get("callbackUrl") === "/checkout";
   const { form, onSubmit } = useSignupForm();
 
   return (
@@ -163,7 +165,11 @@ export function SignupForm({ className, ...props }: SignupFormProps) {
       <div className="text-center text-sm">
         {t("signUp.haveAccount")}
         <Link
-          href={AUTH_LINKS_ENUM.SIGNIN_PAGE}
+          href={
+            returnToCheckout
+              ? "/auth/signin?callbackUrl=/checkout"
+              : AUTH_LINKS_ENUM.SIGNIN_PAGE
+          }
           className="underline mx-2 underline-offset-4"
         >
           {t("signUp.signIn")}

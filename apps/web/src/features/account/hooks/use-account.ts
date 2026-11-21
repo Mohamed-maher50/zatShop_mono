@@ -1,7 +1,7 @@
 "use client";
 
 import { useBrowserState } from "@/lib/use-browser-state";
-import { accountSchema, demoOrdersSchema } from "../schemas/account.schema";
+import { accountSchema } from "../schemas/account.schema";
 import {
   getAddressBook,
   saveBookAddress,
@@ -10,23 +10,16 @@ import {
 import type {
   AccountDetails,
   ContactDetails,
-  DemoOrder,
   ShippingAddress,
 } from "../schemas/account.schema";
 
 const emptyAccount: AccountDetails = { details: null, address: null };
-const emptyOrders: DemoOrder[] = [];
 
 export function useAccount() {
   const account = useBrowserState(
     "zat.profile.v1",
     accountSchema,
     emptyAccount,
-  );
-  const orders = useBrowserState(
-    "zat.demo-orders.v1",
-    demoOrdersSchema,
-    emptyOrders,
   );
   function saveDetails(details: ContactDetails) {
     return account.update((current) => ({ ...current, details }));
@@ -65,22 +58,15 @@ export function useAccount() {
       }),
     );
   }
-  function addDemoOrder(order: DemoOrder) {
-    return orders.update((current) =>
-      [order, ...current.filter((item) => item.id !== order.id)].slice(0, 50),
-    );
-  }
   return {
     ...account.value,
     addresses,
     address: defaultAddress,
     defaultAddressId: defaultAddress?.id ?? null,
-    orders: orders.value,
-    ready: account.ready && orders.ready,
+    ready: account.ready,
     saveDetails,
     saveAddress,
     setDefaultAddress,
     saveCheckoutDetails,
-    addDemoOrder,
   };
 }

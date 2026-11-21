@@ -3,7 +3,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import type { ReactNode } from "react";
-import { createContext, useContext, useRef, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "sonner";
 import { Link } from "@/lib/navigation";
 import { useTranslations } from "next-intl";
@@ -60,8 +67,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const t = useTranslations("cart");
   const [isSaving, setIsSaving] = useState(false);
+  const [isMerging, setIsMerging] = useState(false);
+  const [mergeFailed, setMergeFailed] = useState(false);
+  const [mergeCheckedUser, setMergeCheckedUser] = useState<string | null>(null);
+  const mergingUser = useRef<string | null>(null);
   const busy = useRef(false);
-  const queryKey = ["get", "/cart", userId] as const;
+  const queryKey = useMemo(() => ["get", "/cart", userId] as const, [userId]);
   const cartQuery = useQuery({
     queryKey,
     queryFn: async ({ signal }) => {
@@ -80,6 +91,76 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const update = apiQuery.useMutation("put", "/cart/{productId}");
   const remove = apiQuery.useMutation("delete", "/cart/{productId}");
   const clear = apiQuery.useMutation("delete", "/cart");
+
+  useEffect(() => {
+    if (
+      !userId ||
+      !guest.ready ||
+      !cartQuery.isSuccess ||
+      guest.value.items.length === 0 ||
+      mergingUser.current === userId
+    )
+      return;
+    mergingUser.current = userId;
+    setMergeCheckedUser(userId);
+    setIsMerging(true);
+    async function mergeGuestCart() {
+      const mergedIds: string[] = [];
+      const unavailableIds: string[] = [];
+      try {
+        for (const item of guest.value.items) {
+          if (!isApiProductId(item.id)) {
+            unavailableIds.push(item.id);
+            continue;
+          }
+          const current =
+            cartQuery.data?.items.find((entry) => entry.id === item.id)
+              ?.quantity ?? 0;
+          const { error } = await apiClient.POST("/cart", {
+            body: {
+              productId: item.id,
+              quantity: getNextQuantity(current, item.quantity),
+            },
+          });
+          if (error) throw error;
+          mergedIds.push(item.id);
+        }
+        if (unavailableIds.length) toast.error(t("unavailableProduct"));
+        if (mergedIds.length || unavailableIds.length) {
+          guest.update((state) => ({
+            items: state.items.filter(
+              (item) =>
+                !mergedIds.includes(item.id) &&
+                !unavailableIds.includes(item.id),
+            ),
+          }));
+          if (mergedIds.length) {
+            await queryClient.invalidateQueries({ queryKey, exact: true });
+          }
+        }
+      } catch {
+        if (mergedIds.length) {
+          guest.update((state) => ({
+            items: state.items.filter((item) => !mergedIds.includes(item.id)),
+          }));
+          await queryClient.invalidateQueries({ queryKey, exact: true });
+        }
+        toast.error(t("updateFailed"));
+        setMergeFailed(true);
+      } finally {
+        setIsMerging(false);
+      }
+    }
+    void mergeGuestCart();
+  }, [
+    userId,
+    guest,
+    cartQuery.isSuccess,
+    cartQuery.data,
+    queryClient,
+    queryKey,
+    t,
+  ]);
 
   async function save(action: () => Promise<unknown>): Promise<boolean> {
     if (!userId || !cartQuery.isSuccess || busy.current) return false;
@@ -190,10 +271,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
         ready:
           status === "unauthenticated"
             ? guest.ready
-            : status === "authenticated" && cartQuery.isSuccess,
+            : status === "authenticated" &&
+              cartQuery.isSuccess &&
+              !isMerging &&
+              !mergeFailed &&
+              guest.ready &&
+              (guest.value.items.length === 0 || mergeCheckedUser === userId),
         isSaving,
-        loadFailed: status === "authenticated" && cartQuery.isError,
+        loadFailed:
+          status === "authenticated" && (cartQuery.isError || mergeFailed),
         retry: () => {
+          mergingUser.current = null;
+          setMergeCheckedUser(null);
+          setMergeFailed(false);
           void cartQuery.refetch();
         },
         addItem,

@@ -20,8 +20,6 @@ export {
   addressBookEntrySchema,
   addressSchema,
   contactSchema,
-  demoOrderSchema,
-  demoOrdersSchema,
   profileSchema,
   savedAddressSchema,
 } from "./schemas/account.schema";
@@ -30,7 +28,6 @@ export type {
   AccountAddress,
   AddressBookEntry,
   ContactDetails,
-  DemoOrder,
   ProfileInput,
   SavedAddress,
   ShippingAddress,
