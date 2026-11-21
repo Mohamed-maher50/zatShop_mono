@@ -147,7 +147,6 @@ export function CashCheckoutView() {
                   >
                     {savedAddresses.length > 0 && (
                       <div className="space-y-3">
-                        <p className="text-sm">{t("savedAddress")}</p>
                         <Carousel
                           aria-label={t("savedAddress")}
                           opts={{
@@ -155,14 +154,34 @@ export function CashCheckoutView() {
                             direction: locale === "ar" ? "rtl" : "ltr",
                           }}
                           setApi={setAddressCarousel}
-                          className="mx-9"
+                          className="space-y-3"
                         >
+                          <div className="flex items-center justify-between gap-3">
+                            <p className="text-sm">{t("savedAddress")}</p>
+                            {savedAddresses.length > 1 && (
+                              <div className="flex gap-2">
+                                <CarouselPrevious
+                                  type="button"
+                                  aria-label={t("previousAddress")}
+                                  className="static size-8 translate-y-0 rounded-none border-border bg-muted/40 shadow-none hover:bg-muted rtl:[&_svg]:rotate-180"
+                                />
+                                <CarouselNext
+                                  type="button"
+                                  aria-label={t("nextAddress")}
+                                  className="static size-8 translate-y-0 rounded-none border-border bg-muted/40 shadow-none hover:bg-muted rtl:[&_svg]:rotate-180"
+                                />
+                              </div>
+                            )}
+                          </div>
                           <CarouselContent className="-ml-3 items-stretch rtl:ml-0 rtl:-mr-3">
                             {savedAddresses.map((address) =>
                               address._id ? (
                                 <CarouselItem
                                   key={address._id}
-                                  className="flex basis-full pl-3 sm:basis-1/2 rtl:pl-0 rtl:pr-3"
+                                  className={cn(
+                                    "flex basis-[88%] pl-3 rtl:pl-0 rtl:pr-3",
+                                    savedAddresses.length === 1 && "basis-full",
+                                  )}
                                 >
                                   <CheckoutAddressChoiceCard
                                     id={address._id}
@@ -174,16 +193,6 @@ export function CashCheckoutView() {
                               ) : null,
                             )}
                           </CarouselContent>
-                          <CarouselPrevious
-                            type="button"
-                            aria-label={t("previousAddress")}
-                            className="-left-9 size-8 rounded-none rtl:left-auto rtl:-right-9 rtl:[&_svg]:rotate-180"
-                          />
-                          <CarouselNext
-                            type="button"
-                            aria-label={t("nextAddress")}
-                            className="-right-9 size-8 rounded-none rtl:right-auto rtl:-left-9 rtl:[&_svg]:rotate-180"
-                          />
                         </Carousel>
                       </div>
                     )}
