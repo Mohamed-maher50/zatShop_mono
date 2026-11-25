@@ -4,13 +4,11 @@ import { useMemo } from "react";
 
 import type { DataTableColumn } from "@/components";
 import type { DashboardTableQuery } from "@/features/dashboard";
-import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
 import { DashboardGovernmentDeleteDialog } from "../components/dashboard-government-delete-dialog";
 import { DashboardGovernmentDialog } from "../components/dashboard-government-dialog";
 
 type ApiGovernment = components["schemas"]["Governorate"];
-const emptyGovernments: ApiGovernment[] = [];
 interface GovernmentsTableLabels {
   actions: string;
   code: string;
@@ -19,24 +17,16 @@ interface GovernmentsTableLabels {
 }
 
 export function useGovernmentsTable({
+  governments,
   labels,
   locale,
   query,
 }: {
+  governments: ApiGovernment[];
   labels: GovernmentsTableLabels;
   locale: string;
   query: DashboardTableQuery;
 }) {
-  const governmentsQuery = apiQuery.useQuery("get", "/governments", {
-    params: {
-      query: {
-        keyword: query.keyword,
-        limit: query.limit,
-        page: query.page,
-        sort: query.sort,
-      },
-    },
-  });
   const currencyFormatter = useMemo(
     () => new Intl.NumberFormat(locale, { currency: "EGP", style: "currency" }),
     [locale],
@@ -76,13 +66,39 @@ export function useGovernmentsTable({
       labels.shippingPrice,
     ],
   );
+  const rows = useMemo(() => {
+    const keyword = query.keyword?.trim().toLocaleLowerCase(locale);
+    const filtered = keyword
+      ? governments.filter((government) =>
+          `${government.name} ${government.code ?? ""}`
+            .toLocaleLowerCase(locale)
+            .includes(keyword),
+        )
+      : governments;
+    const fields = query.sort?.split(",").filter(Boolean) ?? [];
+    if (fields.length === 0) return filtered;
+
+    const collator = new Intl.Collator(locale, { numeric: true });
+    return [...filtered].sort((left, right) => {
+      for (const field of fields) {
+        const descending = field.startsWith("-");
+        const name = field.replace(/^-/, "");
+        let comparison = 0;
+        if (name === "shappingPrice") {
+          comparison = (left.shappingPrice ?? 0) - (right.shappingPrice ?? 0);
+        } else if (name === "code") {
+          comparison = collator.compare(left.code ?? "", right.code ?? "");
+        } else if (name === "name") {
+          comparison = collator.compare(left.name, right.name);
+        }
+        if (comparison !== 0) return descending ? -comparison : comparison;
+      }
+      return 0;
+    });
+  }, [governments, locale, query.keyword, query.sort]);
+
   return {
     columns,
-    error: governmentsQuery.error,
-    fetching: governmentsQuery.isFetching,
-    loading: governmentsQuery.isPending,
-    pageCount: governmentsQuery.data?.paginationResult?.numberOfPages ?? 0,
-    rowCount: governmentsQuery.data?.results ?? 0,
-    rows: governmentsQuery.data?.data ?? emptyGovernments,
+    rows,
   };
 }

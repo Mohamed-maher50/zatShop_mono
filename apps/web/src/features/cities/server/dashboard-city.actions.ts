@@ -4,10 +4,12 @@ import "server-only";
 
 import { cityParamsSchema } from "@repo/zod";
 import { getServerSession } from "next-auth";
+import { updateTag } from "next/cache";
 
 import { authOptions } from "@/features/auth/server";
 import { apiClient } from "@/lib";
 import { dashboardCitySchema } from "../schemas/dashboard-city.schema";
+import { cityCacheTags } from "./cities.queries";
 
 export async function createCityAction(values: unknown) {
   const input = dashboardCitySchema.safeParse(values);
@@ -26,7 +28,9 @@ export async function createCityAction(values: unknown) {
       headers: { Authorization: `Bearer ${session.accessToken}` },
       body: { government_id: governmentId, isActive, name },
     });
-    return { ok: response.ok };
+    if (!response.ok) return { ok: false };
+    updateTag(cityCacheTags.list);
+    return { ok: true };
   } catch {
     return { ok: false };
   }
@@ -51,7 +55,9 @@ export async function updateCityAction(id: unknown, values: unknown) {
       params: { path: { id: target.data.id } },
       body: { government_id: governmentId, isActive, name },
     });
-    return { ok: response.ok };
+    if (!response.ok) return { ok: false };
+    updateTag(cityCacheTags.list);
+    return { ok: true };
   } catch {
     return { ok: false };
   }
@@ -72,7 +78,9 @@ export async function deleteCityAction(id: unknown) {
       headers: { Authorization: `Bearer ${session.accessToken}` },
       params: { path: { id: target.data.id } },
     });
-    return { ok: response.ok };
+    if (!response.ok) return { ok: false };
+    updateTag(cityCacheTags.list);
+    return { ok: true };
   } catch {
     return { ok: false };
   }

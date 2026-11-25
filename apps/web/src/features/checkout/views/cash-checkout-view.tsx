@@ -24,7 +24,8 @@ import {
 import type { CarouselApi } from "@/components/ui/carousel";
 import { AddressBookFields } from "@/features/account";
 import { CartItemCard } from "@/features/cart";
-import { apiQuery } from "@/lib";
+import type { CityOption } from "@/features/cities";
+import type { GovernmentOption } from "@/features/governments";
 import { Link } from "@/lib/navigation";
 
 import { useCashCheckoutForm } from "../hooks/use-cash-checkout-form";
@@ -33,7 +34,13 @@ import { CheckoutProgress } from "../components/checkout-progress";
 import { CheckoutAddressChoiceCard } from "../components/checkout-address-choice-card";
 import { cn } from "@/lib/utils";
 
-export function CashCheckoutView() {
+export function CashCheckoutView({
+  cities,
+  governments,
+}: {
+  cities: CityOption[];
+  governments: GovernmentOption[];
+}) {
   const t = useTranslations("checkoutCash");
   const locale = useLocale();
   const {
@@ -54,10 +61,7 @@ export function CashCheckoutView() {
     control: form.control,
     name: "governorate",
   });
-  const governorates = apiQuery.useQuery("get", "/governments", {
-    params: { query: { limit: 100, page: 1 } },
-  });
-  const shippingPrice = governorates.data?.data?.find(
+  const shippingPrice = governments.find(
     (item) => item._id === governorateId,
   )?.shappingPrice;
 
@@ -206,12 +210,12 @@ export function CashCheckoutView() {
                       {t("newAddress")}
                     </label>
                   </RadioGroup>
-                  <AddressBookFields form={form} showDefault={false} />
-                  {governorates.isError && (
-                    <p role="alert" className="text-sm text-destructive">
-                      {t("locationsLoadFailed")}
-                    </p>
-                  )}
+                  <AddressBookFields
+                    cities={cities}
+                    form={form}
+                    governments={governments}
+                    showDefault={false}
+                  />
                 </CheckoutSectionCard>
                 <CheckoutSectionCard
                   title={t("shipping")}

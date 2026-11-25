@@ -14,8 +14,16 @@ import { Spinner } from "@/components/ui/spinner";
 import { useAddressBookForm } from "../hooks/use-address-book-form";
 import { AddressBookFields } from "./account-fields";
 import { AddressCard } from "./address-card";
+import type { CityOption } from "@/features/cities";
+import type { GovernmentOption } from "@/features/governments";
 
-export function AddressBook() {
+export function AddressBook({
+  cities,
+  governments,
+}: {
+  cities: CityOption[];
+  governments: GovernmentOption[];
+}) {
   const t = useTranslations("account.addressBook");
   const {
     addressQuery,
@@ -34,7 +42,7 @@ export function AddressBook() {
     setEditor,
     startCreating,
     startEditing,
-  } = useAddressBookForm();
+  } = useAddressBookForm(cities, governments);
 
   return (
     <section className="flex flex-col gap-6 border p-6 sm:p-8">
@@ -101,7 +109,11 @@ export function AddressBook() {
               <h3 className="mb-5 text-sm font-medium">
                 {editing ? t("editAddress") : t("addDeliveryAddress")}
               </h3>
-              <AddressBookFields form={form} />
+              <AddressBookFields
+                cities={cities}
+                form={form}
+                governments={governments}
+              />
               {Object.keys(form.formState.errors).length > 0 && (
                 <p role="alert" className="mt-4 text-xs text-destructive">
                   {t("validationError")}

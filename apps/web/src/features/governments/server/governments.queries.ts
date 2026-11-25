@@ -1,19 +1,34 @@
 import "server-only";
 
-import { apiClient, type paths } from "@/lib";
+import { cacheLife, cacheTag } from "next/cache";
 
-type GovernmentsQuery = NonNullable<
-  paths["/governments"]["get"]["parameters"]["query"]
->;
+import { apiClient } from "@/lib";
+import type { GovernmentOption } from "../types/government-option.types";
 
-export async function getGovernments(query: GovernmentsQuery) {
-  const { data, response } = await apiClient.GET("/governments", {
-    params: { query },
-  });
+export const governmentCacheTags = {
+  list: "locations:governments",
+};
+
+export async function getAllGovernments() {
+  "use cache";
+
+  cacheLife("hours");
+  cacheTag(governmentCacheTags.list);
+
+  const { data, response } = await apiClient.GET("/governments");
 
   if (!response.ok || !data) {
     throw new Error(`Failed to load governorates (${response.status})`);
   }
 
-  return data;
+  return data.data ?? [];
+}
+
+export async function getGovernmentOptions(): Promise<GovernmentOption[]> {
+  const governments = await getAllGovernments();
+  return governments.map(({ _id, name, shappingPrice }) => ({
+    _id,
+    name,
+    shappingPrice,
+  }));
 }

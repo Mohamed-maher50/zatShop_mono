@@ -7,8 +7,10 @@ import { getServerSession } from "next-auth";
 import { updateTag } from "next/cache";
 
 import { authOptions } from "@/features/auth/server";
+import { cityCacheTags } from "@/features/cities/server";
 import { apiClient } from "@/lib";
 import { dashboardGovernmentSchema } from "../schemas/dashboard-government.schema";
+import { governmentCacheTags } from "./governments.queries";
 
 const governmentActionSchema = dashboardGovernmentSchema.extend({
   code: dashboardGovernmentSchema.shape.code.default(""),
@@ -32,7 +34,7 @@ export async function createGovernmentAction(values: unknown) {
     });
     if (!response.ok) return { ok: false };
 
-    updateTag("dashboard:governments");
+    updateTag(governmentCacheTags.list);
     return { ok: true };
   } catch {
     return { ok: false };
@@ -58,8 +60,8 @@ export async function updateGovernmentAction(id: unknown, values: unknown) {
       body: { code: code || undefined, name, shappingPrice },
     });
     if (!response.ok) return { ok: false };
-    updateTag("dashboard:governments");
-    updateTag(`dashboard:government:${target.data.id}`);
+    updateTag(governmentCacheTags.list);
+    updateTag(cityCacheTags.list);
     return { ok: true };
   } catch {
     return { ok: false };
@@ -83,8 +85,8 @@ export async function deleteGovernmentAction(id: unknown) {
     });
     if (!response.ok) return { ok: false };
 
-    updateTag("dashboard:governments");
-    updateTag(`dashboard:government:${target.data.id}`);
+    updateTag(governmentCacheTags.list);
+    updateTag(cityCacheTags.list);
     return { ok: true };
   } catch {
     return { ok: false };

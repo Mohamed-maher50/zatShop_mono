@@ -22,10 +22,16 @@ import { AddressBook } from "../components/address-book";
 import { UserOrders } from "../components/user-orders";
 import { ProfileSummaryCard } from "../components/profile-summary-card";
 import { useProfileForm } from "../hooks/use-profile-form";
+import type { CityOption } from "@/features/cities";
+import type { GovernmentOption } from "@/features/governments";
 
 export function ProfileView({
+  cities,
+  governments,
   initialTab = "details",
 }: {
+  cities: CityOption[];
+  governments: GovernmentOption[];
   initialTab?: "details" | "address" | "orders";
 }) {
   const t = useTranslations("account.profile");
@@ -161,7 +167,7 @@ export function ProfileView({
               </div>
             </TabsContent>
             <TabsContent value="address">
-              <AddressBook />
+              <AddressBook cities={cities} governments={governments} />
             </TabsContent>
             <TabsContent value="orders">
               <UserOrders key={profile._id} userId={profile._id ?? ""} />

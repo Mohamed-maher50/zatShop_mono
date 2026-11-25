@@ -1,7 +1,9 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import { apiQuery } from "@/lib";
+import { groupCitiesByGovernment } from "@/features/cities";
+import type { CityOption } from "@/features/cities";
+import type { GovernmentOption } from "@/features/governments";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,
@@ -25,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useTranslations } from "next-intl";
+import { useMemo } from "react";
 import { useWatch } from "react-hook-form";
 import type { UseFormRegister, UseFormReturn } from "react-hook-form";
 import type {
@@ -36,6 +39,8 @@ import type {
 import { getSelectedLocationName } from "../shared/location-label";
 
 interface AccountFieldsProps {
+  cities?: CityOption[];
+  governments?: GovernmentOption[];
   values?: Partial<ContactDetails & ShippingAddress>;
   errors?: Record<string, string[] | undefined>;
   invalidFields?: readonly string[];
@@ -227,6 +232,8 @@ export function ProfileFields({ form }: ProfileFieldsProps) {
   );
 }
 export function AddressFields({
+  cities = [],
+  governments = [],
   values,
   errors = {},
   invalidFields,
@@ -235,16 +242,16 @@ export function AddressFields({
   onGovernorateChange,
 }: AccountFieldsProps) {
   const t = useTranslations("account.fields");
-  const governorates = apiQuery.useQuery("get", "/governments");
-  const selectedGovernorate = governorates.data?.data?.find(
+  const citiesByGovernment = useMemo(
+    () => groupCitiesByGovernment(cities),
+    [cities],
+  );
+  const selectedGovernorate = governments.find(
     (item) => item.name === governorateValue,
   );
-  const cities = apiQuery.useQuery(
-    "get",
-    "/cities",
-    { params: { query: { government_id: selectedGovernorate?._id } } },
-    { enabled: Boolean(selectedGovernorate) },
-  );
+  const selectedCities = selectedGovernorate
+    ? (citiesByGovernment.get(selectedGovernorate._id) ?? [])
+    : [];
 
   return (
     <FieldGroup className="grid gap-5 sm:grid-cols-2">
@@ -271,7 +278,7 @@ export function AddressFields({
                   ? t(field.label)
                   : t("selectGovernorateFirst")}
               </option>
-              {governorates.data?.data?.map((item) => (
+              {governments.map((item) => (
                 <option key={item._id} value={item.name}>
                   {item.name}
                 </option>
@@ -289,7 +296,7 @@ export function AddressFields({
                 className="h-11 w-full rounded-none border border-border bg-background px-3 shadow-none disabled:cursor-not-allowed disabled:border-dashed disabled:bg-muted disabled:text-muted-foreground disabled:opacity-70"
               >
                 <option value="">{t(field.label)}</option>
-                {cities.data?.data?.map((item) => (
+                {selectedCities.map((item) => (
                   <option key={item._id} value={item.name}>
                     {item.name}
                   </option>
@@ -346,12 +353,16 @@ export function AddressFields({
 }
 
 interface AddressBookFieldsProps {
+  cities: CityOption[];
   form: UseFormReturn<AddressBookEntry>;
+  governments: GovernmentOption[];
   showDefault?: boolean;
 }
 
 export function AddressBookFields({
+  cities,
   form,
+  governments,
   showDefault = true,
 }: AddressBookFieldsProps) {
   const t = useTranslations("account.fields");
@@ -360,17 +371,11 @@ export function AddressBookFields({
     control: form.control,
     name: "governorate",
   });
-  const governorates = apiQuery.useQuery("get", "/governments", {
-    params: { query: { limit: 100, page: 1 } },
-  });
-  const cities = apiQuery.useQuery(
-    "get",
-    "/cities",
-    {
-      params: { query: { government_id: governorateId, limit: 100, page: 1 } },
-    },
-    { enabled: Boolean(governorateId) },
+  const citiesByGovernment = useMemo(
+    () => groupCitiesByGovernment(cities),
+    [cities],
   );
+  const selectedCities = citiesByGovernment.get(governorateId) ?? [];
 
   return (
     <FieldGroup className="grid gap-5 sm:grid-cols-2">
@@ -477,7 +482,7 @@ export function AddressBookFields({
                 </FormControl>
                 <SelectContent>
                   <SelectGroup>
-                    {governorates.data?.data?.map((item) => (
+                    {governments.map((item) => (
                       <SelectItem key={item._id} value={item._id}>
                         {item.name}
                       </SelectItem>
@@ -500,7 +505,7 @@ export function AddressBookFields({
               <Select
                 value={field.value}
                 onValueChange={field.onChange}
-                disabled={!governorateId || cities.isPending}
+                disabled={!governorateId}
               >
                 <FormControl>
                   <SelectTrigger className="h-11 min-h-11 w-full rounded-none border-border bg-background px-3 py-1 text-base shadow-none md:text-sm data-[disabled]:border-dashed data-[disabled]:bg-muted data-[disabled]:opacity-100">
@@ -509,13 +514,13 @@ export function AddressBookFields({
                         governorateId ? t("city") : t("selectGovernorateFirst")
                       }
                     >
-                      {getSelectedLocationName(field.value, cities.data?.data)}
+                      {getSelectedLocationName(field.value, selectedCities)}
                     </SelectValue>
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   <SelectGroup>
-                    {cities.data?.data?.map((item) => (
+                    {selectedCities.map((item) => (
                       <SelectItem key={item._id} value={item._id}>
                         {item.name}
                       </SelectItem>

@@ -2,13 +2,14 @@
 
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { apiQuery } from "@/lib";
 import type { components } from "@/lib";
+import { useRouter } from "@/lib/navigation";
+import type { GovernmentOption } from "@/features/governments";
 import {
   dashboardCitySchema,
   type DashboardCityInput,
@@ -37,13 +38,11 @@ function formValues(city?: City): DashboardCityInput {
 
 export function useDashboardCityForm(
   city: City | undefined,
+  governments: GovernmentOption[],
   onSuccess: () => void,
 ) {
   const t = useTranslations("cities.form");
-  const queryClient = useQueryClient();
-  const governments = apiQuery.useQuery("get", "/governments", {
-    params: { query: { limit: 100, page: 1 } },
-  });
+  const router = useRouter();
   const form = useForm<DashboardCityInput>({
     resolver: zodResolver(dashboardCitySchema),
     defaultValues: formValues(city),
@@ -54,8 +53,7 @@ export function useDashboardCityForm(
       const result = await createCityAction(values);
       if (!result.ok) throw new Error(t("submitError"));
     },
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["get", "/cities"] }),
+    onSuccess: () => router.refresh(),
   });
   const updateCity = useMutation({
     mutationFn: async ({
@@ -68,14 +66,7 @@ export function useDashboardCityForm(
       const result = await updateCityAction(id, values);
       if (!result.ok) throw new Error(t("submitError"));
     },
-    onSuccess: async (_result, { id }) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["get", "/cities"] }),
-        queryClient.invalidateQueries({
-          queryKey: ["get", "/cities/{id}", { params: { path: { id } } }],
-        }),
-      ]);
-    },
+    onSuccess: () => router.refresh(),
   });
 
   useEffect(() => {
@@ -107,7 +98,7 @@ export function useDashboardCityForm(
 
   return {
     form,
-    governments: governments.data?.data ?? [],
+    governments,
     onSubmit: form.handleSubmit(onSubmit),
   };
 }

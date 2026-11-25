@@ -1927,10 +1927,6 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    /** @description Page number */
-                    page?: components["parameters"]["PageQuery"];
-                    /** @description Results per page */
-                    limit?: components["parameters"]["LimitQuery"];
                     /** @description Sort fields — prefix with - for descending */
                     sort?: components["parameters"]["SortQuery"];
                     /** @description Full-text search keyword */
@@ -1948,7 +1944,8 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["PaginationMeta"] & {
+                        "application/json": {
+                            results?: number;
                             data?: components["schemas"]["Governorate"][];
                         };
                     };
@@ -2092,10 +2089,6 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    /** @description Page number */
-                    page?: components["parameters"]["PageQuery"];
-                    /** @description Results per page */
-                    limit?: components["parameters"]["LimitQuery"];
                     /** @description Sort fields — prefix with - for descending */
                     sort?: components["parameters"]["SortQuery"];
                     /** @description Full-text search keyword */
@@ -2114,7 +2107,8 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["PaginationMeta"] & {
+                        "application/json": {
+                            results?: number;
                             data?: components["schemas"]["City"][];
                         };
                     };
@@ -2164,10 +2158,6 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    /** @description Page number */
-                    page?: components["parameters"]["PageQuery"];
-                    /** @description Results per page */
-                    limit?: components["parameters"]["LimitQuery"];
                     /** @description Sort fields — prefix with - for descending */
                     sort?: components["parameters"]["SortQuery"];
                     /** @description Full-text search keyword */
