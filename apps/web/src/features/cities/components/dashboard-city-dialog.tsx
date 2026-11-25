@@ -27,14 +27,21 @@ import {
   Switch,
 } from "@/components/ui";
 import type { components } from "@/lib";
+import type { GovernmentOption } from "@/features/governments";
 import { useDashboardCityForm } from "../hooks/use-dashboard-city-form";
 
 type City = components["schemas"]["City"];
 
-export function DashboardCityDialog({ city }: { city?: City }) {
+export function DashboardCityDialog({
+  city,
+  governments,
+}: {
+  city?: City;
+  governments: GovernmentOption[];
+}) {
   const t = useTranslations("cities.form");
   const [open, setOpen] = useState(false);
-  const { form, governments, onSubmit } = useDashboardCityForm(city, () =>
+  const { form, onSubmit } = useDashboardCityForm(city, governments, () =>
     setOpen(false),
   );
   const editing = Boolean(city);

@@ -1,10 +1,9 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { DataTable } from "@/components";
 import {
-  CustomPagination,
   DashboardTableFilters,
   TablePageLayout,
   useDataTableQueryParams,
@@ -15,14 +14,26 @@ import type {
   DashboardTableFilterKey,
 } from "@/features/dashboard";
 import { useCitiesTable } from "../hooks/use-cities-table";
+import type { GovernmentOption } from "@/features/governments";
+import type { components } from "@/lib";
 
 const filterKeys = ["keyword"] satisfies DashboardTableFilterKey[];
 
-export function DashboardCitiesView() {
+export function DashboardCitiesView({
+  cities,
+  governments,
+}: {
+  cities: components["schemas"]["City"][];
+  governments: GovernmentOption[];
+}) {
+  const locale = useLocale();
   const t = useTranslations("cities");
   const tableT = useTranslations("dashboard.table");
   const tableParams = useDataTableQueryParams({ filterKeys });
   const citiesTable = useCitiesTable({
+    cities,
+    governments,
+    locale,
     labels: {
       active: t("table.active"),
       actions: t("table.actions"),
@@ -43,7 +54,7 @@ export function DashboardCitiesView() {
   ];
   return (
     <TablePageLayout
-      actions={<DashboardCityDialog />}
+      actions={<DashboardCityDialog governments={governments} />}
       subtitle={t("subtitle")}
       title={t("title")}
     >
@@ -62,28 +73,9 @@ export function DashboardCitiesView() {
           columns={citiesTable.columns}
           data={citiesTable.rows}
           emptyMessage={tableT("empty")}
-          errorMessage={citiesTable.error ? tableT("error") : undefined}
           getRowId={(city) => city._id}
-          loading={citiesTable.loading}
-          loadingLabel={tableT("loading")}
           sorting={tableParams.sorting}
           onSortingChange={tableParams.setSorting}
-        />
-        <CustomPagination
-          disabled={citiesTable.fetching}
-          nextLabel={tableT("next")}
-          page={tableParams.page}
-          pageCount={citiesTable.pageCount}
-          pageSize={tableParams.pageSize}
-          pageSizeLabel={tableT("pageSize")}
-          previousLabel={tableT("previous")}
-          summary={tableT("pagination", {
-            count: citiesTable.pageCount,
-            current: tableParams.page,
-            total: citiesTable.rowCount,
-          })}
-          onPageChange={tableParams.setPage}
-          onPageSizeChange={tableParams.setPageSize}
         />
       </div>
     </TablePageLayout>

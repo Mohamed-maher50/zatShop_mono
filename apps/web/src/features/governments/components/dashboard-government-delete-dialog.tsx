@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import {
   Button,
 } from "@/components/ui";
 import type { components } from "@/lib";
+import { useRouter } from "@/lib/navigation";
 import { deleteGovernmentAction } from "../server/dashboard-government.actions";
 
 type Government = components["schemas"]["Governorate"];
@@ -29,20 +30,14 @@ export function DashboardGovernmentDeleteDialog({
 }) {
   const t = useTranslations("governments.form");
   const [open, setOpen] = useState(false);
-  const queryClient = useQueryClient();
+  const router = useRouter();
   const deletion = useMutation({
     mutationFn: async (id: string) => {
       const result = await deleteGovernmentAction(id);
       if (!result.ok) throw new Error(t("submitError"));
     },
-    onSuccess: async (_result, id) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["get", "/governments"] }),
-        queryClient.invalidateQueries({ queryKey: ["get", "/cities"] }),
-        queryClient.invalidateQueries({
-          queryKey: ["get", "/governments/{id}", { params: { path: { id } } }],
-        }),
-      ]);
+    onSuccess: () => {
+      router.refresh();
       setOpen(false);
     },
   });

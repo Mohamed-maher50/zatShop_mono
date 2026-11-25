@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -8,6 +8,8 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { apiQuery } from "@/lib";
+import type { CityOption } from "@/features/cities";
+import type { GovernmentOption } from "@/features/governments";
 
 import {
   accountAddressListSchema,
@@ -32,19 +34,27 @@ function getAddressBookEntry(address?: AccountAddress): AddressBookEntry {
   };
 }
 
-export function useAddressBookForm() {
+export function useAddressBookForm(
+  cities: CityOption[],
+  governments: GovernmentOption[],
+) {
   const t = useTranslations("account.addressBook");
   const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [editor, setEditor] = useState<HTMLDivElement | null>(null);
   const addressQuery = apiQuery.useQuery("get", "/addresses");
-  const governmentsQuery = apiQuery.useQuery("get", "/governments", {
-    params: { query: { limit: 100, page: 1 } },
-  });
-  const citiesQuery = apiQuery.useQuery("get", "/cities", {
-    params: { query: { limit: 100, page: 1 } },
-  });
+  const cityNames = useMemo(
+    () => new Map(cities.map((city) => [city._id, city.name])),
+    [cities],
+  );
+  const governmentNames = useMemo(
+    () =>
+      new Map(
+        governments.map((government) => [government._id, government.name]),
+      ),
+    [governments],
+  );
   const createAddress = apiQuery.useMutation("post", "/addresses");
   const updateAddress = apiQuery.useMutation("put", "/addresses/{addressId}");
   const deleteAddress = apiQuery.useMutation(
@@ -158,13 +168,9 @@ export function useAddressBookForm() {
 
   function getLocationNames(address: AccountAddress) {
     return {
-      city:
-        citiesQuery.data?.data?.find((item) => item._id === address.city)
-          ?.name ?? address.city,
+      city: cityNames.get(address.city) ?? address.city,
       governorate:
-        governmentsQuery.data?.data?.find(
-          (item) => item._id === address.governorate,
-        )?.name ?? address.governorate,
+        governmentNames.get(address.governorate) ?? address.governorate,
     };
   }
 

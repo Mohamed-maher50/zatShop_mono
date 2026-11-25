@@ -4,7 +4,6 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { DataTable } from "@/components";
 import {
-  CustomPagination,
   DashboardTableFilters,
   TablePageLayout,
   useDataTableQueryParams,
@@ -15,15 +14,21 @@ import type {
 } from "@/features/dashboard";
 import { DashboardGovernmentDialog } from "../components/dashboard-government-dialog";
 import { useGovernmentsTable } from "../hooks/use-governments-table";
+import type { components } from "@/lib";
 
 const filterKeys = ["keyword"] satisfies DashboardTableFilterKey[];
 
-export function DashboardGovernmentsView() {
+export function DashboardGovernmentsView({
+  governments,
+}: {
+  governments: components["schemas"]["Governorate"][];
+}) {
   const locale = useLocale();
   const t = useTranslations("governments");
   const tableT = useTranslations("dashboard.table");
   const tableParams = useDataTableQueryParams({ filterKeys });
   const governmentsTable = useGovernmentsTable({
+    governments,
     labels: {
       actions: t("table.actions"),
       code: t("table.code"),
@@ -62,28 +67,9 @@ export function DashboardGovernmentsView() {
           columns={governmentsTable.columns}
           data={governmentsTable.rows}
           emptyMessage={tableT("empty")}
-          errorMessage={governmentsTable.error ? tableT("error") : undefined}
           getRowId={(government) => government._id}
-          loading={governmentsTable.loading}
-          loadingLabel={tableT("loading")}
           sorting={tableParams.sorting}
           onSortingChange={tableParams.setSorting}
-        />
-        <CustomPagination
-          disabled={governmentsTable.fetching}
-          nextLabel={tableT("next")}
-          page={tableParams.page}
-          pageCount={governmentsTable.pageCount}
-          pageSize={tableParams.pageSize}
-          pageSizeLabel={tableT("pageSize")}
-          previousLabel={tableT("previous")}
-          summary={tableT("pagination", {
-            count: governmentsTable.pageCount,
-            current: tableParams.page,
-            total: governmentsTable.rowCount,
-          })}
-          onPageChange={tableParams.setPage}
-          onPageSizeChange={tableParams.setPageSize}
         />
       </div>
     </TablePageLayout>

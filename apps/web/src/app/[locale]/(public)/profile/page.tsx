@@ -1,4 +1,6 @@
 import { ProfileView } from "@/features/account";
+import { getCityOptions } from "@/features/cities/server";
+import { getGovernmentOptions } from "@/features/governments/server";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -13,5 +15,15 @@ export default async function ProfilePage({
 }) {
   const { tab } = await searchParams;
   const initialTab = tab === "address" || tab === "orders" ? tab : "details";
-  return <ProfileView initialTab={initialTab} />;
+  const [cities, governments] = await Promise.all([
+    getCityOptions(),
+    getGovernmentOptions(),
+  ]);
+  return (
+    <ProfileView
+      cities={cities}
+      governments={governments}
+      initialTab={initialTab}
+    />
+  );
 }

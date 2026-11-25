@@ -5,4 +5,4 @@ export {
   deleteCityAction,
   updateCityAction,
 } from "./dashboard-city.actions";
-export { getCities } from "./cities.queries";
+export { cityCacheTags, getAllCities, getCityOptions } from "./cities.queries";

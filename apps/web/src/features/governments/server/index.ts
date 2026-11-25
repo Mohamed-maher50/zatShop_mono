@@ -5,4 +5,8 @@ export {
   deleteGovernmentAction,
   updateGovernmentAction,
 } from "./dashboard-government.actions";
-export { getGovernments } from "./governments.queries";
+export {
+  getAllGovernments,
+  getGovernmentOptions,
+  governmentCacheTags,
+} from "./governments.queries";

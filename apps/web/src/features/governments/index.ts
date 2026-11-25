@@ -5,3 +5,4 @@ export { DashboardGovernmentDeleteDialog } from "./components/dashboard-governme
 export { dashboardGovernmentSchema } from "./schemas/dashboard-government.schema";
 export type { DashboardGovernmentInput } from "./schemas/dashboard-government.schema";
 export { DashboardGovernmentsView } from "./views/dashboard-governments-view";
+export type { GovernmentOption } from "./types/government-option.types";

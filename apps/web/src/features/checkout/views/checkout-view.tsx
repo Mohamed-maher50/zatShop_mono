@@ -14,11 +14,21 @@ import { CartItemCard, useCart } from "@/features/cart";
 import { Link } from "@/lib/navigation";
 import { CashCheckoutView } from "./cash-checkout-view";
 import { CheckoutProgress } from "../components/checkout-progress";
+import type { CityOption } from "@/features/cities";
+import type { GovernmentOption } from "@/features/governments";
 
-export function CheckoutView() {
+export function CheckoutView({
+  cities,
+  governments,
+}: {
+  cities: CityOption[];
+  governments: GovernmentOption[];
+}) {
   const { status } = useSession();
   const t = useTranslations("checkoutCash");
-  if (status === "authenticated") return <CashCheckoutView />;
+  if (status === "authenticated") {
+    return <CashCheckoutView cities={cities} governments={governments} />;
+  }
   if (status === "loading") {
     return (
       <PageContainer className="py-16">
