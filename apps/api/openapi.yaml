@@ -2036,8 +2036,6 @@ paths:
       tags: [Locations]
       summary: List governorates
       parameters:
-        - $ref: "#/components/parameters/PageQuery"
-        - $ref: "#/components/parameters/LimitQuery"
         - $ref: "#/components/parameters/SortQuery"
         - $ref: "#/components/parameters/SearchQuery"
       responses:
@@ -2046,14 +2044,14 @@ paths:
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: "#/components/schemas/PaginationMeta"
-                  - type: object
-                    properties:
-                      data:
-                        type: array
-                        items:
-                          $ref: "#/components/schemas/Governorate"
+                type: object
+                properties:
+                  results:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Governorate"
     post:
       tags: [Locations]
       summary: Create a governorate (admin/manager)
@@ -2135,8 +2133,6 @@ paths:
       tags: [Locations]
       summary: List cities
       parameters:
-        - $ref: "#/components/parameters/PageQuery"
-        - $ref: "#/components/parameters/LimitQuery"
         - $ref: "#/components/parameters/SortQuery"
         - $ref: "#/components/parameters/SearchQuery"
         - name: government_id
@@ -2149,14 +2145,14 @@ paths:
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: "#/components/schemas/PaginationMeta"
-                  - type: object
-                    properties:
-                      data:
-                        type: array
-                        items:
-                          $ref: "#/components/schemas/City"
+                type: object
+                properties:
+                  results:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/City"
     post:
       tags: [Locations]
       summary: Create a city (admin/manager)
@@ -2186,8 +2182,6 @@ paths:
           required: true
           schema:
             $ref: "#/components/schemas/ObjectId"
-        - $ref: "#/components/parameters/PageQuery"
-        - $ref: "#/components/parameters/LimitQuery"
         - $ref: "#/components/parameters/SortQuery"
         - $ref: "#/components/parameters/SearchQuery"
       responses:
