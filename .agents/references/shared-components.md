@@ -98,6 +98,7 @@ public `index.ts` across feature boundaries.
 | `OrderCard`                 | `src/features/account/components/order-card.tsx`                    | API order summary with snapshot items, payment/delivery states, and total; `order: AccountOrder`.                                                    | `@/features/account`         |
 | `UserOrders`                | `src/features/account/components/user-orders.tsx`                   | Authenticated personal orders via `apiQuery`; `userId`, pagination, loading/error/retry/empty states.                                                | `@/features/account`         |
 | `ProfileSummaryCard`        | `src/features/account/components/profile-summary-card.tsx`          | Compact profile identity row with avatar, name, and email; wraps long values and supports RTL. Props: `initials`, `name`, `email`, optional `image`. | `@/features/account`         |
+| `ChangePasswordForm`        | `src/features/account/components/change-password-form.tsx`          | Changes the signed-in user's password and renews their session; `email`.                                                                             | `@/features/account`         |
 | `KpiCard`                   | `src/features/dashboard/components/kpi-card.tsx`                    | Dashboard metric, value, change, and icon.                                                                                                           | `@/features/dashboard`       |
 
 ## Other feature components and views

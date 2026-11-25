@@ -3,11 +3,13 @@ export { OrderCard } from "./components/order-card";
 export { UserOrders } from "./components/user-orders";
 export type { AccountOrder } from "./types/order.types";
 export { ProfileSummaryCard } from "./components/profile-summary-card";
+export { ChangePasswordForm } from "./components/change-password-form";
 export { AddressBook } from "./components/address-book";
 export { useAccount } from "./hooks/use-account";
 export { useAddressBookForm } from "./hooks/use-address-book-form";
 export { getSelectedLocationName } from "./shared/location-label";
 export { useProfileForm } from "./hooks/use-profile-form";
+export { useChangePasswordForm } from "./hooks/use-change-password-form";
 export {
   AddressBookFields,
   AddressFields,

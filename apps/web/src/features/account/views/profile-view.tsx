@@ -1,7 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ArrowUpRight, Heart, MapPin, Package, UserRound } from "lucide-react";
+import {
+  ArrowUpRight,
+  Heart,
+  LockKeyhole,
+  MapPin,
+  Package,
+  UserRound,
+} from "lucide-react";
 import { Link } from "@/lib/navigation";
 import {
   Eyebrow,
@@ -21,6 +28,7 @@ import { ProfileFields } from "../components/account-fields";
 import { AddressBook } from "../components/address-book";
 import { UserOrders } from "../components/user-orders";
 import { ProfileSummaryCard } from "../components/profile-summary-card";
+import { ChangePasswordForm } from "../components/change-password-form";
 import { useProfileForm } from "../hooks/use-profile-form";
 import type { CityOption } from "@/features/cities";
 import type { GovernmentOption } from "@/features/governments";
@@ -32,7 +40,7 @@ export function ProfileView({
 }: {
   cities: CityOption[];
   governments: GovernmentOption[];
-  initialTab?: "details" | "address" | "orders";
+  initialTab?: "details" | "address" | "orders" | "password";
 }) {
   const t = useTranslations("account.profile");
   const { form, onSubmit, profile, profileQuery, saving } = useProfileForm();
@@ -118,7 +126,7 @@ export function ProfileView({
             defaultValue={initialTab}
             className="min-w-0 gap-7"
           >
-            <TabsList className="grid h-auto w-full grid-cols-3 rounded-none border-b bg-transparent p-0">
+            <TabsList className="grid h-auto w-full grid-cols-4 rounded-none border-b bg-transparent p-0">
               <TabsTrigger
                 value="details"
                 className="gap-1 rounded-none border-0 px-1 py-3 text-[10px] data-[state=active]:border-b data-[state=active]:border-primary data-[state=active]:shadow-none sm:gap-1.5 sm:px-3 sm:text-xs"
@@ -142,6 +150,13 @@ export function ProfileView({
               >
                 <Package className="size-3.5" />
                 <span>{t("orders")}</span>
+              </TabsTrigger>
+              <TabsTrigger
+                value="password"
+                className="gap-1 rounded-none border-0 px-1 py-3 text-[10px] data-[state=active]:border-b data-[state=active]:border-primary data-[state=active]:shadow-none sm:gap-1.5 sm:px-3 sm:text-xs"
+              >
+                <LockKeyhole className="hidden size-3.5 sm:block" />
+                <span>{t("passwordTab")}</span>
               </TabsTrigger>
             </TabsList>
             <TabsContent value="details">
@@ -171,6 +186,17 @@ export function ProfileView({
             </TabsContent>
             <TabsContent value="orders">
               <UserOrders key={profile._id} userId={profile._id ?? ""} />
+            </TabsContent>
+            <TabsContent value="password">
+              <div className="border p-6 sm:p-8">
+                <SectionTitle variant="compact">
+                  {t("passwordTitle")}
+                </SectionTitle>
+                <Paragraph size="small" muted className="mb-7 mt-3">
+                  {t("passwordDescription")}
+                </Paragraph>
+                <ChangePasswordForm email={profile.email} />
+              </div>
             </TabsContent>
           </Tabs>
         </div>
