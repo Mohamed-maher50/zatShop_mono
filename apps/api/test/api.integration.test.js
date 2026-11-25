@@ -1014,6 +1014,38 @@ describe("contacts", () => {
 });
 
 describe("government and city references", () => {
+  test("location lists return every match without pagination metadata", async () => {
+    const [giza, cairo] = await GovernmentModel.create([
+      { code: "GZ", name: "Giza", shappingPrice: 50 },
+      { code: "CA", name: "Cairo", shappingPrice: 40 },
+    ]);
+    await CityModel.create([
+      { government_id: giza.id, name: "Giza City" },
+      { government_id: giza.id, name: "Dokki" },
+      { government_id: cairo.id, name: "Cairo City" },
+    ]);
+
+    const governments = await request(app)
+      .get("/api/v1/governments")
+      .query({ limit: 1, page: 2 })
+      .expect(200);
+    const cities = await request(app)
+      .get("/api/v1/cities")
+      .query({ limit: 1, page: 2 })
+      .expect(200);
+    const gizaCities = await request(app)
+      .get(`/api/v1/governments/${giza.id}/cities`)
+      .query({ limit: 1, page: 2 })
+      .expect(200);
+
+    expect(governments.body.data).toHaveLength(2);
+    expect(cities.body.data).toHaveLength(3);
+    expect(gizaCities.body.data).toHaveLength(2);
+    expect(governments.body.paginationResult).toBeUndefined();
+    expect(cities.body.paginationResult).toBeUndefined();
+    expect(gizaCities.body.paginationResult).toBeUndefined();
+  });
+
   test("requires a city to reference an existing government", async () => {
     const { token } = await createUserAndToken("admin");
     const missingGovernmentId = new mongoose.Types.ObjectId().toString();
