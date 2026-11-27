@@ -67,8 +67,8 @@ export function renderEmail(template: EmailTemplate): {
           notice: "",
         }
       : copy[template.type];
-  const subject = `Zathouse — ${content.subject.replace(/[\r\n]+/g, " ").trim()}`;
-  const text = ["Zathouse", content.title, content.body];
+  const subject = `Zat House — ${content.subject.replace(/[\r\n]+/g, " ").trim()}`;
+  const text = ["Zat House", content.title, content.body];
   let codeMarkup = "";
   if ("code" in template) {
     const code = verificationCodeSchema.parse(template.code);
@@ -120,7 +120,7 @@ export function renderEmail(template: EmailTemplate): {
 <div style="display:none!important;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all">${escapeHtml(content.preheader)}</div>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f4f2ed" style="width:100%;background:#f4f2ed"><tr><td class="outer-pad" align="center" style="padding:48px 16px">
 <!--[if mso]><table role="presentation" width="560" align="center"><tr><td><![endif]-->
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:560px"><tr><td align="center" dir="ltr" style="direction:ltr;padding:0 0 30px;font:38px Georgia,'Times New Roman',serif;letter-spacing:-2px;color:#24231f">zathouse</td></tr>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:560px"><tr><td align="center" dir="ltr" style="direction:ltr;padding:0 0 30px;font:38px Georgia,'Times New Roman',serif;letter-spacing:-2px;color:#24231f">Zat House</td></tr>
 <tr><td style="border:1px solid #e6e1d9;background:#ffffff"><table role="presentation" width="100%" dir="${direction}" cellspacing="0" cellpadding="0" style="direction:${direction};text-align:${align};background:#ffffff">
 <tr><td class="content-pad" style="padding:40px 44px 0;font:11px Arial,Tahoma,sans-serif;letter-spacing:${rtl ? "0" : "1.6px"};color:#756e63">${escapeHtml(copy.eyebrow)}</td></tr>
 <tr><td class="content-pad" style="padding:18px 44px 0"><h1 class="mail-title" style="margin:0;font:normal 32px/1.35 Georgia,'Times New Roman',serif;color:#24231f">${escapeHtml(content.title)}</h1></td></tr>

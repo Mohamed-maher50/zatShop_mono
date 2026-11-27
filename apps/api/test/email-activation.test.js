@@ -126,7 +126,7 @@ test("activation consumes the code once and allows password login", async () => 
   expect(user.emailVerificationExpires).toBeUndefined();
   expect(sendMail).toHaveBeenCalledTimes(2);
   expect(sendMail.mock.calls.at(-1)[0].html).toContain('lang="ar"');
-  expect(sendMail.mock.calls.at(-1)[0].subject).toBe("Zathouse — حسابك جاهز");
+  expect(sendMail.mock.calls.at(-1)[0].subject).toBe("Zat House — حسابك جاهز");
   expect(
     (
       await request(app)
@@ -271,7 +271,7 @@ test("password recovery proves ownership and safely activates a pending account 
   });
   expect(response.status).toBe(200);
   expect(sendMail.mock.calls.at(-1)[0].subject).toBe(
-    "Zathouse — تم تغيير كلمة المرور",
+    "Zat House — تم تغيير كلمة المرور",
   );
   const user = await User.findOne({ email: registration.email });
   expect(user.emailVerificationRequired).toBe(false);
@@ -338,7 +338,7 @@ test("email language follows the request for registration and confirmation", asy
     .set("Accept-Language", "en-US")
     .send(registration);
   expect(sendMail.mock.calls.at(-1)[0].subject).toBe(
-    "Zathouse — Verify your email",
+    "Zat House — Verify your email",
   );
   expect(sendMail.mock.calls.at(-1)[0].html).toContain('lang="en"');
   const response = await request(app)
@@ -351,7 +351,7 @@ test("email language follows the request for registration and confirmation", asy
     });
   expect(response.status).toBe(200);
   expect(sendMail.mock.calls.at(-1)[0].subject).toBe(
-    "Zathouse — Your account is ready",
+    "Zat House — Your account is ready",
   );
 });
 
