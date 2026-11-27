@@ -77,7 +77,15 @@ export function DashboardProductEditorView({ productId }: { productId?: string }
                     onChange={(event) => field.onChange(event.target.valueAsNumber)} /></FormControl>
                   <FormMessage /></FormItem>
               )} />
-              <FormField control={form.control} name="priceAfterDiscount" render={({ field }) => (
+              <FormField control={form.control} name="discountType" render={({ field }) => (
+                <FormItem><FormLabel>{t("discountTypeLabel")}</FormLabel>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                    <SelectContent><SelectItem value="fixed">{t("discountFixed")}</SelectItem><SelectItem value="percentage">{t("discountPercentage")}</SelectItem></SelectContent>
+                  </Select>
+                  <FormMessage /></FormItem>
+              )} />
+              <FormField control={form.control} name="discountValue" render={({ field }) => (
                 <FormItem><FormLabel>{t("discountLabel")}</FormLabel>
                   <FormControl><Input {...field} type="number" min={0} step="0.01" /></FormControl>
                   <FormMessage /></FormItem>

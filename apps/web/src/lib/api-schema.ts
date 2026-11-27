@@ -1425,6 +1425,8 @@ export interface paths {
                         images?: components["schemas"]["ProductImage"][];
                         price: number;
                         priceAfterDiscount?: number | null;
+                        /** @enum {string} */
+                        discountType?: "fixed" | "percentage";
                         stock: number;
                     };
                 };
@@ -1558,6 +1560,8 @@ export interface paths {
                         images?: components["schemas"]["ProductImage"][];
                         price?: number;
                         priceAfterDiscount?: number | null;
+                        /** @enum {string} */
+                        discountType?: "fixed" | "percentage";
                         stock?: number;
                     };
                 };
@@ -3702,6 +3706,8 @@ export interface components {
             price: number;
             /** @example 849.99 */
             priceAfterDiscount?: number | null;
+            /** @enum {string} */
+            discountType?: "fixed" | "percentage";
             /** @example 150 */
             stock: number;
             /** @example 48 */

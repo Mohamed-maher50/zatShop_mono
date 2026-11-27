@@ -11,7 +11,8 @@ export const dashboardProductSchema = z.object({
   category: z.string().min(1),
   brand: z.string(),
   price: z.coerce.number().positive(),
-  priceAfterDiscount: z.string(),
+  discountType: z.enum(["fixed", "percentage"]),
+  discountValue: z.string(),
   stock: z.coerce.number().int().min(0),
   isFreeShipping: z.boolean(),
   imageCover: imageFile.optional(),
@@ -21,9 +22,9 @@ export const dashboardProductSchema = z.object({
     alt: z.string().nullable().optional(),
   })),
   images: z.array(imageFile).max(5),
-}).superRefine(({ price, priceAfterDiscount, existingImages, images }, context) => {
-  if (priceAfterDiscount && (Number(priceAfterDiscount) <= 0 || Number(priceAfterDiscount) >= price)) {
-    context.addIssue({ code: "custom", path: ["priceAfterDiscount"], message: "Discounted price must be below the price." });
+}).superRefine(({ price, discountType, discountValue, existingImages, images }, context) => {
+  if (discountValue && (!Number.isFinite(Number(discountValue)) || Number(discountValue) <= 0 || (discountType === "fixed" ? Number(discountValue) >= price : Number(discountValue) > 100))) {
+    context.addIssue({ code: "custom", path: ["discountValue"], message: "Enter a valid discount for the selected type." });
   }
   if (existingImages.length + images.length > 5) {
     context.addIssue({ code: "custom", path: ["images"], message: "The gallery can contain up to five images." });
