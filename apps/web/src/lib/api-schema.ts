@@ -72,6 +72,7 @@ export interface paths {
                     };
                 };
                 422: components["responses"]["UnprocessableEntity"];
+                429: components["responses"]["AuthRateLimit"];
             };
         };
         delete?: never;
@@ -138,6 +139,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
+                429: components["responses"]["AuthRateLimit"];
             };
         };
         delete?: never;
@@ -155,7 +157,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Authenticate with a Google ID token */
+        /**
+         * Authenticate with a Google ID token
+         * @description Uses verified Google sub as identity. Existing email accounts are linked automatically only for verified Gmail or Google Workspace addresses; other email collisions are rejected.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -181,6 +186,9 @@ export interface paths {
                         "application/json": components["schemas"]["AuthResponse"];
                     };
                 };
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+                429: components["responses"]["AuthRateLimit"];
             };
         };
         delete?: never;
@@ -218,7 +226,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Reset code sent to email */
+                /** @description Generic acknowledgement for existing, missing, and deleted accounts */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -227,13 +235,13 @@ export interface paths {
                         /**
                          * @example {
                          *       "status": "Success",
-                         *       "message": "Reset code sent to your email"
+                         *       "message": "If the account is available, a reset code has been sent"
                          *     }
                          */
                         "application/json": unknown;
                     };
                 };
-                404: components["responses"]["NotFound"];
+                429: components["responses"]["AuthRateLimit"];
             };
         };
         delete?: never;
@@ -262,6 +270,8 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /** Format: email */
+                        email: string;
                         /** @example 482910 */
                         resetCode: string;
                     };
@@ -297,6 +307,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
+                429: components["responses"]["AuthRateLimit"];
             };
         };
         delete?: never;
@@ -359,6 +370,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
+                429: components["responses"]["AuthRateLimit"];
             };
         };
         post?: never;
@@ -3865,6 +3877,17 @@ export interface components {
         };
     };
     responses: {
+        /** @description Authentication attempt limit exceeded */
+        AuthRateLimit: {
+            headers: {
+                /** @description Seconds until another attempt is allowed */
+                "Retry-After"?: number;
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
         /** @description Not authenticated */
         Unauthorized: {
             headers: {

@@ -13,6 +13,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import Image from "next/image";
 import { Link } from "@/lib/navigation";
 import type { HTMLAttributes } from "react";
 import { useCredentialsForm } from "../../hooks/use-credentials-form";
@@ -24,7 +25,13 @@ export function SigninForm({
 }: HTMLAttributes<HTMLDivElement>) {
   const t = useTranslations("auth");
   const returnToCheckout = useSearchParams().get("callbackUrl") === "/checkout";
-  const { form, onSubmit } = useCredentialsForm("shop");
+  const {
+    form,
+    onSubmit,
+    googleAvailable,
+    isGoogleSubmitting,
+    signInWithGoogle,
+  } = useCredentialsForm("shop");
 
   return (
     <AuthFormShell
@@ -81,7 +88,11 @@ export function SigninForm({
             <Button
               className="w-full"
               type="submit"
-              disabled={form.formState.isSubmitting || form.formState.isLoading}
+              disabled={
+                form.formState.isSubmitting ||
+                form.formState.isLoading ||
+                isGoogleSubmitting
+              }
             >
               <span hidden={!form.formState.isSubmitting}>
                 <Spinner className="animate animate-spin" />
@@ -94,7 +105,7 @@ export function SigninForm({
         </form>
       </Form>
 
-      {/* {googleAvailable && (
+      {googleAvailable && (
         <>
           <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:border-t after:border-border">
             <span className="relative z-10 bg-background px-2 text-muted-foreground">
@@ -105,14 +116,19 @@ export function SigninForm({
             variant="outline"
             type="button"
             onClick={signInWithGoogle}
-            disabled={form.formState.isSubmitting}
+            disabled={form.formState.isSubmitting || isGoogleSubmitting}
+            aria-busy={isGoogleSubmitting}
             className="w-full"
           >
-            <Image width={16} height={16} src="/google-color.svg" alt="" />
+            {isGoogleSubmitting ? (
+              <Spinner />
+            ) : (
+              <Image width={16} height={16} src="/google-color.svg" alt="" />
+            )}
             <span>{t("signIn.google")}</span>
           </Button>
         </>
-      )} */}
+      )}
 
       <div className="text-center text-sm">
         {t("signIn.noAccount")}

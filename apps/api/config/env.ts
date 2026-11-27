@@ -59,6 +59,16 @@ export const getNodeEnvironment = (): NodeEnvironment | undefined => {
 export const isDevelopmentEnvironment = (): boolean =>
   getNodeEnvironment() === "development";
 
+export const getTrustedProxies = (): string[] | false => {
+  const value = readEnvironmentVariable("TRUSTED_PROXIES");
+  return value
+    ? value
+        .split(",")
+        .map((proxy) => proxy.trim())
+        .filter(Boolean)
+    : false;
+};
+
 export const getPort = (): number | string => {
   const value = readEnvironmentVariable("PORT");
 

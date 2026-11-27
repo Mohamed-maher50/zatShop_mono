@@ -22,23 +22,26 @@ export function useVerificationForm() {
   const [isResending, setIsResending] = useState(false);
   const email = params.get("email");
   const parsedEmail = forgotPasswordSchema.safeParse({ email });
+  const verifiedEmail = parsedEmail.success ? parsedEmail.data.email : null;
   const form = useForm<VerificationFormValues>({
     resolver: zodResolver(verifyResetCodeSchema),
-    defaultValues: { resetCode: "" },
+    defaultValues: { email: verifiedEmail ?? "", resetCode: "" },
   });
   const resetCode = useWatch({ control: form.control, name: "resetCode" });
 
   useEffect(() => {
-    if (!parsedEmail.success)
-      router.replace(AUTH_LINKS_ENUM.FORGOT_PASSWORD_PAGE);
-  }, [parsedEmail.success, router]);
+    if (!verifiedEmail) router.replace(AUTH_LINKS_ENUM.FORGOT_PASSWORD_PAGE);
+    else form.setValue("email", verifiedEmail);
+  }, [verifiedEmail, form, router]);
 
   async function submit(values: VerificationFormValues) {
     if (!parsedEmail.success) return;
     try {
       const { error, response } = await apiClient.POST(
         "/auth/verifyResetCode",
-        { body: { resetCode: values.resetCode } },
+        {
+          body: { email: parsedEmail.data.email, resetCode: values.resetCode },
+        },
       );
       if (error || !response.ok) {
         toast.error(

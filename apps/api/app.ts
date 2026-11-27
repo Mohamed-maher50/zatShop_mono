@@ -6,7 +6,11 @@ import morgan from "morgan";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { getPort, isDevelopmentEnvironment } from "./config/env.js";
+import {
+  getPort,
+  getTrustedProxies,
+  isDevelopmentEnvironment,
+} from "./config/env.js";
 import { webhookCheckout } from "./controllers/orderService.js";
 import { i18n } from "./lib/i18n.js";
 import { globalError } from "./middlewares/errorMiddleware.js";
@@ -20,7 +24,7 @@ export const app = express();
 app.use(cors());
 app.use(express.json());
 app.options("/{*splat}", cors());
-app.enable("trust proxy");
+app.set("trust proxy", getTrustedProxies());
 app.use(i18nMiddleware.handle(i18n, { ignoreRoutes: ["/uploads"] }));
 
 app.post(

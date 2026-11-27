@@ -1,21 +1,12 @@
 import type { RequestHandler } from "express";
 import asyncHandler from "express-async-handler";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import slugify from "slugify";
 
-import { getJwtConfig } from "../config/env.js";
+import { signAuthToken } from "../utils/authToken.js";
 import { ApiError } from "../utils/apiError.js";
 import * as factory from "./handlersFactory.js";
 import User from "../models/userModel.js";
-
-const signToken = (userId: unknown) => {
-  const jwtConfig = getJwtConfig();
-
-  return jwt.sign({ id: userId }, jwtConfig.secret, {
-    expiresIn: jwtConfig.expiresIn as jwt.SignOptions["expiresIn"],
-  });
-};
 
 export const setUserSlug: RequestHandler = (req, _res, next) => {
   if (typeof req.body.name === "string") {
@@ -182,7 +173,7 @@ export const updateLoggedUserPassword: RequestHandler = asyncHandler(
       { new: true },
     );
 
-    const token = signToken(user!._id);
+    const token = signAuthToken(user!._id);
 
     res.status(200).json({ data: user, token });
   },

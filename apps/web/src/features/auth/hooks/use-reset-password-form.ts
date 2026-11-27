@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -22,6 +22,7 @@ export function useResetPasswordForm() {
   const router = useRouter();
   const params = useSearchParams();
   const t = useTranslations("auth");
+  const [resetCompleted, setResetCompleted] = useState(false);
   const email = params.get("email");
   const parsedEmail = forgotPasswordSchema.safeParse({ email });
   const validEmail = parsedEmail.success ? parsedEmail.data.email : null;
@@ -36,6 +37,7 @@ export function useResetPasswordForm() {
   });
 
   useEffect(() => {
+    if (resetCompleted) return;
     if (resetCode === undefined) return;
     if (!validEmail) {
       router.replace(AUTH_LINKS_ENUM.FORGOT_PASSWORD_PAGE);
@@ -46,7 +48,7 @@ export function useResetPasswordForm() {
         `${AUTH_LINKS_ENUM.FORGOT_VERIFICATION_PAGE}?email=${encodeURIComponent(validEmail)}`,
       );
     }
-  }, [resetCode, router, validEmail]);
+  }, [resetCode, resetCompleted, router, validEmail]);
 
   async function submit(values: ResetPasswordFormValues) {
     if (!validEmail || !resetCode) return;
@@ -65,6 +67,7 @@ export function useResetPasswordForm() {
         );
         return;
       }
+      setResetCompleted(true);
       resetCodeSession.clear();
       toast.success(t("passwordReset"));
       router.replace(AUTH_LINKS_ENUM.SIGNIN_PAGE);

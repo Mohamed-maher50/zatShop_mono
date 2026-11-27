@@ -1,9 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signIn } from "next-auth/react";
+import { getProviders, signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -16,17 +17,31 @@ export function useCredentialsForm(destination: "shop" | "dashboard") {
   const locale = useLocale();
   const requestedReturn = useSearchParams().get("callbackUrl");
   const t = useTranslations("auth");
-  // const [googleAvailable] = useState(false);
+  const [googleAvailable, setGoogleAvailable] = useState(false);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
 
-  // useEffect(() => {
-  //   getProviders()
-  //     .then((providers) => setGoogleAvailable(Boolean(providers?.google)))
-  //     .catch(() => setGoogleAvailable(false));
-  // }, []);
+  useEffect(() => {
+    if (destination !== "shop") return;
+    let active = true;
+
+    async function loadProviders() {
+      try {
+        const providers = await getProviders();
+        if (active) setGoogleAvailable(Boolean(providers?.google));
+      } catch (error) {
+        console.error("Unable to load sign-in providers", error);
+      }
+    }
+
+    void loadProviders();
+    return () => {
+      active = false;
+    };
+  }, [destination]);
 
   async function submit(values: LoginFormValues) {
     const destinationPath =
@@ -55,6 +70,8 @@ export function useCredentialsForm(destination: "shop" | "dashboard") {
   }
 
   async function signInWithGoogle() {
+    if (!googleAvailable || isGoogleSubmitting) return;
+    setIsGoogleSubmitting(true);
     try {
       const destinationPath =
         requestedReturn === "/checkout" ? "/checkout" : "/";
@@ -63,13 +80,16 @@ export function useCredentialsForm(destination: "shop" | "dashboard") {
       });
     } catch {
       toast.error(t("requestFailed"));
+    } finally {
+      setIsGoogleSubmitting(false);
     }
   }
 
   return {
     form,
     onSubmit: form.handleSubmit(submit),
-    // googleAvailable,
+    googleAvailable,
+    isGoogleSubmitting,
     signInWithGoogle,
   };
 }

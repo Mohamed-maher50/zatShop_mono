@@ -22,6 +22,7 @@ The API loads environment variables from `.env` in the normal server and serverl
 
 - `NODE_ENV` - `development`, `production`, or `test`.
 - `PORT` - HTTP listen port. Defaults to `8000`; non-numeric values are passed through for Node named-pipe compatibility.
+- `TRUSTED_PROXIES` - Comma-separated proxy IP addresses/CIDRs trusted to set the client address, for example `loopback` for a local reverse proxy. Defaults to no trusted proxies. Set only the actual proxies in your deployment; authentication limits use the resulting client IP.
 - `STRIPE_SUCCESS_URL` - Checkout success and cancel URL. Defaults to `http://localhost:3000`.
 
 All runtime reads should go through `config/env.ts` so missing required values fail with one clear error.
