@@ -10,6 +10,7 @@ import {
   verifyPasswordResetCode,
 } from "../controllers/authController.js";
 import { validate } from "../middlewares/requestValidation.js";
+import { authRateLimit } from "../middlewares/authRateLimit.js";
 import {
   forgotPasswordSchema,
   googleAuthenticationSchema,
@@ -21,28 +22,42 @@ import {
 
 const router = express.Router();
 
-router.post("/google", validate({ body: googleAuthenticationSchema }), google);
+router.post(
+  "/google",
+  validate({ body: googleAuthenticationSchema }),
+  authRateLimit("google"),
+  google,
+);
 router.post(
   "/signup",
   validate({ body: signupSchema }),
+  authRateLimit("signup"),
   setSignupSlug,
   ensureSignupEmailAvailable,
   signup,
 );
-router.post("/login", validate({ body: loginSchema }), login);
+router.post(
+  "/login",
+  validate({ body: loginSchema }),
+  authRateLimit("login"),
+  login,
+);
 router.post(
   "/forgotPasswords",
   validate({ body: forgotPasswordSchema }),
+  authRateLimit("forgot"),
   forgotPassword,
 );
 router.post(
   "/verifyResetCode",
   validate({ body: verifyResetCodeSchema }),
+  authRateLimit("reset"),
   verifyPasswordResetCode,
 );
 router.put(
   "/resetPassword",
   validate({ body: resetPasswordSchema }),
+  authRateLimit("reset"),
   resetPassword,
 );
 

@@ -228,7 +228,7 @@ describe("authentication", () => {
     expect(loginResponse.body.token).toEqual(expect.any(String));
   });
 
-  test("preserves the current public change-password route", async () => {
+  test("requires authentication for changing a password by user ID", async () => {
     const user = await User.create({
       email: "password-change@example.com",
       name: "Password Change",
@@ -243,14 +243,13 @@ describe("authentication", () => {
         password: "NewPassword123",
         passwordConfirm: "NewPassword123",
       })
-      .expect(200);
+      .expect(401);
 
-    expect(response.body.data._id).toBe(user.id);
+    expect(response.body.data).toBeUndefined();
   });
 
-  test("preserves the current deleteMe isDeleted behavior", async () => {
+  test("deleting an account revokes its existing JWT", async () => {
     const { token, user } = await createUserAndToken();
-    await User.findByIdAndUpdate(user.id, { isDeleted: true });
 
     await request(app)
       .delete("/api/v1/users/deleteMe")
@@ -258,7 +257,11 @@ describe("authentication", () => {
       .expect(204);
 
     const updatedUser = await User.findById(user.id).select("+isDeleted");
-    expect(updatedUser.isDeleted).toBe(false);
+    expect(updatedUser.isDeleted).toBe(true);
+    await request(app)
+      .get("/api/v1/users/getMe")
+      .set(authorizationHeader(token))
+      .expect(401);
   });
 });
 

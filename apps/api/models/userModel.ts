@@ -29,6 +29,12 @@ const userSchema = new Schema(
     },
     phone: String,
     image: String,
+    googleSub: {
+      type: String,
+      select: false,
+      unique: true,
+      sparse: true,
+    },
     password: {
       type: String,
       select: false,
@@ -73,6 +79,18 @@ const userSchema = new Schema(
   },
   { timestamps: true },
 );
+
+userSchema.set("toJSON", {
+  transform(_document, returnedObject) {
+    delete returnedObject.password;
+    delete returnedObject.passwordChangedAt;
+    delete returnedObject.passwordResetCode;
+    delete returnedObject.passwordResetExpires;
+    delete returnedObject.googleSub;
+    Reflect.deleteProperty(returnedObject, "isDeleted");
+    return returnedObject;
+  },
+});
 
 // Document Middleware that automatically run before save user document
 userSchema.pre("save", async function (this) {

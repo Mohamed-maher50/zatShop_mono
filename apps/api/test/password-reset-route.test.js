@@ -1,11 +1,19 @@
 import crypto from "node:crypto";
 
-import { afterEach, describe, expect, jest, test } from "@jest/globals";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  test,
+} from "@jest/globals";
 import express from "express";
 import request from "supertest";
 
 import { globalError } from "../middlewares/errorMiddleware.js";
 import User from "../models/userModel.js";
+import { AuthAttempt } from "../models/authAttemptModel.js";
 
 process.env.GOOGLE_CLIENT_ID = "test-client";
 process.env.JWT_SECRET = "password-reset-test";
@@ -23,6 +31,12 @@ app.use("/auth", authRouter);
 app.use(globalError);
 
 afterEach(() => jest.restoreAllMocks());
+beforeEach(() => {
+  jest.spyOn(AuthAttempt, "init").mockResolvedValue(AuthAttempt);
+  jest
+    .spyOn(AuthAttempt, "findOneAndUpdate")
+    .mockResolvedValue({ attempts: 1 });
+});
 
 describe("reset password", () => {
   const body = {
@@ -32,23 +46,30 @@ describe("reset password", () => {
   };
 
   test("checks the code and expiry again on the final request", async () => {
-    const findOne = jest.spyOn(User, "findOne").mockReturnValue({
-      select: jest.fn().mockResolvedValue(null),
-    });
+    const findOne = jest
+      .spyOn(User, "findOneAndUpdate")
+      .mockResolvedValue(null);
 
     const response = await request(app)
       .put("/auth/resetPassword")
       .send({ ...body, resetCode: "999999" });
 
     expect(response.status).toBe(400);
-    expect(findOne).toHaveBeenCalledWith({
-      email: body.email,
-      passwordResetCode: crypto
-        .createHash("sha256")
-        .update("999999")
-        .digest("hex"),
-      passwordResetExpires: { $gt: expect.any(Number) },
-    });
+    expect(findOne).toHaveBeenCalledWith(
+      {
+        email: body.email,
+        isDeleted: { $ne: true },
+        passwordResetCode: crypto
+          .createHash("sha256")
+          .update("999999")
+          .digest("hex"),
+        passwordResetExpires: { $gt: expect.any(Number) },
+      },
+      expect.objectContaining({
+        $unset: { passwordResetCode: "", passwordResetExpires: "" },
+      }),
+      { returnDocument: "after" },
+    );
   });
 
   test("rejects a reset request without a code", async () => {

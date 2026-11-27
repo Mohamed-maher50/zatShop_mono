@@ -726,6 +726,17 @@ components:
       description: Full-text search keyword
 
   responses:
+    AuthRateLimit:
+      description: Authentication attempt limit exceeded
+      headers:
+        Retry-After:
+          description: Seconds until another attempt is allowed
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
     Unauthorized:
       description: Not authenticated
       content:
@@ -799,6 +810,8 @@ paths:
                   type: string
                   example: "+201012345678"
       responses:
+        "429":
+          $ref: "#/components/responses/AuthRateLimit"
         "201":
           description: Account created
           content:
@@ -851,6 +864,8 @@ paths:
                   email: "ahmed@example.com"
                   password: "wrongpassword"
       responses:
+        "429":
+          $ref: "#/components/responses/AuthRateLimit"
         "200":
           description: Successful login
           content:
@@ -871,6 +886,7 @@ paths:
     post:
       tags: [Auth]
       summary: Authenticate with a Google ID token
+      description: Uses verified Google sub as identity. Existing email accounts are linked automatically only for verified Gmail or Google Workspace addresses; other email collisions are rejected.
       requestBody:
         required: true
         content:
@@ -883,6 +899,12 @@ paths:
                   type: string
                   example: "eyJhbGciOiJSUzI1NiIsImtpZCI6..."
       responses:
+        "429":
+          $ref: "#/components/responses/AuthRateLimit"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "201":
           description: Authenticated — user created if first login
           content:
@@ -907,15 +929,15 @@ paths:
                   format: email
                   example: "ahmed@example.com"
       responses:
+        "429":
+          $ref: "#/components/responses/AuthRateLimit"
         "200":
-          description: Reset code sent to email
+          description: Generic acknowledgement for existing, missing, and deleted accounts
           content:
             application/json:
               example:
                 status: Success
-                message: "Reset code sent to your email"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                message: "If the account is available, a reset code has been sent"
 
   /auth/verifyResetCode:
     post:
@@ -927,12 +949,17 @@ paths:
           application/json:
             schema:
               type: object
-              required: [resetCode]
+              required: [email, resetCode]
               properties:
+                email:
+                  type: string
+                  format: email
                 resetCode:
                   type: string
                   example: "482910"
       responses:
+        "429":
+          $ref: "#/components/responses/AuthRateLimit"
         "200":
           description: Code verified
           content:
@@ -978,6 +1005,8 @@ paths:
                   format: password
                   example: "newSecret456"
       responses:
+        "429":
+          $ref: "#/components/responses/AuthRateLimit"
         "200":
           description: Password updated — new JWT issued
           content:

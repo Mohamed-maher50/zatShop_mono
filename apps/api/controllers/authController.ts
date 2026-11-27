@@ -12,15 +12,9 @@ import { sendEmail } from "../utils/sendEmail.js";
 import User from "../models/userModel.js";
 import type { AuthenticatedUser } from "../types/express.js";
 import { generatePasswordResetCode } from "../utils/passwordResetCode.js";
+import { signAuthToken } from "../utils/authToken.js";
 
 const googleClient = new OAuth2Client(getGoogleClientId());
-
-const signToken = (userId: unknown) => {
-  const jwtConfig = getJwtConfig();
-  return jwt.sign({ id: userId }, jwtConfig.secret, {
-    expiresIn: jwtConfig.expiresIn as jwt.SignOptions["expiresIn"],
-  });
-};
 
 export const setSignupSlug: RequestHandler = (req, _res, next) => {
   req.body.slug = slugify(req.body.name);
@@ -49,23 +43,64 @@ export const google: RequestHandler = asyncHandler(async (req, res, _next) => {
   if (!id_token) {
     throw new ApiError("ID token is required", 400);
   }
-  const ticket = await googleClient.verifyIdToken({
-    idToken: id_token,
-    audience: getGoogleClientId(),
-  });
+  let ticket;
+  try {
+    ticket = await googleClient.verifyIdToken({
+      idToken: id_token,
+      audience: getGoogleClientId(),
+    });
+  } catch {
+    throw new ApiError("Invalid Google ID token", 401);
+  }
   const payload = ticket.getPayload();
-  if (!payload) throw new ApiError("Invalid token payload", 404);
+  if (!payload?.sub || !payload.email || payload.email_verified !== true)
+    throw new ApiError("A verified Google email is required", 401);
 
-  let user = await User.findOne({ email: payload.email });
+  let user = await User.findOne({ googleSub: payload.sub }).select(
+    "+googleSub +isDeleted",
+  );
+  if (!user) {
+    user = await User.findOne({ email: payload.email.toLowerCase() }).select(
+      "+googleSub +isDeleted",
+    );
+    if (user) {
+      if (user.isDeleted) throw new ApiError("Account is unavailable", 401);
+      const googleOwnsEmail =
+        payload.email.toLowerCase().endsWith("@gmail.com") ||
+        Boolean(payload.hd);
+      if (user.googleSub || !googleOwnsEmail)
+        throw new ApiError(
+          "Google account cannot be linked automatically",
+          403,
+        );
+      // Atomic binding prevents simultaneous subjects from overwriting a link.
+      user = await User.findOneAndUpdate(
+        {
+          _id: user._id,
+          googleSub: { $exists: false },
+          isDeleted: { $ne: true },
+        },
+        { $set: { googleSub: payload.sub } },
+        { returnDocument: "after" },
+      ).select("+isDeleted");
+      if (!user)
+        throw new ApiError(
+          "Google account cannot be linked automatically",
+          403,
+        );
+    }
+  }
   if (!user) {
     user = await User.create({
+      googleSub: payload.sub,
       email: payload.email,
       role: "user",
       name: payload.name,
       image: payload.picture,
     });
   }
-  const token = signToken(user._id);
+  if (user.isDeleted) throw new ApiError("Account is unavailable", 401);
+  const token = signAuthToken(user._id);
 
   res.status(201).json({ data: user, token });
 });
@@ -82,7 +117,7 @@ export const signup: RequestHandler = asyncHandler(async (req, res, _next) => {
     password: req.body.password,
   });
 
-  const token = signToken(user._id);
+  const token = signAuthToken(user._id);
 
   res.status(201).json({ data: user, token });
 });
@@ -92,11 +127,11 @@ export const signup: RequestHandler = asyncHandler(async (req, res, _next) => {
 // @access    Public
 export const login: RequestHandler = asyncHandler(async (req, res, next) => {
   const user = await User.findOne({ email: req.body.email }).select(
-    "+password",
+    "+password +isDeleted",
   );
 
   let isCorrectPassword = false;
-  if (user && user.password) {
+  if (user && !user.isDeleted && user.password) {
     isCorrectPassword = await bcrypt.compare(req.body.password, user.password);
   }
 
@@ -105,12 +140,8 @@ export const login: RequestHandler = asyncHandler(async (req, res, next) => {
     return;
   }
 
-  const token = signToken(user._id);
-
-  const userObj = user.toObject();
-  delete userObj.password;
-
-  res.status(200).json({ data: userObj, token });
+  const token = signAuthToken(user._id);
+  res.status(200).json({ data: user, token });
 });
 
 // @desc      Authenticate user (check if logged in)
@@ -132,13 +163,22 @@ export const auth: RequestHandler = asyncHandler(async (req, res, next) => {
     return;
   }
 
-  const decoded = jwt.verify(token, getJwtConfig().secret) as jwt.JwtPayload;
+  let decoded;
+  try {
+    decoded = jwt.verify(token, getJwtConfig().secret, {
+      algorithms: ["HS256"],
+    });
+  } catch {
+    throw new ApiError("Invalid authentication token", 401);
+  }
+  if (typeof decoded === "string" || typeof decoded.id !== "string")
+    throw new ApiError("Invalid authentication token", 401);
 
   const currentUser = await User.findById(decoded.id).select(
-    "+passwordChangedAt",
+    "+passwordChangedAt +isDeleted",
   );
 
-  if (!currentUser) {
+  if (!currentUser || currentUser.isDeleted) {
     next(
       new ApiError(
         "The user that belong to this token does no longer exist",
@@ -149,12 +189,12 @@ export const auth: RequestHandler = asyncHandler(async (req, res, next) => {
   }
 
   // Check if user changed password after token was issued
-  if (currentUser.passwordChangedAt && decoded.iat) {
-    const passChangedTimestamp = parseInt(
-      (currentUser.passwordChangedAt.getTime() / 1000).toString(),
-      10,
-    );
-    if (passChangedTimestamp > decoded.iat) {
+  if (currentUser.passwordChangedAt) {
+    const issuedAt =
+      typeof decoded.issuedAt === "number"
+        ? decoded.issuedAt
+        : (decoded.iat ?? 0) * 1000;
+    if (currentUser.passwordChangedAt.getTime() > issuedAt) {
       next(
         new ApiError(
           "User recently changed password! Please login again..",
@@ -185,14 +225,18 @@ export const allowedTo = (...roles: string[]): RequestHandler =>
 // @route     POST /api/v1/auth/forgotPassword
 // @access    Public
 export const forgotPassword: RequestHandler = asyncHandler(
-  async (req, res, next) => {
+  async (req, res, _next) => {
     const { email } = req.body;
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email, isDeleted: { $ne: true } });
+
+    const acknowledge = () =>
+      res.status(200).json({
+        status: "Success",
+        message: "If the account is available, a reset code has been sent",
+      });
 
     if (!user) {
-      next(
-        new ApiError(`There is no user with this email address ${email}`, 404),
-      );
+      acknowledge();
       return;
     }
 
@@ -220,23 +264,14 @@ export const forgotPassword: RequestHandler = asyncHandler(
         message,
       });
 
-      res.status(200).json({
-        status: "Success",
-        message: "Reset code sent to your email",
-      });
-    } catch (error) {
-      console.error("Error sending password reset email:", error);
+      acknowledge();
+    } catch {
+      console.error("Password reset email delivery failed");
       user.passwordResetCode = undefined;
       user.passwordResetExpires = undefined;
       await user.save({ validateBeforeSave: false });
 
-      next(
-        new ApiError(
-          "There was an error sending the email. Try again later!",
-          500,
-        ),
-      );
-      return;
+      acknowledge();
     }
   },
 );
@@ -254,6 +289,8 @@ export const verifyPasswordResetCode: RequestHandler = asyncHandler(
 
     // Find user with valid reset code that hasn't expired
     const user = await User.findOne({
+      email: req.body.email,
+      isDeleted: { $ne: true },
       passwordResetCode: hashedResetCode,
       passwordResetExpires: { $gt: Date.now() },
     });
@@ -278,26 +315,28 @@ export const resetPassword: RequestHandler = asyncHandler(
       .createHash("sha256")
       .update(req.body.resetCode)
       .digest("hex");
-    const user = await User.findOne({
-      email: req.body.email,
-      passwordResetCode: hashedResetCode,
-      passwordResetExpires: { $gt: Date.now() },
-    }).select("+password +passwordResetCode +passwordResetExpires");
+    const password = await bcrypt.hash(req.body.newPassword, 12);
+    const user = await User.findOneAndUpdate(
+      {
+        email: req.body.email,
+        isDeleted: { $ne: true },
+        passwordResetCode: hashedResetCode,
+        passwordResetExpires: { $gt: Date.now() },
+      },
+      {
+        $set: { password, passwordChangedAt: new Date() },
+        $unset: { passwordResetCode: "", passwordResetExpires: "" },
+      },
+      { returnDocument: "after" },
+    );
 
     if (!user) {
       next(new ApiError("Reset code is invalid or has expired", 400));
       return;
     }
 
-    // Update password and clear reset code fields
-    user.password = req.body.newPassword;
-    user.passwordResetCode = undefined;
-    user.passwordResetExpires = undefined;
-
-    await user.save();
-
     // Generate new token after password reset
-    const token = signToken(user._id);
+    const token = signAuthToken(user._id);
 
     res.status(200).json({ token });
   },
