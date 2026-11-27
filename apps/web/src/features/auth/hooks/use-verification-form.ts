@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -17,6 +17,7 @@ import { resetCodeSession } from "../reset-code-session";
 
 export function useVerificationForm() {
   const router = useRouter();
+  const locale = useLocale();
   const params = useSearchParams();
   const t = useTranslations("auth");
   const [isResending, setIsResending] = useState(false);
@@ -65,7 +66,10 @@ export function useVerificationForm() {
     try {
       const { error, response } = await apiClient.POST(
         "/auth/forgotPasswords",
-        { body: { email: parsedEmail.data.email } },
+        {
+          body: { email: parsedEmail.data.email },
+          headers: { "Accept-Language": locale },
+        },
       );
       if (error || !response.ok) {
         toast.error(t("requestFailed"));

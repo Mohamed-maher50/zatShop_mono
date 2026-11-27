@@ -1,18 +1,16 @@
 import nodemailer from "nodemailer";
 
 import { getEmailPort, getEmailSender, getRequiredEnv } from "../config/env.js";
+import type { EmailTemplate } from "./email/templates.js";
+import { renderEmail } from "./email/templates.js";
 
 export interface EmailOptions {
   email: string;
-  message: string;
-  subject: string;
+  template: EmailTemplate;
 }
 
-export const sendEmail = async ({
-  email,
-  message,
-  subject,
-}: EmailOptions): Promise<void> => {
+export const sendEmail = async (options: EmailOptions): Promise<void> => {
+  const rendered = renderEmail(options.template);
   const port = getEmailPort();
   const sender = getEmailSender();
   const transporter = nodemailer.createTransport({
@@ -31,9 +29,10 @@ export const sendEmail = async ({
 
   await transporter.sendMail({
     from: sender,
-    subject,
-    text: message,
-    to: email,
+    subject: rendered.subject,
+    text: rendered.text,
+    html: rendered.html,
+    to: options.email,
   });
 };
 

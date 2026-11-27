@@ -33,6 +33,7 @@ const app = express();
 app.use(express.json());
 app.use((req, _res, next) => {
   req.t = (key) => key;
+  req.language = req.get("Accept-Language");
   next();
 });
 app.use("/auth", router);
@@ -123,6 +124,9 @@ test("activation consumes the code once and allows password login", async () => 
   expect(user.emailVerifiedAt).toBeInstanceOf(Date);
   expect(user.emailVerificationCode).toBeUndefined();
   expect(user.emailVerificationExpires).toBeUndefined();
+  expect(sendMail).toHaveBeenCalledTimes(2);
+  expect(sendMail.mock.calls.at(-1)[0].html).toContain('lang="ar"');
+  expect(sendMail.mock.calls.at(-1)[0].subject).toBe("Zathouse — حسابك جاهز");
   expect(
     (
       await request(app)
@@ -266,6 +270,9 @@ test("password recovery proves ownership and safely activates a pending account 
     passwordConfirm: "AnotherSecret123!",
   });
   expect(response.status).toBe(200);
+  expect(sendMail.mock.calls.at(-1)[0].subject).toBe(
+    "Zathouse — تم تغيير كلمة المرور",
+  );
   const user = await User.findOne({ email: registration.email });
   expect(user.emailVerificationRequired).toBe(false);
   expect(user.emailVerifiedAt).toBeInstanceOf(Date);
@@ -314,8 +321,7 @@ test.each([
     const { sendEmail } = await import("../utils/sendEmail.js");
     await sendEmail({
       email: "recipient@example.test",
-      subject: "test",
-      message: "test message",
+      template: { type: "account_activated", locale: "en" },
     });
     expect(nodemailer.createTransport).toHaveBeenCalledWith(
       expect.objectContaining({ port, secure, requireTLS: true }),
@@ -325,3 +331,41 @@ test.each([
     );
   },
 );
+
+test("email language follows the request for registration and confirmation", async () => {
+  await request(app)
+    .post("/auth/signup")
+    .set("Accept-Language", "en-US")
+    .send(registration);
+  expect(sendMail.mock.calls.at(-1)[0].subject).toBe(
+    "Zathouse — Verify your email",
+  );
+  expect(sendMail.mock.calls.at(-1)[0].html).toContain('lang="en"');
+  const response = await request(app)
+    .post("/auth/activate")
+    .set("Accept-Language", "en")
+    .send({
+      email: registration.email,
+      verificationCode: mailedCode(),
+      password: registration.password,
+    });
+  expect(response.status).toBe(200);
+  expect(sendMail.mock.calls.at(-1)[0].subject).toBe(
+    "Zathouse — Your account is ready",
+  );
+});
+
+test("confirmation delivery failure does not fail an activated account", async () => {
+  await signup();
+  const code = mailedCode();
+  sendMail.mockRejectedValue(new Error("private SMTP diagnostic"));
+  const log = jest.spyOn(console, "error").mockImplementation(() => {});
+  expect((await activation(code)).status).toBe(200);
+  expect(
+    (await User.findOne({ email: registration.email }))
+      .emailVerificationRequired,
+  ).toBe(false);
+  expect(log.mock.calls.flat().join(" ")).not.toContain(
+    "private SMTP diagnostic",
+  );
+});

@@ -17,24 +17,30 @@ test(
         let credentials;
         let activation;
         let resend;
+        const emailLocales = {};
         let badCodeRejected = false;
-        await page.route("**/api/v1/auth/signup", (route) =>
-          route.fulfill({
+        await page.route("**/api/v1/auth/signup", (route) => {
+          emailLocales.signup = route.request().headers()["accept-language"];
+          return route.fulfill({
             json: {
               status: "Success",
               verificationRequired: true,
               emailSent: true,
             },
-          }),
-        );
+          });
+        });
         await page.route("**/api/v1/auth/resendActivation", async (route) => {
           resend = route.request().postDataJSON();
+          emailLocales.resend = route.request().headers()["accept-language"];
           await route.fulfill({
             json: { status: "Success", message: "Requested" },
           });
         });
         await page.route("**/api/v1/auth/activate", async (route) => {
           activation = route.request().postDataJSON();
+          emailLocales.activation = route.request().headers()[
+            "accept-language"
+          ];
           if (activation.verificationCode !== "654321") {
             badCodeRejected = true;
             await route.fulfill({
@@ -129,6 +135,11 @@ test(
           email: "audit@example.com",
           verificationCode: "654321",
           password: "StrongSecret123!",
+        });
+        assert.deepEqual(emailLocales, {
+          signup: locale,
+          resend: locale,
+          activation: locale,
         });
         assert.equal(credentials.email, "audit@example.com");
         assert.equal(credentials.password, "StrongSecret123!");
