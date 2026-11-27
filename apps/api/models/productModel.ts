@@ -17,6 +17,7 @@ export interface ProductEntity {
   brand?: Types.ObjectId;
   category: Types.ObjectId;
   description: string;
+  discountType?: "fixed" | "percentage";
   imageCover: ProductImageCover;
   images: ProductImage[];
   isDeleted?: boolean;
@@ -77,6 +78,7 @@ const productSchema = new mongoose.Schema<ProductEntity>(
       required: [true, "validation.product.price.required"],
       type: Number,
     },
+    discountType: { type: String, enum: ["fixed", "percentage"] },
     priceAfterDiscount: {
       min: [0, "validation.product.priceAfterDiscount.min"],
       type: Number,

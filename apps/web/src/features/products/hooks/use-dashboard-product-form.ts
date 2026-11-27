@@ -26,9 +26,12 @@ function formValues(product?: Product): DashboardProductInput {
         ? product.brand
         : (product?.brand?._id ?? ""),
     price: product?.price ?? 0,
-    priceAfterDiscount:
+    discountType: product?.discountType ?? "fixed",
+    discountValue:
       product?.priceAfterDiscount != null
-        ? String(product.priceAfterDiscount)
+        ? String(
+            Number((product.discountType === "percentage" ? ((product.price - product.priceAfterDiscount) / product.price) * 100 : product.price - product.priceAfterDiscount).toFixed(2)),
+          )
         : "",
     stock: product?.stock ?? 0,
     isFreeShipping: product?.isFreeShipping ?? false,
@@ -82,9 +85,17 @@ export function useDashboardProductForm(product?: Product) {
       title: values.title,
       description: values.description,
       price: values.price,
-      priceAfterDiscount: values.priceAfterDiscount
-        ? Number(values.priceAfterDiscount)
+      priceAfterDiscount: values.discountValue
+        ? Number(
+            (
+              values.price -
+              (values.discountType === "fixed"
+                ? Number(values.discountValue)
+                : (values.price * Number(values.discountValue)) / 100)
+            ).toFixed(2),
+          )
         : null,
+      discountType: values.discountValue ? values.discountType : undefined,
       stock: values.stock,
       isFreeShipping: values.isFreeShipping,
       imageCover: { url: imageCover.url, id: imageCover.id },

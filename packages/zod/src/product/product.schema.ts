@@ -39,6 +39,7 @@ const productShape = {
     .trim()
     .min(1, "وصف المنتج مطلوب.")
     .max(2000, "يجب ألا يزيد وصف المنتج عن 2000 حرف."),
+  discountType: z.enum(["fixed", "percentage"]).optional(),
   imageCover: productImageCoverSchema,
   images: z.array(productImageSchema).default([]),
   isFreeShipping: z.coerce.boolean().optional(),
