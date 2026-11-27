@@ -43,8 +43,11 @@ const encodeWithinLimit = async (
   buffer: Buffer,
   size: number,
 ): Promise<Buffer> => {
-  for (const width of [size, 800, 600, 400, 300]) {
-    for (const quality of [80, 65, 50, 35, 20]) {
+  const widths = [...new Set([size, 900, 800, 700, 600, 500, 400, 320])].filter(
+    (width) => width <= size,
+  );
+  for (const width of widths) {
+    for (const quality of [85, 80, 75, 70, 65]) {
       const output = await sharp(buffer)
         .resize({
           width,
