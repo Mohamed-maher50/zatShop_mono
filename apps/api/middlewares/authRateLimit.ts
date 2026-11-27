@@ -13,6 +13,8 @@ const policies = {
   signup: { windowMs: 60 * minute, ip: 10, account: 3 },
   forgot: { windowMs: 15 * minute, ip: 10, account: 3 },
   reset: { windowMs: 10 * minute, ip: 30, account: 5 },
+  activation: { windowMs: 10 * minute, ip: 30, account: 5 },
+  activationEmail: { windowMs: 15 * minute, ip: 10, account: 3 },
 } as const;
 
 function ipBucket(ip: string): string {

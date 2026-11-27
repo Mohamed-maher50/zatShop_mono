@@ -47,6 +47,13 @@ beforeAll(async () => {
   await User.init();
 });
 beforeEach(async () => {
+  process.env.EMAIL_HOST = "smtp.example.test";
+  process.env.EMAIL_PORT = "465";
+  process.env.EMAIL_USERNAME = "sender@example.test";
+  process.env.EMAIL_PASSWORD = "test-only";
+  jest
+    .spyOn(nodemailer, "createTransport")
+    .mockReturnValue({ sendMail: jest.fn().mockResolvedValue({}) });
   await Promise.all(
     Object.values(mongoose.connection.collections).map((collection) =>
       collection.deleteMany({}),
@@ -351,7 +358,7 @@ test("forgot-password responses do not disclose missing or deleted accounts", as
   jest.spyOn(nodemailer, "createTransport").mockReturnValue({ sendMail });
   process.env.EMAIL_HOST = "smtp.example.test";
   process.env.EMAIL_PORT = "465";
-  process.env.EMAIL_USERNAME = "test-only";
+  process.env.EMAIL_USERNAME = "sender@example.test";
   process.env.EMAIL_PASSWORD = "test-only";
   await User.create({ name: "Audit Customer", email: "active@example.com" });
   const deleted = await User.create({
@@ -377,6 +384,12 @@ test("forgot-password responses do not disclose missing or deleted accounts", as
 test("signup responses omit password hashes and private security fields", async () => {
   const response = await signup();
   expect(response.status).toBe(201);
+  expect(response.body.token).toBeUndefined();
+  const user = (
+    await User.findOne({ email: "audit@example.com" }).select(
+      "+password +emailVerificationCode +emailVerificationExpires",
+    )
+  ).toJSON();
   for (const key of [
     "password",
     "passwordChangedAt",
@@ -385,7 +398,7 @@ test("signup responses omit password hashes and private security fields", async 
     "googleSub",
     "isDeleted",
   ])
-    expect(response.body.data).not.toHaveProperty(key);
+    expect(user).not.toHaveProperty(key);
 });
 
 test("database startup does not print the connection URI", () => {

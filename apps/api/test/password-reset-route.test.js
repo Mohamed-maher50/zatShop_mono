@@ -66,7 +66,10 @@ describe("reset password", () => {
         passwordResetExpires: { $gt: expect.any(Number) },
       },
       expect.objectContaining({
-        $unset: { passwordResetCode: "", passwordResetExpires: "" },
+        $unset: expect.objectContaining({
+          passwordResetCode: "",
+          passwordResetExpires: "",
+        }),
       }),
       { returnDocument: "after" },
     );

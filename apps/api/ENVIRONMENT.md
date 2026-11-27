@@ -11,12 +11,17 @@ The API loads environment variables from `.env` in the normal server and serverl
 - `STRIPE_SECRET_KEY` - Stripe API key.
 - `STRIPE_WEBHOOK_SECRET` - Stripe webhook signing secret for `/webhook-checkout`.
 
-## Required when sending password reset email
+## Required when sending activation or password reset email
 
 - `EMAIL_HOST` - SMTP host.
 - `EMAIL_PORT` - Positive integer SMTP port.
 - `EMAIL_USERNAME` - SMTP username.
 - `EMAIL_PASSWORD` - SMTP password.
+- `EMAIL_FROM` - Verified sender address or `Shop name <sender@example.com>`. Optional only when `EMAIL_USERNAME` is itself a usable sender email address. It is never replaced with a hard-coded third-party address.
+
+Port `465` uses implicit TLS. Port `587` uses STARTTLS; TLS certificate validation remains enabled. `EMAIL_USERNAME` is the login supplied by your SMTP provider, not the SMTP host. Some providers use a non-email username and require `EMAIL_FROM` separately.
+
+Public signup creates a pending account and returns `verificationRequired: true` without a token. `emailSent` reports whether the initial activation email was submitted to the SMTP transport. Missing or invalid SMTP settings leave the account pending; the UI permits a resend after configuration is corrected. `POST /auth/resendActivation` returns a generic acknowledgement to avoid disclosing account state.
 
 ## Optional
 

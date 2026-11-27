@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { getPathname, useRouter } from "@/lib/navigation";
 import type { LoginFormValues } from "@repo/zod";
 import { loginSchema } from "@repo/zod";
+import { AUTH_LINKS_ENUM } from "@/constants/Links";
 
 export function useCredentialsForm(destination: "shop" | "dashboard") {
   const router = useRouter();
@@ -57,6 +58,13 @@ export function useCredentialsForm(destination: "shop" | "dashboard") {
         callbackUrl: getPathname({ href: destinationPath, locale }),
         redirect: false,
       });
+      if (result?.error === "EmailNotVerified") {
+        const params = new URLSearchParams({ email: values.email });
+        if (destinationPath !== "/") params.set("callbackUrl", destinationPath);
+        toast.info(t("activation.required"));
+        router.replace(`${AUTH_LINKS_ENUM.ACTIVATE_ACCOUNT_PAGE}?${params}`);
+        return;
+      }
       if (!result?.ok || result.error) {
         toast.error(t("invalidCredentials"));
         return;

@@ -97,6 +97,15 @@ export const getEmailPort = (): number => {
   return port;
 };
 
+export const getEmailSender = (): string => {
+  const sender = readEnvironmentVariable("EMAIL_FROM");
+  if (sender) return sender;
+  const username = getRequiredEnv("EMAIL_USERNAME");
+  if (!username.includes("@"))
+    throw new Error("EMAIL_FROM must be configured for this SMTP user");
+  return `ZAT Shop <${username}>`;
+};
+
 export const getGoogleClientId = (): string =>
   getRequiredEnv("GOOGLE_CLIENT_ID");
 

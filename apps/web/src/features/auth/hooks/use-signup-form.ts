@@ -1,9 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -12,11 +11,10 @@ import { signupSchema } from "@repo/zod";
 
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { apiClient } from "@/lib";
-import { getPathname, useRouter } from "@/lib/navigation";
+import { useRouter } from "@/lib/navigation";
 
 export function useSignupForm() {
   const router = useRouter();
-  const locale = useLocale();
   const destinationPath =
     useSearchParams().get("callbackUrl") === "/checkout" ? "/checkout" : "/";
   const t = useTranslations("auth");
@@ -33,7 +31,7 @@ export function useSignupForm() {
 
   async function submit(values: SignupFormValues) {
     try {
-      const { error, response } = await apiClient.POST("/auth/signup", {
+      const { data, error, response } = await apiClient.POST("/auth/signup", {
         body: {
           name: values.name,
           email: values.email,
@@ -48,33 +46,17 @@ export function useSignupForm() {
         );
         return;
       }
+      const params = new URLSearchParams({ email: values.email });
+      if (destinationPath === "/checkout")
+        params.set("callbackUrl", "/checkout");
+      if (data?.emailSent) toast.success(t("activation.sent"));
+      else toast.error(t("activation.deliveryFailed"));
+      form.reset();
+      router.replace(`${AUTH_LINKS_ENUM.ACTIVATE_ACCOUNT_PAGE}?${params}`);
     } catch {
       toast.error(t("requestFailed"));
       return;
     }
-
-    try {
-      const result = await signIn("credentials", {
-        email: values.email,
-        password: values.password,
-        callbackUrl: getPathname({ href: destinationPath, locale }),
-        redirect: false,
-      });
-      if (result?.ok && !result.error) {
-        toast.success(t("accountCreated"));
-        router.replace(destinationPath);
-        router.refresh();
-        return;
-      }
-    } catch {
-      // The account was created; let the user sign in manually.
-    }
-    toast.success(t("accountCreatedSignIn"));
-    router.replace(
-      destinationPath === "/checkout"
-        ? "/auth/signin?callbackUrl=/checkout"
-        : AUTH_LINKS_ENUM.SIGNIN_PAGE,
-    );
   }
 
   return { form, onSubmit: form.handleSubmit(submit) };

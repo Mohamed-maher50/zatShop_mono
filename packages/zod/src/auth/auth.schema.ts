@@ -85,6 +85,16 @@ export const verificationCodeSchema = z
   .string()
   .regex(/^\d{6}$/, "يجب أن يتكوّن رمز التحقق من 6 أرقام بالضبط.");
 
+export const accountActivationSchema = z.object({
+  email: userEmailSchema,
+  verificationCode: verificationCodeSchema,
+  password: loginPasswordSchema,
+});
+export const accountActivationFormSchema = accountActivationSchema.pick({
+  verificationCode: true,
+  password: true,
+});
+
 export const verifyResetCodeSchema = z.object({
   email: userEmailSchema,
   resetCode: verificationCodeSchema,

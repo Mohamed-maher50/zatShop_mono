@@ -248,6 +248,14 @@ components:
               type: string
               format: email
               example: "ahmed@example.com"
+            emailVerifiedAt:
+              type: string
+              format: date-time
+              nullable: true
+              readOnly: true
+            emailVerificationRequired:
+              type: boolean
+              readOnly: true
             phone:
               type: string
               nullable: true
@@ -670,6 +678,45 @@ components:
               format: date-time
               nullable: true
 
+    SignupPendingResponse:
+      type: object
+      required: [status, verificationRequired, emailSent]
+      properties:
+        status:
+          type: string
+          enum: [Success]
+        verificationRequired:
+          type: boolean
+          enum: [true]
+        emailSent:
+          type: boolean
+    EmailNotVerifiedResponse:
+      type: object
+      required: [status, code, message]
+      properties:
+        status:
+          type: string
+          enum: [fail]
+        code:
+          type: string
+          enum: [EMAIL_NOT_VERIFIED]
+        message:
+          type: string
+    AccountActivationRequest:
+      type: object
+      required: [email, verificationCode, password]
+      properties:
+        email:
+          type: string
+          format: email
+        verificationCode:
+          type: string
+          pattern: "^[0-9]{6}$"
+        password:
+          type: string
+          format: password
+          minLength: 6
+          maxLength: 128
     AuthResponse:
       type: object
       properties:
@@ -778,6 +825,69 @@ components:
             $ref: "#/components/schemas/ValidationErrorResponse"
 
 paths:
+  /auth/activate:
+    post:
+      tags: [Auth]
+      summary: Activate a pending account with its email code and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountActivationRequest"
+      responses:
+        "200":
+          description: Email verified; credentials may now be used to sign in
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [Success]
+        "400":
+          description: Invalid password, code, expired proof, or unavailable account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          $ref: "#/components/responses/AuthRateLimit"
+
+  /auth/resendActivation:
+    post:
+      tags: [Auth]
+      summary: Request another activation email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        "200":
+          description: Generic acknowledgement for all accounts; only pending active accounts are emailed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, message]
+                properties:
+                  status:
+                    type: string
+                    enum: [Success]
+                  message:
+                    type: string
+        "429":
+          $ref: "#/components/responses/AuthRateLimit"
+
   /auth/signup:
     post:
       tags: [Auth]
@@ -813,11 +923,11 @@ paths:
         "429":
           $ref: "#/components/responses/AuthRateLimit"
         "201":
-          description: Account created
+          description: Account created pending email verification; no authentication token is issued
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthResponse"
+                $ref: "#/components/schemas/SignupPendingResponse"
               example:
                 data:
                   _id: "64f1a2b3c4d5e6f7a8b9c0d1"
@@ -864,6 +974,12 @@ paths:
                   email: "ahmed@example.com"
                   password: "wrongpassword"
       responses:
+        "403":
+          description: Correct credentials but email activation is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailNotVerifiedResponse"
         "429":
           $ref: "#/components/responses/AuthRateLimit"
         "200":

@@ -1,5 +1,7 @@
 import express from "express";
 import {
+  activateAccount,
+  resendActivation,
   ensureSignupEmailAvailable,
   forgotPassword,
   google,
@@ -12,6 +14,7 @@ import {
 import { validate } from "../middlewares/requestValidation.js";
 import { authRateLimit } from "../middlewares/authRateLimit.js";
 import {
+  accountActivationSchema,
   forgotPasswordSchema,
   googleAuthenticationSchema,
   loginSchema,
@@ -21,6 +24,19 @@ import {
 } from "@repo/zod";
 
 const router = express.Router();
+
+router.post(
+  "/activate",
+  validate({ body: accountActivationSchema }),
+  authRateLimit("activation"),
+  activateAccount,
+);
+router.post(
+  "/resendActivation",
+  validate({ body: forgotPasswordSchema }),
+  authRateLimit("activationEmail"),
+  resendActivation,
+);
 
 router.post(
   "/google",

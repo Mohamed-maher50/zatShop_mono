@@ -15,7 +15,7 @@
     "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand",
-    "test:auth": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand test/auth-hardening.test.js test/password-reset-route.test.js test/password-reset-code.test.js test/password-reset-contract.test.js test/user-account-security.test.js",
+    "test:auth": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand test/email-activation.test.js test/auth-hardening.test.js test/password-reset-route.test.js test/password-reset-code.test.js test/password-reset-contract.test.js test/user-account-security.test.js",
     "lint": "eslint .",
     "clean": "rimraf dist node_modules/.cache/tsconfig.tsbuildinfo"
   },

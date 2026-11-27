@@ -45,3 +45,5 @@ Run the auth regression tests with Jest: `test/auth-hardening.test.js` and
 
 References: [Google identity verification](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token),
 [OWASP authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html).
+
+New public email/password registrations require email activation. See [email activation](email-activation.md) for pending-account access rules, migration behavior, SMTP configuration and activation/resend attempt budgets.

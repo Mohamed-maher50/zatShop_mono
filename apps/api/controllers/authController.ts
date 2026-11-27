@@ -13,6 +13,7 @@ import User from "../models/userModel.js";
 import type { AuthenticatedUser } from "../types/express.js";
 import { generatePasswordResetCode } from "../utils/passwordResetCode.js";
 import { signAuthToken } from "../utils/authToken.js";
+import { issueAccountActivation } from "../utils/accountActivation.js";
 
 const googleClient = new OAuth2Client(getGoogleClientId());
 
@@ -80,7 +81,20 @@ export const google: RequestHandler = asyncHandler(async (req, res, _next) => {
           googleSub: { $exists: false },
           isDeleted: { $ne: true },
         },
-        { $set: { googleSub: payload.sub } },
+        {
+          $set: {
+            googleSub: payload.sub,
+            emailVerifiedAt: new Date(),
+            emailVerificationRequired: false,
+          },
+          $unset: user.emailVerificationRequired
+            ? {
+                password: "",
+                emailVerificationCode: "",
+                emailVerificationExpires: "",
+              }
+            : { emailVerificationCode: "", emailVerificationExpires: "" },
+        },
         { returnDocument: "after" },
       ).select("+isDeleted");
       if (!user)
@@ -93,6 +107,7 @@ export const google: RequestHandler = asyncHandler(async (req, res, _next) => {
   if (!user) {
     user = await User.create({
       googleSub: payload.sub,
+      emailVerifiedAt: new Date(),
       email: payload.email,
       role: "user",
       name: payload.name,
@@ -100,6 +115,13 @@ export const google: RequestHandler = asyncHandler(async (req, res, _next) => {
     });
   }
   if (user.isDeleted) throw new ApiError("Account is unavailable", 401);
+  if (!user.emailVerifiedAt) {
+    user.emailVerifiedAt = new Date();
+    user.emailVerificationRequired = false;
+    user.emailVerificationCode = undefined;
+    user.emailVerificationExpires = undefined;
+    await user.save();
+  }
   const token = signAuthToken(user._id);
 
   res.status(201).json({ data: user, token });
@@ -115,12 +137,65 @@ export const signup: RequestHandler = asyncHandler(async (req, res, _next) => {
     email: req.body.email,
     phone: req.body.phone,
     password: req.body.password,
+    emailVerificationRequired: true,
   });
 
-  const token = signAuthToken(user._id);
-
-  res.status(201).json({ data: user, token });
+  const emailSent = await issueAccountActivation(user.email);
+  res
+    .status(201)
+    .json({ status: "Success", verificationRequired: true, emailSent });
 });
+
+export const activateAccount: RequestHandler = asyncHandler(
+  async (req, res) => {
+    const hash = crypto
+      .createHash("sha256")
+      .update(req.body.verificationCode)
+      .digest("hex");
+    const filter = {
+      email: req.body.email,
+      emailVerificationRequired: true,
+      isDeleted: { $ne: true },
+      emailVerificationCode: hash,
+      emailVerificationExpires: { $gt: Date.now() },
+    };
+    const candidate = await User.findOne(filter).select("+password");
+    if (
+      !candidate?.password ||
+      !(await bcrypt.compare(req.body.password, candidate.password))
+    )
+      throw new ApiError("Invalid or expired activation details", 400);
+    const user = await User.findOneAndUpdate(
+      {
+        _id: candidate._id,
+        email: req.body.email,
+        password: candidate.password,
+        emailVerificationRequired: true,
+        isDeleted: { $ne: true },
+        emailVerificationCode: hash,
+        emailVerificationExpires: { $gt: Date.now() },
+      },
+      {
+        $set: { emailVerifiedAt: new Date(), emailVerificationRequired: false },
+        $unset: { emailVerificationCode: "", emailVerificationExpires: "" },
+      },
+      { returnDocument: "after" },
+    );
+    if (!user) throw new ApiError("Invalid or expired activation details", 400);
+    res.status(200).json({ status: "Success" });
+  },
+);
+
+export const resendActivation: RequestHandler = asyncHandler(
+  async (req, res) => {
+    await issueAccountActivation(req.body.email);
+    res.status(200).json({
+      status: "Success",
+      message:
+        "If the account is pending, an activation email has been requested",
+    });
+  },
+);
 
 // @desc      Login
 // @route     POST /api/v1/auth/login
@@ -137,6 +212,15 @@ export const login: RequestHandler = asyncHandler(async (req, res, next) => {
 
   if (!user || !isCorrectPassword) {
     next(new ApiError("Incorrect email or password", 401));
+    return;
+  }
+
+  if (user.emailVerificationRequired && !user.emailVerifiedAt) {
+    res.status(403).json({
+      status: "fail",
+      code: "EMAIL_NOT_VERIFIED",
+      message: "Verify your email before signing in",
+    });
     return;
   }
 
@@ -187,6 +271,9 @@ export const auth: RequestHandler = asyncHandler(async (req, res, next) => {
     );
     return;
   }
+
+  if (currentUser.emailVerificationRequired && !currentUser.emailVerifiedAt)
+    throw new ApiError("Verify your email before signing in", 403);
 
   // Check if user changed password after token was issued
   if (currentUser.passwordChangedAt) {
@@ -324,8 +411,18 @@ export const resetPassword: RequestHandler = asyncHandler(
         passwordResetExpires: { $gt: Date.now() },
       },
       {
-        $set: { password, passwordChangedAt: new Date() },
-        $unset: { passwordResetCode: "", passwordResetExpires: "" },
+        $set: {
+          password,
+          passwordChangedAt: new Date(),
+          emailVerifiedAt: new Date(),
+          emailVerificationRequired: false,
+        },
+        $unset: {
+          passwordResetCode: "",
+          passwordResetExpires: "",
+          emailVerificationCode: "",
+          emailVerificationExpires: "",
+        },
       },
       { returnDocument: "after" },
     );

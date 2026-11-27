@@ -53,6 +53,13 @@ const providers: NextAuthOptions["providers"] = [
         },
       });
       if (response.status === 401) return null;
+      if (
+        response.status === 403 &&
+        error &&
+        "code" in error &&
+        error.code === "EMAIL_NOT_VERIFIED"
+      )
+        throw new Error("EmailNotVerified");
       if (error || !response.ok)
         throw new Error("Authentication request failed");
       return readIdentity(data);
