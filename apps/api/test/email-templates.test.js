@@ -15,7 +15,7 @@ test.each(["en", "ar"])(
       code: "000123",
       locale,
     });
-    expect(email.subject).toContain("Zathouse");
+    expect(email.subject).toContain("Zat House");
     expect(email.subject).not.toContain("000123");
     expect(email.html).toContain(`lang="${locale}"`);
     expect(email.html).toContain(`dir="${locale === "ar" ? "rtl" : "ltr"}"`);
@@ -44,7 +44,7 @@ test("each message has specific copy while using the same email layout", () => {
         : { type, locale: "en", code: "123456" };
     const email = renderEmail(input);
     expect(email.html).toContain("max-width:560px");
-    expect(email.subject).toMatch(/^Zathouse — /);
+    expect(email.subject).toMatch(/^Zat House — /);
     if (!Object.hasOwn(input, "code"))
       expect(email.html).not.toContain("Your verification code");
   }
@@ -98,7 +98,7 @@ test("SMTP receives the rendered HTML and text alternatives", async () => {
   process.env.EMAIL_PORT = "465";
   process.env.EMAIL_USERNAME = "sender@example.test";
   process.env.EMAIL_PASSWORD = "test-only";
-  process.env.EMAIL_FROM = "Zathouse <sender@example.test>";
+  process.env.EMAIL_FROM = "Zat House <sender@example.test>";
   const sendMail = jest.fn().mockResolvedValue({});
   jest.spyOn(nodemailer, "createTransport").mockReturnValue({ sendMail });
   await sendEmail({
@@ -108,7 +108,7 @@ test("SMTP receives the rendered HTML and text alternatives", async () => {
   expect(sendMail).toHaveBeenCalledWith(
     expect.objectContaining({
       to: "recipient@example.test",
-      subject: "Zathouse — Reset your password",
+      subject: "Zat House — Reset your password",
       html: expect.stringContaining("123456"),
       text: expect.stringContaining("123456"),
     }),

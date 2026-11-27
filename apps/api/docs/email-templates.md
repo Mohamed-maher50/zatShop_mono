@@ -1,4 +1,4 @@
-# Zathouse transactional emails
+# Zat House transactional emails
 
 All account emails use the same warm neutral layout, typographic wordmark,
 white content card, and concise Arabic or English copy. The renderer creates
@@ -77,5 +77,5 @@ other real mail clients still requires a provider-backed delivery check.
 
 Configure `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USERNAME`, `EMAIL_PASSWORD` and
 `EMAIL_FROM` in the deployment environment. The default sender display name is
-Zathouse when the SMTP username is an email address; an explicit `EMAIL_FROM`
+Zat House when the SMTP username is an email address; an explicit `EMAIL_FROM`
 takes precedence. Templates do not configure or verify a mail provider.
