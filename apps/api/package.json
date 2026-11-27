@@ -30,6 +30,7 @@
   },
   "homepage": "https://github.com/Boghdady/preparing-nodejs-course#readme",
   "dependencies": {
+    "@imagekit/nodejs": "^7.15.0",
     "@repo/i18n": "workspace:*",
     "@repo/zod": "workspace:*",
     "bcryptjs": "^3.0.3",

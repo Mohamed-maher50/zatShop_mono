@@ -1422,7 +1422,7 @@ export interface paths {
                         /** @default false */
                         isFreeShipping?: boolean;
                         imageCover: components["schemas"]["ProductImage"];
-                        images: components["schemas"]["ProductImage"][];
+                        images?: components["schemas"]["ProductImage"][];
                         price: number;
                         priceAfterDiscount?: number | null;
                         stock: number;
