@@ -14,3 +14,5 @@ export { useForgotPasswordForm } from "./hooks/use-forgot-password-form";
 export { useResetPasswordForm } from "./hooks/use-reset-password-form";
 export { useSignupForm } from "./hooks/use-signup-form";
 export { useVerificationForm } from "./hooks/use-verification-form";
+
+export { activationSession } from "./activation-session";

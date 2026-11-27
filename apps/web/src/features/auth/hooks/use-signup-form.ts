@@ -13,6 +13,8 @@ import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { apiClient } from "@/lib";
 import { useRouter } from "@/lib/navigation";
 
+import { activationSession } from "../activation-session";
+
 export function useSignupForm() {
   const router = useRouter();
   const locale = useLocale();
@@ -48,6 +50,7 @@ export function useSignupForm() {
         );
         return;
       }
+      activationSession.save(values.email, data.activationToken);
       const params = new URLSearchParams({ email: values.email });
       if (destinationPath === "/checkout")
         params.set("callbackUrl", "/checkout");

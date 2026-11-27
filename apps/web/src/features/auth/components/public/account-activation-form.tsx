@@ -13,7 +13,6 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  Input,
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
@@ -58,27 +57,6 @@ export function AccountActivationForm() {
                           ))}
                         </InputOTPGroup>
                       </InputOTP>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                </Field>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FormItem>
-                    <FormLabel>{t("fields.password")}</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        type="password"
-                        autoComplete="current-password"
-                        aria-invalid={fieldState.invalid}
-                        disabled={form.formState.isSubmitting || isResending}
-                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

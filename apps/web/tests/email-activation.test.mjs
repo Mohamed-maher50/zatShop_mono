@@ -26,6 +26,7 @@ test(
               status: "Success",
               verificationRequired: true,
               emailSent: true,
+              activationToken: "t".repeat(64),
             },
           });
         });
@@ -36,18 +37,23 @@ test(
             json: { status: "Success", message: "Requested" },
           });
         });
-        await page.route("**/api/v1/auth/activate", async (route) => {
-          activation = route.request().postDataJSON();
-          emailLocales.activation = route.request().headers()[
-            "accept-language"
-          ];
+        await page.route("**/api/auth/callback/activation", async (route) => {
+          activation = Object.fromEntries(
+            new URLSearchParams(route.request().postData()),
+          );
+          emailLocales.activation = activation.locale;
           if (activation.verificationCode !== "654321") {
             badCodeRejected = true;
             await route.fulfill({
-              status: 400,
-              json: { status: "fail", message: "Invalid code" },
+              status: 401,
+              json: {
+                url: `${baseUrl}/api/auth/error?error=CredentialsSignin`,
+              },
             });
-          } else await route.fulfill({ json: { status: "Success" } });
+          } else
+            await route.fulfill({
+              json: { url: `${baseUrl}/${locale}/checkout` },
+            });
         });
         await page.route("**/api/auth/callback/credentials", async (route) => {
           credentials = Object.fromEntries(
@@ -93,11 +99,11 @@ test(
         await resent;
         assert.deepEqual(resend, { email: "audit@example.com" });
         await otp.fill("111111");
-        await form.locator('input[name="password"]').fill("StrongSecret123!");
+        assert.equal(await form.locator('input[type="password"]').count(), 0);
         const rejected = page.waitForResponse(
           (response) =>
-            response.url().endsWith("/auth/activate") &&
-            response.status() === 400,
+            response.url().endsWith("/callback/activation") &&
+            response.status() === 401,
         );
         await form.locator('button[type="submit"]').click();
         await rejected;
@@ -131,22 +137,20 @@ test(
         if (destinationResult.error) {
           throw destinationResult.error;
         }
-        assert.deepEqual(activation, {
-          email: "audit@example.com",
-          verificationCode: "654321",
-          password: "StrongSecret123!",
-        });
+        assert.equal(activation.email, "audit@example.com");
+        assert.equal(activation.verificationCode, "654321");
+        assert.equal(activation.activationToken, "t".repeat(64));
+        assert.equal(activation.password, undefined);
+        assert.equal(
+          await page.evaluate(() => sessionStorage.getItem("zat:activation")),
+          null,
+        );
         assert.deepEqual(emailLocales, {
           signup: locale,
           resend: locale,
           activation: locale,
         });
-        assert.equal(credentials.email, "audit@example.com");
-        assert.equal(credentials.password, "StrongSecret123!");
-        assert.equal(
-          new URL(credentials.callbackUrl, baseUrl).pathname,
-          `/${locale}/checkout`,
-        );
+        assert.equal(credentials, undefined);
         await page.close();
       }
     } finally {
@@ -168,6 +172,16 @@ test(
         route.fulfill({
           status: 401,
           json: { url: `${baseUrl}/api/auth/error?error=EmailNotVerified` },
+        }),
+      );
+      await page.route("**/api/v1/auth/login", (route) =>
+        route.fulfill({
+          status: 403,
+          json: {
+            status: "fail",
+            code: "EMAIL_NOT_VERIFIED",
+            activationToken: "t".repeat(64),
+          },
         }),
       );
       await page.goto(`${baseUrl}/en/auth/signin?callbackUrl=/checkout`);

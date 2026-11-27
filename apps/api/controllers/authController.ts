@@ -17,6 +17,11 @@ import { issueAccountActivation } from "../utils/accountActivation.js";
 import { resolveLocale } from "@repo/i18n";
 import { sendConfirmationEmail } from "../utils/email/confirmation.js";
 
+import {
+  issueActivationTicket,
+  verifyActivationTicket,
+} from "../utils/activationTicket.js";
+
 const googleClient = new OAuth2Client(getGoogleClientId());
 
 export const setSignupSlug: RequestHandler = (req, _res, next) => {
@@ -146,9 +151,12 @@ export const signup: RequestHandler = asyncHandler(async (req, res, _next) => {
     user.email,
     resolveLocale(req.language),
   );
-  res
-    .status(201)
-    .json({ status: "Success", verificationRequired: true, emailSent });
+  res.status(201).json({
+    status: "Success",
+    verificationRequired: true,
+    emailSent,
+    activationToken: issueActivationTicket(user.id, user.password!),
+  });
 });
 
 export const activateAccount: RequestHandler = asyncHandler(
@@ -167,7 +175,11 @@ export const activateAccount: RequestHandler = asyncHandler(
     const candidate = await User.findOne(filter).select("+password");
     if (
       !candidate?.password ||
-      !(await bcrypt.compare(req.body.password, candidate.password))
+      !verifyActivationTicket(
+        req.body.activationToken,
+        candidate.id,
+        candidate.password,
+      )
     )
       throw new ApiError("Invalid or expired activation details", 400);
     const user = await User.findOneAndUpdate(
@@ -187,11 +199,12 @@ export const activateAccount: RequestHandler = asyncHandler(
       { returnDocument: "after" },
     );
     if (!user) throw new ApiError("Invalid or expired activation details", 400);
+    const token = signAuthToken(user._id);
     await sendConfirmationEmail(user.email, {
       type: "account_activated",
       locale: resolveLocale(req.language),
     });
-    res.status(200).json({ status: "Success" });
+    res.status(200).json({ data: user, token });
   },
 );
 
@@ -228,6 +241,7 @@ export const login: RequestHandler = asyncHandler(async (req, res, next) => {
     res.status(403).json({
       status: "fail",
       code: "EMAIL_NOT_VERIFIED",
+      activationToken: issueActivationTicket(user.id, user.password!),
       message: "Verify your email before signing in",
     });
     return;
