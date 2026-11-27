@@ -1,12 +1,8 @@
 import type { Request, RequestHandler, Response } from "express";
 
 import asyncHandler from "express-async-handler";
-import { mkdir } from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import slugify from "slugify";
 import multer from "multer";
-import sharp from "sharp";
 import { v4 as uuidv4 } from "uuid";
 
 import * as factory from "./handlersFactory.js";
@@ -16,23 +12,15 @@ import SubCategory from "../models/subCategoryModel.js";
 import { imageOnlyFilter } from "../lib/multer/checkUploadedImageType.js";
 import { MAX_IMAGE_UPLOAD_BYTES } from "../schemas/uploads/imageUpload.schema.js";
 import { ApiError, ApiValidationError } from "../utils/apiError.js";
+import {
+  deleteProductImages,
+  uploadProductImage,
+} from "../services/imageKitProductImages.js";
 
 interface ProductUploadFiles {
   imageCover?: Express.Multer.File[];
   images?: Express.Multer.File[];
 }
-
-interface UploadedProductImage {
-  id: string;
-  url: string;
-}
-
-const productsUploadDirectory = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "uploads",
-  "products",
-);
 
 const productFilesFromRequest = (request: Request): ProductUploadFiles => {
   if (!request.files || Array.isArray(request.files)) {
@@ -54,26 +42,6 @@ export const uploadProductImages: RequestHandler = upload.fields([
   { maxCount: 5, name: "images" },
 ]);
 
-const toUploadedImage = (
-  request: Request,
-  filename: string,
-): UploadedProductImage => ({
-  id: filename,
-  url: `${request.protocol}://${request.get("host")}/products/${filename}`,
-});
-
-const saveProductImage = async (
-  file: Express.Multer.File,
-  filename: string,
-  width: number,
-  height: number,
-): Promise<void> => {
-  await sharp(file.buffer)
-    .resize(width, height, { fit: "cover", withoutEnlargement: true })
-    .jpeg({ quality: 90 })
-    .toFile(path.join(productsUploadDirectory, filename));
-};
-
 // @desc    Upload and optimize product images
 // @route   POST /api/v1/products/images
 // @access  Private/Admin-Manager
@@ -89,33 +57,34 @@ export const saveUploadedProductImages: RequestHandler = asyncHandler(
       });
     }
 
-    await mkdir(productsUploadDirectory, { recursive: true });
-
     const timestamp = Date.now();
     const coverFilename = coverFile
-      ? `product-${uuidv4()}-${timestamp}-cover.jpeg`
+      ? `product-${uuidv4()}-${timestamp}-cover`
       : undefined;
     const imageFilenames = productImageFiles.map(
-      (_file, index) => `product-${uuidv4()}-${timestamp}-${index + 1}.jpeg`,
+      (_file, index) => `product-${uuidv4()}-${timestamp}-${index + 1}`,
     );
-
-    await Promise.all([
+    const results = await Promise.allSettled([
       ...(coverFile && coverFilename
-        ? [saveProductImage(coverFile, coverFilename, 2000, 1333)]
+        ? [uploadProductImage(coverFile.buffer, coverFilename, 1000)]
         : []),
       ...productImageFiles.map((file, index) =>
-        saveProductImage(file, imageFilenames[index], 800, 800),
+        uploadProductImage(file.buffer, imageFilenames[index], 500),
       ),
     ]);
+    const uploaded = results.flatMap((result) =>
+      result.status === "fulfilled" ? [result.value] : [],
+    );
+    const failure = results.find((result) => result.status === "rejected");
+    if (failure?.status === "rejected") {
+      await deleteProductImages(uploaded);
+      throw failure.reason;
+    }
 
     response.status(201).json({
       data: {
-        ...(coverFilename
-          ? { imageCover: toUploadedImage(request, coverFilename) }
-          : {}),
-        images: imageFilenames.map((filename) =>
-          toUploadedImage(request, filename),
-        ),
+        ...(coverFilename ? { imageCover: uploaded[0] } : {}),
+        images: uploaded.slice(coverFilename ? 1 : 0),
       },
     });
   },

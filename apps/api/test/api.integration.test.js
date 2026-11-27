@@ -4,12 +4,14 @@ import {
   beforeEach,
   describe,
   expect,
+  jest,
   test,
 } from "@jest/globals";
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
+import sharp from "sharp";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import request from "supertest";
 import toobusy from "toobusy-js";
@@ -55,12 +57,6 @@ const uploadsDirectory = path.join(
   "..",
   "uploads",
   "brands",
-);
-const productUploadsDirectory = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "uploads",
-  "products",
 );
 
 let app;
@@ -502,41 +498,64 @@ describe("catalog, pagination, and multipart upload", () => {
 
   test("uploads and optimizes product cover and gallery images", async () => {
     const { token } = await createUserAndToken("admin");
-
-    const response = await request(app)
-      .post("/api/v1/products/images")
-      .set(authorizationHeader(token))
-      .attach("imageCover", pngImage, {
-        contentType: "image/png",
-        filename: "cover.png",
-      })
-      .attach("images", pngImage, {
-        contentType: "image/png",
-        filename: "gallery.png",
-      })
-      .expect(201);
-
-    expect(response.body.data).toMatchObject({
-      imageCover: {
-        id: expect.stringMatching(/^product-.*-cover\.jpeg$/),
-        url: expect.stringMatching(/\/products\/product-.*-cover\.jpeg$/),
+    const originalFetch = global.fetch;
+    const transparent = await sharp({
+      create: {
+        width: 1,
+        height: 1,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
       },
-      images: [
-        {
-          id: expect.stringMatching(/^product-.*-1\.jpeg$/),
-          url: expect.stringMatching(/\/products\/product-.*-1\.jpeg$/),
-        },
-      ],
+    })
+      .png()
+      .toBuffer();
+    process.env.IMAGE_KIT_PRIVATE_KEY = "test-private-key";
+    process.env.IMAGE_KIT_ENDPOINT = "https://ik.imagekit.io/test";
+    let uploaded = 0;
+    global.fetch = jest.fn(async (url, options) => {
+      if (String(url).includes("tr=e-bgremove"))
+        return new Response(transparent, {
+          headers: { "content-type": "image/png" },
+        });
+      if (options?.method === "DELETE")
+        return new Response(null, { status: 204 });
+      uploaded += 1;
+      const file = options.body.get("file");
+      return Response.json({
+        fileId: `image-${uploaded}`,
+        url: `https://ik.imagekit.io/test/products/${file.name}`,
+      });
     });
 
-    await Promise.all([
-      rm(path.join(productUploadsDirectory, response.body.data.imageCover.id), {
-        force: true,
-      }),
-      ...response.body.data.images.map((image) =>
-        rm(path.join(productUploadsDirectory, image.id), { force: true }),
-      ),
-    ]);
+    try {
+      const response = await request(app)
+        .post("/api/v1/products/images")
+        .set(authorizationHeader(token))
+        .attach("imageCover", pngImage, {
+          contentType: "image/png",
+          filename: "cover.png",
+        })
+        .attach("images", pngImage, {
+          contentType: "image/png",
+          filename: "gallery.png",
+        })
+        .expect(201);
+
+      expect(response.body.data).toMatchObject({
+        imageCover: {
+          id: expect.stringMatching(/^image-/),
+          url: expect.stringMatching(/\/products\/product-.*-cover\.webp$/),
+        },
+        images: [
+          {
+            id: expect.stringMatching(/^image-/),
+            url: expect.stringMatching(/\/products\/product-.*-1\.webp$/),
+          },
+        ],
+      });
+    } finally {
+      global.fetch = originalFetch;
+    }
   });
 });
 
