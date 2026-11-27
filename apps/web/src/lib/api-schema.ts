@@ -4,6 +4,107 @@
  */
 
 export interface paths {
+    "/auth/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Activate a pending account with its email code and password */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AccountActivationRequest"];
+                };
+            };
+            responses: {
+                /** @description Email verified; credentials may now be used to sign in */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            status: "Success";
+                        };
+                    };
+                };
+                /** @description Invalid password, code, expired proof, or unavailable account */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                429: components["responses"]["AuthRateLimit"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/resendActivation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request another activation email */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        email: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Generic acknowledgement for all accounts; only pending active accounts are emailed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            status: "Success";
+                            message: string;
+                        };
+                    };
+                };
+                429: components["responses"]["AuthRateLimit"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/signup": {
         parameters: {
             query?: never;
@@ -47,7 +148,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Account created */
+                /** @description Account created pending email verification; no authentication token is issued */
                 201: {
                     headers: {
                         [name: string]: unknown;
@@ -68,7 +169,7 @@ export interface paths {
                          *       "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
                          *     }
                          */
-                        "application/json": components["schemas"]["AuthResponse"];
+                        "application/json": components["schemas"]["SignupPendingResponse"];
                     };
                 };
                 422: components["responses"]["UnprocessableEntity"];
@@ -137,6 +238,15 @@ export interface paths {
                          *     }
                          */
                         "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Correct credentials but email activation is required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EmailNotVerifiedResponse"];
                     };
                 };
                 429: components["responses"]["AuthRateLimit"];
@@ -3645,6 +3755,9 @@ export interface components {
              * @example ahmed@example.com
              */
             email: string;
+            /** Format: date-time */
+            readonly emailVerifiedAt?: string | null;
+            readonly emailVerificationRequired?: boolean;
             /** @example +201012345678 */
             phone?: string | null;
             /** @example https://cdn.example.com/users/avatar.jpg */
@@ -3869,6 +3982,27 @@ export interface components {
             isDelivered: boolean;
             /** Format: date-time */
             deliveredAt?: string | null;
+        };
+        SignupPendingResponse: {
+            /** @enum {string} */
+            status: "Success";
+            /** @enum {boolean} */
+            verificationRequired: true;
+            emailSent: boolean;
+        };
+        EmailNotVerifiedResponse: {
+            /** @enum {string} */
+            status: "fail";
+            /** @enum {string} */
+            code: "EMAIL_NOT_VERIFIED";
+            message: string;
+        };
+        AccountActivationRequest: {
+            /** Format: email */
+            email: string;
+            verificationCode: string;
+            /** Format: password */
+            password: string;
         };
         AuthResponse: {
             data?: components["schemas"]["User"];

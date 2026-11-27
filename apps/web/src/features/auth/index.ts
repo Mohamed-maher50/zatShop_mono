@@ -6,6 +6,7 @@ export { ForgotPasswordForm } from "./components/public/forgot-password-form";
 export { ResetPasswordForm } from "./components/public/ResetNewPasswordForm";
 export { SigninForm } from "./components/public/SigninForm";
 export { SignupForm } from "./components/public/SignupForm";
+export { AccountActivationForm } from "./components/public/account-activation-form";
 export { VerificationForm } from "./components/public/VerificationForm";
 export { resetCodeSession } from "./reset-code-session";
 export { useCredentialsForm } from "./hooks/use-credentials-form";

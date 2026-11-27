@@ -29,6 +29,11 @@ const userSchema = new Schema(
     },
     phone: String,
     image: String,
+    // Existing accounts keep their current access; public signup opts in.
+    emailVerificationRequired: { type: Boolean, default: false },
+    emailVerifiedAt: Date,
+    emailVerificationCode: { type: String, select: false },
+    emailVerificationExpires: { type: Date, select: false },
     googleSub: {
       type: String,
       select: false,
@@ -86,6 +91,8 @@ userSchema.set("toJSON", {
     delete returnedObject.passwordChangedAt;
     delete returnedObject.passwordResetCode;
     delete returnedObject.passwordResetExpires;
+    delete returnedObject.emailVerificationCode;
+    delete returnedObject.emailVerificationExpires;
     delete returnedObject.googleSub;
     Reflect.deleteProperty(returnedObject, "isDeleted");
     return returnedObject;

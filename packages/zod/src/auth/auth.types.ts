@@ -1,6 +1,8 @@
 import type { z } from "zod";
 
 import type {
+  accountActivationFormSchema,
+  accountActivationSchema,
   authPasswordSchema,
   forgotPasswordSchema,
   googleAuthenticationSchema,
@@ -12,6 +14,11 @@ import type {
   verificationCodeSchema,
   verifyResetCodeSchema,
 } from "./auth.schema";
+
+export type AccountActivationInput = z.infer<typeof accountActivationSchema>;
+export type AccountActivationFormValues = z.input<
+  typeof accountActivationFormSchema
+>;
 
 export type AuthPassword = z.infer<typeof authPasswordSchema>;
 export type LoginPassword = z.infer<typeof loginPasswordSchema>;

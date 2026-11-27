@@ -1,5 +1,6 @@
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -11,6 +12,7 @@ import { rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
+import nodemailer from "nodemailer";
 import sharp from "sharp";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import request from "supertest";
@@ -160,6 +162,7 @@ beforeAll(async () => {
 });
 
 beforeEach(clearDatabase);
+afterEach(() => jest.restoreAllMocks());
 
 afterAll(async () => {
   toobusy.shutdown();
@@ -206,7 +209,13 @@ describe("authentication", () => {
     expect(Object.keys(response.body.errors).length).toBeGreaterThan(0);
   });
 
-  test("signs up and logs in a user with a JWT", async () => {
+  test("requires email activation between signup and password login", async () => {
+    process.env.EMAIL_HOST = "smtp.example.test";
+    process.env.EMAIL_PORT = "465";
+    process.env.EMAIL_USERNAME = "sender@example.test";
+    process.env.EMAIL_PASSWORD = "test-only";
+    const sendMail = jest.fn().mockResolvedValue({});
+    jest.spyOn(nodemailer, "createTransport").mockReturnValue({ sendMail });
     const email = "new-user@example.com";
     const signupResponse = await request(app)
       .post("/api/v1/auth/signup")
@@ -217,13 +226,26 @@ describe("authentication", () => {
         passwordConfirm: "Password123!",
       })
       .expect(201);
+    expect(signupResponse.body).toMatchObject({
+      verificationRequired: true,
+      emailSent: true,
+    });
+    expect(signupResponse.body.token).toBeUndefined();
+    await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email, password: "Password123!" })
+      .expect(403);
+    const verificationCode =
+      sendMail.mock.calls[0][0].text.match(/\b\d{6}\b/)[0];
+    await request(app)
+      .post("/api/v1/auth/activate")
+      .send({ email, verificationCode, password: "Password123!" })
+      .expect(200);
     const loginResponse = await request(app)
       .post("/api/v1/auth/login")
       .send({ email, password: "Password123!" })
       .expect(200);
 
-    expect(signupResponse.body.data.email).toBe(email);
-    expect(signupResponse.body.token).toEqual(expect.any(String));
     expect(loginResponse.body.data.email).toBe(email);
     expect(loginResponse.body.token).toEqual(expect.any(String));
   });
