@@ -86,7 +86,7 @@ test(
 );
 
 test(
-  "Google button stays hidden when the provider is unavailable",
+  "configured Google button does not depend on the browser providers request",
   { skip: !baseUrl },
   async () => {
     const browser = await chromium.launch({
@@ -98,15 +98,16 @@ test(
       await page.route("**/api/auth/providers", async (route) => {
         providerRequests += 1;
         await route.fulfill({
-          json: { credentials: { id: "credentials", type: "credentials" } },
+          status: 503,
+          json: { error: "Temporarily unavailable" },
         });
       });
       await page.goto(`${baseUrl}/ar/auth/signin`);
       await page.waitForLoadState("networkidle");
-      assert.ok(providerRequests > 0);
+      assert.equal(providerRequests, 0);
       assert.equal(
         await page.getByRole("button", { name: /google|جوجل/i }).count(),
-        0,
+        1,
       );
     } finally {
       await browser.close();

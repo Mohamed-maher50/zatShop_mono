@@ -21,17 +21,13 @@ import { AuthFormShell } from "../auth-form-shell";
 
 export function SigninForm({
   className,
+  googleAvailable,
   ...props
-}: HTMLAttributes<HTMLDivElement>) {
+}: HTMLAttributes<HTMLDivElement> & { googleAvailable: boolean }) {
   const t = useTranslations("auth");
   const returnToCheckout = useSearchParams().get("callbackUrl") === "/checkout";
-  const {
-    form,
-    onSubmit,
-    googleAvailable,
-    isGoogleSubmitting,
-    signInWithGoogle,
-  } = useCredentialsForm("shop");
+  const { form, onSubmit, isGoogleSubmitting, signInWithGoogle } =
+    useCredentialsForm("shop", googleAvailable);
 
   return (
     <AuthFormShell
