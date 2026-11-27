@@ -1,10 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { getProviders, signIn } from "next-auth/react";
+import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -18,7 +18,10 @@ import { activationSession } from "../activation-session";
 
 import { getSafeAuthCallback } from "../routing";
 
-export function useCredentialsForm(destination: "shop" | "dashboard") {
+export function useCredentialsForm(
+  destination: "shop" | "dashboard",
+  googleAvailable = false,
+) {
   const router = useRouter();
   const locale = useLocale();
   const requestedReturn = useSearchParams().get("callbackUrl");
@@ -28,31 +31,11 @@ export function useCredentialsForm(destination: "shop" | "dashboard") {
       ? "/dashboard"
       : returnPath;
   const t = useTranslations("auth");
-  const [googleAvailable, setGoogleAvailable] = useState(false);
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
-
-  useEffect(() => {
-    if (destination !== "shop") return;
-    let active = true;
-
-    async function loadProviders() {
-      try {
-        const providers = await getProviders();
-        if (active) setGoogleAvailable(Boolean(providers?.google));
-      } catch (error) {
-        console.error("Unable to load sign-in providers", error);
-      }
-    }
-
-    void loadProviders();
-    return () => {
-      active = false;
-    };
-  }, [destination]);
 
   async function submit(values: LoginFormValues) {
     try {
