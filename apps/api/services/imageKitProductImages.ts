@@ -87,11 +87,11 @@ export const uploadProductImage = async (
       throw new ApiError("ImageKit background removal failed", 502);
     }
     const cutout = Buffer.from(await removed.arrayBuffer());
-    const alpha = await sharp(cutout)
-      .ensureAlpha()
-      .extractChannel("alpha")
-      .stats();
-    if (alpha.channels[0].min === 255) {
+    const metadata = await sharp(cutout).metadata();
+    const alpha = metadata.hasAlpha
+      ? await sharp(cutout).extractChannel("alpha").stats()
+      : undefined;
+    if (!alpha || alpha.channels[0].min === 255) {
       throw new ApiError(
         "ImageKit did not return a transparent background",
         502,
