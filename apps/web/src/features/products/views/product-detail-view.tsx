@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { PageBreadcrumb, PageContainer } from "@/components";
+import { ProductReviews } from "@/features/reviews";
 
 import { ProductGallery } from "../components/product-gallery";
 import { ProductPurchaseActions } from "../components/product-purchase-actions";
@@ -123,6 +124,8 @@ export async function ProductDetailView({
           {product.description}
         </p>
       </section>
+
+      <ProductReviews productId={productId} />
 
       {relatedProducts}
     </PageContainer>
