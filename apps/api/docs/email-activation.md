@@ -3,21 +3,26 @@
 Public email/password signup creates an account with
 `emailVerificationRequired: true`, returns no authentication token, and requests
 an activation email. The response includes `verificationRequired` and
-`emailSent`; mail delivery failure never grants access. SMTP acceptance does not
+`emailSent` plus a limited `activationToken`; mail delivery failure never grants access. SMTP acceptance does not
 guarantee inbox delivery.
 
 Activation codes use the existing cryptographic six-digit generator, are stored
 as SHA-256 hashes, expire in ten minutes, and never appear in API responses or
-user JSON. `POST /auth/activate` requires the account email, code and signup
-password. Checking both the email proof and password prevents someone who only
-receives an unsolicited code from activating an account with an unknown
-password. An atomic conditional update consumes the code once; concurrent
+user JSON. `POST /auth/activate` requires the email, code and `activationToken`.
+The signed ticket expires in 30 minutes, has a dedicated audience and is bound
+to the account and current password hash. It has no API access-token ID claim.
+Signup and correct password login for a pending account issue tickets. The
+email code alone cannot activate an unsolicited registration.
+An atomic conditional update consumes the code once; concurrent
 activation, password recovery and resend cannot reuse obsolete proof.
 
 The web signup flow navigates to the localized activation form. It keeps only
 email and an allowed return path in the URL; it never stores the password in
-URLs or browser storage. After activation, the form signs in through the normal
-NextAuth credentials path. Failed automatic sign-in falls back to manual sign-in.
+URLs or browser storage. Only the scoped ticket is kept in sessionStorage,
+matched to the email and cleared after success. The OTP form has no password
+field. A NextAuth activation provider validates the ticket/code with the API and
+establishes the session from the resulting identity and access token. Missing or
+expired tickets return to sign-in; correct password login obtains a fresh ticket.
 Correct credentials for a pending account return `403 EMAIL_NOT_VERIFIED` and
 open the activation screen. Protected API routes also reject pending accounts.
 

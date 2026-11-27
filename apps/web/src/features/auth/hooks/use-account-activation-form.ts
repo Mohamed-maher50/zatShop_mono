@@ -15,6 +15,8 @@ import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { apiClient } from "@/lib";
 import { getPathname, useRouter } from "@/lib/navigation";
 
+import { activationSession } from "../activation-session";
+
 export function useAccountActivationForm() {
   const router = useRouter();
   const locale = useLocale();
@@ -29,56 +31,49 @@ export function useAccountActivationForm() {
       ? requestedReturn
       : "/";
   const t = useTranslations("auth");
+  const signinPath =
+    destination === "/"
+      ? AUTH_LINKS_ENUM.SIGNIN_PAGE
+      : `${AUTH_LINKS_ENUM.SIGNIN_PAGE}?callbackUrl=${encodeURIComponent(destination)}`;
   const [isResending, setIsResending] = useState(false);
   const form = useForm<AccountActivationFormValues>({
     resolver: zodResolver(accountActivationFormSchema),
-    defaultValues: { verificationCode: "", password: "" },
+    defaultValues: { verificationCode: "" },
   });
   const code = useWatch({ control: form.control, name: "verificationCode" });
   useEffect(() => {
-    if (!email) router.replace(AUTH_LINKS_ENUM.SIGNIN_PAGE);
-  }, [email, router]);
+    if (!email || !activationSession.read(email)) router.replace(signinPath);
+  }, [email, router, signinPath]);
 
   async function submit(values: AccountActivationFormValues) {
     if (!email) return;
     try {
-      const { error, response } = await apiClient.POST("/auth/activate", {
-        body: {
-          email,
-          verificationCode: values.verificationCode,
-          password: values.password,
-        },
+      const activationToken = activationSession.read(email);
+      if (!activationToken) {
+        router.replace(signinPath);
+        return;
+      }
+      const result = await signIn("activation", {
+        email,
+        verificationCode: values.verificationCode,
+        activationToken,
+        locale,
+        redirect: false,
+        callbackUrl: getPathname({ href: destination, locale }),
       });
-      if (error || !response.ok) {
-        toast.error(
-          response.status === 429
-            ? t("activation.tryLater")
-            : t("activation.invalidDetails"),
-        );
-        return;
-      }
-      toast.success(t("activation.verified"));
-      form.reset();
-      let result;
-      try {
-        result = await signIn("credentials", {
-          email,
-          password: values.password,
-          redirect: false,
-          callbackUrl: getPathname({ href: destination, locale }),
-        });
-      } catch {
-        router.replace(AUTH_LINKS_ENUM.SIGNIN_PAGE);
-        return;
-      }
       if (result?.ok && !result.error) {
+        activationSession.clear();
+        toast.success(t("activation.verified"));
+        form.reset();
         router.replace(destination);
         router.refresh();
       } else {
-        router.replace(
-          destination === "/checkout"
-            ? "/auth/signin?callbackUrl=/checkout"
-            : AUTH_LINKS_ENUM.SIGNIN_PAGE,
+        toast.error(
+          t(
+            result?.error === "ActivationRateLimited"
+              ? "activation.tryLater"
+              : "activation.invalidDetails",
+          ),
         );
       }
     } catch {
@@ -92,7 +87,7 @@ export function useAccountActivationForm() {
     try {
       const { error, response } = await apiClient.POST(
         "/auth/resendActivation",
-        { body: { email } },
+        { body: { email }, headers: { "Accept-Language": locale } },
       );
       if (error || !response.ok) {
         toast.error(

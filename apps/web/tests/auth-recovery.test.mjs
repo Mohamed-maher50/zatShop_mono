@@ -15,12 +15,14 @@ test(
       const page = await browser.newPage();
       let verification;
       let reset;
+      let resetLocale;
       await page.route("**/api/v1/auth/verifyResetCode", async (route) => {
         verification = route.request().postDataJSON();
         await route.fulfill({ json: { status: "Success" } });
       });
       await page.route("**/api/v1/auth/resetPassword", async (route) => {
         reset = route.request().postDataJSON();
+        resetLocale = route.request().headers()["accept-language"];
         await route.fulfill({ json: { token: "mock-reset-response" } });
       });
       await page.goto(
@@ -52,6 +54,7 @@ test(
         newPassword: "AnotherSecret123!",
         passwordConfirm: "AnotherSecret123!",
       });
+      assert.equal(resetLocale, "en");
       assert.equal(
         await page.evaluate(() => sessionStorage.getItem("zat:password-reset")),
         null,

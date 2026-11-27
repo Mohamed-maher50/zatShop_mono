@@ -13,6 +13,9 @@ import type { LoginFormValues } from "@repo/zod";
 import { loginSchema } from "@repo/zod";
 import { AUTH_LINKS_ENUM } from "@/constants/Links";
 
+import { apiClient } from "@/lib";
+import { activationSession } from "../activation-session";
+
 export function useCredentialsForm(destination: "shop" | "dashboard") {
   const router = useRouter();
   const locale = useLocale();
@@ -59,6 +62,20 @@ export function useCredentialsForm(destination: "shop" | "dashboard") {
         redirect: false,
       });
       if (result?.error === "EmailNotVerified") {
+        const pending = await apiClient.POST("/auth/login", {
+          body: { email: values.email, password: values.password },
+        });
+        if (
+          pending.response.status !== 403 ||
+          !pending.error ||
+          !("activationToken" in pending.error) ||
+          typeof pending.error.activationToken !== "string"
+        ) {
+          toast.error(t("requestFailed"));
+          return;
+        }
+        activationSession.save(values.email, pending.error.activationToken);
+        form.reset();
         const params = new URLSearchParams({ email: values.email });
         if (destinationPath !== "/") params.set("callbackUrl", destinationPath);
         toast.info(t("activation.required"));

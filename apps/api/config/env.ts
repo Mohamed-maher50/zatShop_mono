@@ -103,7 +103,7 @@ export const getEmailSender = (): string => {
   const username = getRequiredEnv("EMAIL_USERNAME");
   if (!username.includes("@"))
     throw new Error("EMAIL_FROM must be configured for this SMTP user");
-  return `ZAT Shop <${username}>`;
+  return `Zat House <${username}>`;
 };
 
 export const getGoogleClientId = (): string =>

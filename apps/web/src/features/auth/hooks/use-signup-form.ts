@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -13,8 +13,11 @@ import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { apiClient } from "@/lib";
 import { useRouter } from "@/lib/navigation";
 
+import { activationSession } from "../activation-session";
+
 export function useSignupForm() {
   const router = useRouter();
+  const locale = useLocale();
   const destinationPath =
     useSearchParams().get("callbackUrl") === "/checkout" ? "/checkout" : "/";
   const t = useTranslations("auth");
@@ -32,6 +35,7 @@ export function useSignupForm() {
   async function submit(values: SignupFormValues) {
     try {
       const { data, error, response } = await apiClient.POST("/auth/signup", {
+        headers: { "Accept-Language": locale },
         body: {
           name: values.name,
           email: values.email,
@@ -46,6 +50,7 @@ export function useSignupForm() {
         );
         return;
       }
+      activationSession.save(values.email, data.activationToken);
       const params = new URLSearchParams({ email: values.email });
       if (destinationPath === "/checkout")
         params.set("callbackUrl", "/checkout");

@@ -680,11 +680,14 @@ components:
 
     SignupPendingResponse:
       type: object
-      required: [status, verificationRequired, emailSent]
+      required: [status, verificationRequired, emailSent, activationToken]
       properties:
         status:
           type: string
           enum: [Success]
+        activationToken:
+          type: string
+          description: Short-lived registration proof; not an access token
         verificationRequired:
           type: boolean
           enum: [true]
@@ -692,7 +695,7 @@ components:
           type: boolean
     EmailNotVerifiedResponse:
       type: object
-      required: [status, code, message]
+      required: [status, code, message, activationToken]
       properties:
         status:
           type: string
@@ -700,11 +703,13 @@ components:
         code:
           type: string
           enum: [EMAIL_NOT_VERIFIED]
+        activationToken:
+          type: string
         message:
           type: string
     AccountActivationRequest:
       type: object
-      required: [email, verificationCode, password]
+      required: [email, verificationCode, activationToken]
       properties:
         email:
           type: string
@@ -712,11 +717,10 @@ components:
         verificationCode:
           type: string
           pattern: "^[0-9]{6}$"
-        password:
+        activationToken:
           type: string
-          format: password
-          minLength: 6
-          maxLength: 128
+          minLength: 64
+          maxLength: 2048
     AuthResponse:
       type: object
       properties:
@@ -828,7 +832,7 @@ paths:
   /auth/activate:
     post:
       tags: [Auth]
-      summary: Activate a pending account with its email code and password
+      summary: Activate a pending account with its email code and registration ticket
       requestBody:
         required: true
         content:
@@ -837,18 +841,13 @@ paths:
               $ref: "#/components/schemas/AccountActivationRequest"
       responses:
         "200":
-          description: Email verified; credentials may now be used to sign in
+          description: Email verified and authenticated
           content:
             application/json:
               schema:
-                type: object
-                required: [status]
-                properties:
-                  status:
-                    type: string
-                    enum: [Success]
+                $ref: "#/components/schemas/AuthResponse"
         "400":
-          description: Invalid password, code, expired proof, or unavailable account
+          description: Invalid ticket, code, expired proof, or unavailable account
           content:
             application/json:
               schema:

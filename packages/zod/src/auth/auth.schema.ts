@@ -88,11 +88,10 @@ export const verificationCodeSchema = z
 export const accountActivationSchema = z.object({
   email: userEmailSchema,
   verificationCode: verificationCodeSchema,
-  password: loginPasswordSchema,
+  activationToken: z.string().min(64).max(2048),
 });
 export const accountActivationFormSchema = accountActivationSchema.pick({
   verificationCode: true,
-  password: true,
 });
 
 export const verifyResetCodeSchema = z.object({

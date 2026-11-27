@@ -5,7 +5,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import { z } from "zod";
 
-import { loginSchema } from "@repo/zod";
+import { accountActivationSchema, loginSchema } from "@repo/zod";
 
 import { apiClient } from "@/lib";
 
@@ -33,6 +33,29 @@ function readIdentity(payload: unknown) {
 }
 
 const providers: NextAuthOptions["providers"] = [
+  CredentialsProvider({
+    id: "activation",
+    name: "Account activation",
+    credentials: {
+      email: { type: "email" },
+      verificationCode: { type: "text" },
+      activationToken: { type: "text" },
+      locale: { type: "text" },
+    },
+    async authorize(credentials) {
+      const parsed = accountActivationSchema.safeParse(credentials);
+      if (!parsed.success) return null;
+      const { data, error, response } = await apiClient.POST("/auth/activate", {
+        body: parsed.data,
+        headers: {
+          "Accept-Language": credentials?.locale === "en" ? "en" : "ar",
+        },
+      });
+      if (response.status === 429) throw new Error("ActivationRateLimited");
+      if (error || !response.ok) return null;
+      return readIdentity(data);
+    },
+  }),
   CredentialsProvider({
     name: "Email and password",
     credentials: {

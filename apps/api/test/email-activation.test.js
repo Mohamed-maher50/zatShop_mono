@@ -33,6 +33,7 @@ const app = express();
 app.use(express.json());
 app.use((req, _res, next) => {
   req.t = (key) => key;
+  req.language = req.get("Accept-Language");
   next();
 });
 app.use("/auth", router);
@@ -46,12 +47,17 @@ const registration = {
   password: "StrongSecret123!",
   passwordConfirm: "StrongSecret123!",
 };
-const signup = () => request(app).post("/auth/signup").send(registration);
+let activationToken = "x".repeat(64);
+const signup = async () => {
+  const response = await request(app).post("/auth/signup").send(registration);
+  activationToken = response.body.activationToken;
+  return response;
+};
 const activation = (code) =>
   request(app).post("/auth/activate").send({
     email: registration.email,
     verificationCode: code,
-    password: registration.password,
+    activationToken,
   });
 const mailedCode = () =>
   sendMail.mock.calls.at(-1)[0].text.match(/\b\d{6}\b/)[0];
@@ -62,6 +68,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   process.env.EMAIL_PORT = "465";
+  activationToken = "x".repeat(64);
   await Promise.all(
     Object.values(mongoose.connection.collections).map((collection) =>
       collection.deleteMany({}),
@@ -123,6 +130,9 @@ test("activation consumes the code once and allows password login", async () => 
   expect(user.emailVerifiedAt).toBeInstanceOf(Date);
   expect(user.emailVerificationCode).toBeUndefined();
   expect(user.emailVerificationExpires).toBeUndefined();
+  expect(sendMail).toHaveBeenCalledTimes(2);
+  expect(sendMail.mock.calls.at(-1)[0].html).toContain('lang="ar"');
+  expect(sendMail.mock.calls.at(-1)[0].subject).toBe("Zat House — حسابك جاهز");
   expect(
     (
       await request(app)
@@ -132,23 +142,25 @@ test("activation consumes the code once and allows password login", async () => 
   ).toBe(200);
 });
 
-test("wrong password, wrong email, expired codes and deleted accounts cannot be activated", async () => {
+test("wrong ticket, wrong email, expired codes and deleted accounts cannot be activated", async () => {
   await signup();
   const code = mailedCode();
   expect(
     (
-      await request(app).post("/auth/activate").send({
-        email: registration.email,
-        password: "WrongPassword123!",
-        verificationCode: code,
-      })
+      await request(app)
+        .post("/auth/activate")
+        .send({
+          email: registration.email,
+          activationToken: "x".repeat(64),
+          verificationCode: code,
+        })
     ).status,
   ).toBe(400);
   expect(
     (
       await request(app).post("/auth/activate").send({
         email: "other@example.com",
-        password: registration.password,
+        activationToken,
         verificationCode: code,
       })
     ).status,
@@ -266,6 +278,9 @@ test("password recovery proves ownership and safely activates a pending account 
     passwordConfirm: "AnotherSecret123!",
   });
   expect(response.status).toBe(200);
+  expect(sendMail.mock.calls.at(-1)[0].subject).toBe(
+    "Zat House — تم تغيير كلمة المرور",
+  );
   const user = await User.findOne({ email: registration.email });
   expect(user.emailVerificationRequired).toBe(false);
   expect(user.emailVerifiedAt).toBeInstanceOf(Date);
@@ -314,8 +329,7 @@ test.each([
     const { sendEmail } = await import("../utils/sendEmail.js");
     await sendEmail({
       email: "recipient@example.test",
-      subject: "test",
-      message: "test message",
+      template: { type: "account_activated", locale: "en" },
     });
     expect(nodemailer.createTransport).toHaveBeenCalledWith(
       expect.objectContaining({ port, secure, requireTLS: true }),
@@ -325,3 +339,114 @@ test.each([
     );
   },
 );
+
+test("email language follows the request for registration and confirmation", async () => {
+  const localizedSignup = await request(app)
+    .post("/auth/signup")
+    .set("Accept-Language", "en-US")
+    .send(registration);
+  expect(sendMail.mock.calls.at(-1)[0].subject).toBe(
+    "Zat House — Verify your email",
+  );
+  expect(sendMail.mock.calls.at(-1)[0].html).toContain('lang="en"');
+  const response = await request(app)
+    .post("/auth/activate")
+    .set("Accept-Language", "en")
+    .send({
+      email: registration.email,
+      verificationCode: mailedCode(),
+      activationToken: localizedSignup.body.activationToken,
+    });
+  expect(response.status).toBe(200);
+  expect(sendMail.mock.calls.at(-1)[0].subject).toBe(
+    "Zat House — Your account is ready",
+  );
+});
+
+test("confirmation delivery failure does not fail an activated account", async () => {
+  await signup();
+  const code = mailedCode();
+  sendMail.mockRejectedValue(new Error("private SMTP diagnostic"));
+  const log = jest.spyOn(console, "error").mockImplementation(() => {});
+  expect((await activation(code)).status).toBe(200);
+  expect(
+    (await User.findOne({ email: registration.email }))
+      .emailVerificationRequired,
+  ).toBe(false);
+  expect(log.mock.calls.flat().join(" ")).not.toContain(
+    "private SMTP diagnostic",
+  );
+});
+
+test("activation accepts only the code and registration ticket, without a password", async () => {
+  const signupResponse = await signup();
+  expect(signupResponse.body.activationToken).toEqual(expect.any(String));
+  const response = await request(app).post("/auth/activate").send({
+    email: registration.email,
+    verificationCode: mailedCode(),
+    activationToken: signupResponse.body.activationToken,
+  });
+  expect(response.status).toBe(200);
+  expect(response.body.token).toEqual(expect.any(String));
+  expect(
+    (
+      await request(app)
+        .get("/private")
+        .auth(signupResponse.body.activationToken, { type: "bearer" })
+    ).status,
+  ).not.toBe(200);
+});
+
+test("activation tickets expire, are not API access tokens, and are bound to the original password", async () => {
+  await signup();
+  const code = mailedCode();
+  const ticket = activationToken;
+  expect(
+    (await request(app).get("/private").auth(ticket, { type: "bearer" }))
+      .status,
+  ).not.toBe(200);
+  const { exp: _exp, iat: _iat, ...claims } = jwt.decode(ticket);
+  activationToken = jwt.sign(claims, process.env.JWT_SECRET, { expiresIn: -1 });
+  expect((await activation(code)).status).toBe(400);
+  activationToken = ticket;
+  await User.updateOne(
+    { email: registration.email },
+    { password: "a-different-password-hash" },
+  );
+  expect((await activation(code)).status).toBe(400);
+});
+
+test("password changes during confirmation delivery revoke the activation access token", async () => {
+  await signup();
+  const code = mailedCode();
+  let release;
+  let started;
+  const delivery = new Promise((resolve) => {
+    release = resolve;
+  });
+  const sending = new Promise((resolve) => {
+    started = resolve;
+  });
+  sendMail.mockImplementationOnce(() => {
+    started();
+    return delivery;
+  });
+  const activating = activation(code).then((response) => response);
+  await sending;
+  const changedAt = Date.now() + 1000;
+  await User.updateOne(
+    { email: registration.email },
+    { passwordChangedAt: new Date(changedAt) },
+  );
+  jest.spyOn(Date, "now").mockReturnValue(changedAt + 1000);
+  release({});
+  const response = await activating;
+  expect(response.status).toBe(200);
+  expect(
+    (
+      await request(app)
+        .get("/private")
+        .auth(response.body.token, { type: "bearer" })
+    ).status,
+  ).toBe(401);
+});

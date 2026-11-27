@@ -104,7 +104,7 @@
     "requestFailed": "Something went wrong. Please try again.",
     "activation": {
       "title": "Activate your account",
-      "description": "Enter the code sent to {email} and your account password.",
+      "description": "Enter the code sent to {email}.",
       "code": "Activation code",
       "expires": "Your code is valid for 10 minutes. A new code replaces the previous one.",
       "submit": "Activate and sign in",
@@ -113,7 +113,7 @@
       "deliveryFailed": "Your account is pending. We could not send the code; please try resending it.",
       "required": "Verify your email before signing in.",
       "verified": "Your email is verified.",
-      "invalidDetails": "Check your activation code and account password. The code may have expired.",
+      "invalidDetails": "Check your activation code. If your activation session expired, sign in again to continue.",
       "tryLater": "Too many attempts. Please wait before trying again.",
       "resendRequested": "Activation email requested. If the account is pending, check your inbox."
     }

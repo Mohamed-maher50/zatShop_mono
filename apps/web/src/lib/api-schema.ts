@@ -13,7 +13,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Activate a pending account with its email code and password */
+        /** Activate a pending account with its email code and registration ticket */
         post: {
             parameters: {
                 query?: never;
@@ -27,19 +27,16 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Email verified; credentials may now be used to sign in */
+                /** @description Email verified and authenticated */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            /** @enum {string} */
-                            status: "Success";
-                        };
+                        "application/json": components["schemas"]["AuthResponse"];
                     };
                 };
-                /** @description Invalid password, code, expired proof, or unavailable account */
+                /** @description Invalid ticket, code, expired proof, or unavailable account */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3986,6 +3983,8 @@ export interface components {
         SignupPendingResponse: {
             /** @enum {string} */
             status: "Success";
+            /** @description Short-lived registration proof; not an access token */
+            activationToken: string;
             /** @enum {boolean} */
             verificationRequired: true;
             emailSent: boolean;
@@ -3995,14 +3994,14 @@ export interface components {
             status: "fail";
             /** @enum {string} */
             code: "EMAIL_NOT_VERIFIED";
+            activationToken: string;
             message: string;
         };
         AccountActivationRequest: {
             /** Format: email */
             email: string;
             verificationCode: string;
-            /** Format: password */
-            password: string;
+            activationToken: string;
         };
         AuthResponse: {
             data?: components["schemas"]["User"];
