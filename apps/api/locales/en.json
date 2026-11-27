@@ -149,5 +149,48 @@
         "lastName": { "required": "Address last name is required." }
       }
     }
+  },
+  "email": {
+    "eyebrow": "A note from Zathouse",
+    "codeLabel": "Your verification code",
+    "expiry": "Expires in {duration}",
+    "codeNotice": "Keep this code to yourself. Zathouse will never ask you to share it.",
+    "footer": "Zathouse",
+    "automated": "This is an automated message.",
+    "account_activation": {
+      "subject": "Verify your email",
+      "title": "A place to call yours.",
+      "body": "One small step before you settle in. Enter this code to activate your Zathouse account.",
+      "preheader": "Your Zathouse account is almost ready.",
+      "notice": "If you did not create an account, you can ignore this email."
+    },
+    "password_reset": {
+      "subject": "Reset your password",
+      "title": "A fresh start.",
+      "body": "Use the code below to choose a new password for your Zathouse account.",
+      "preheader": "Your password reset code is ready.",
+      "notice": "If you did not request this, your password has not changed. You can ignore this email."
+    },
+    "login_otp": {
+      "subject": "Your sign-in code",
+      "title": "Welcome back.",
+      "body": "Enter this one-time code to continue signing in to Zathouse.",
+      "preheader": "A one-time code for your Zathouse account.",
+      "notice": "If this was not you, do not share the code or approve the sign-in."
+    },
+    "account_activated": {
+      "subject": "Your account is ready",
+      "title": "Make yourself at home.",
+      "body": "Your email is verified and your Zathouse account is ready. It is good to have you here.",
+      "preheader": "Your Zathouse email has been verified.",
+      "notice": "No further action is needed."
+    },
+    "password_changed": {
+      "subject": "Your password was changed",
+      "title": "All updated.",
+      "body": "The password for your Zathouse account has been changed successfully.",
+      "preheader": "A security update for your Zathouse account.",
+      "notice": "If you did not make this change, reset your password immediately and contact the store."
+    }
   }
 }

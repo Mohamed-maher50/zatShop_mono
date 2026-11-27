@@ -14,6 +14,8 @@ import type { AuthenticatedUser } from "../types/express.js";
 import { generatePasswordResetCode } from "../utils/passwordResetCode.js";
 import { signAuthToken } from "../utils/authToken.js";
 import { issueAccountActivation } from "../utils/accountActivation.js";
+import { resolveLocale } from "@repo/i18n";
+import { sendConfirmationEmail } from "../utils/email/confirmation.js";
 
 const googleClient = new OAuth2Client(getGoogleClientId());
 
@@ -140,7 +142,10 @@ export const signup: RequestHandler = asyncHandler(async (req, res, _next) => {
     emailVerificationRequired: true,
   });
 
-  const emailSent = await issueAccountActivation(user.email);
+  const emailSent = await issueAccountActivation(
+    user.email,
+    resolveLocale(req.language),
+  );
   res
     .status(201)
     .json({ status: "Success", verificationRequired: true, emailSent });
@@ -182,13 +187,17 @@ export const activateAccount: RequestHandler = asyncHandler(
       { returnDocument: "after" },
     );
     if (!user) throw new ApiError("Invalid or expired activation details", 400);
+    await sendConfirmationEmail(user.email, {
+      type: "account_activated",
+      locale: resolveLocale(req.language),
+    });
     res.status(200).json({ status: "Success" });
   },
 );
 
 export const resendActivation: RequestHandler = asyncHandler(
   async (req, res) => {
-    await issueAccountActivation(req.body.email);
+    await issueAccountActivation(req.body.email, resolveLocale(req.language));
     res.status(200).json({
       status: "Success",
       message:
@@ -342,13 +351,15 @@ export const forgotPassword: RequestHandler = asyncHandler(
     await user.save();
 
     // Send reset code via email
-    const message = `Forgot your password? Submit this reset password code : ${resetCode}\n If you didn't forgot your password, please ignore this email!`;
-
     try {
       await sendEmail({
         email: user.email,
-        subject: "Your Password Reset Code (valid for 10 min)",
-        message,
+        template: {
+          type: "password_reset",
+          code: resetCode,
+          expiresInMinutes: 10,
+          locale: resolveLocale(req.language),
+        },
       });
 
       acknowledge();
@@ -435,6 +446,10 @@ export const resetPassword: RequestHandler = asyncHandler(
     // Generate new token after password reset
     const token = signAuthToken(user._id);
 
+    await sendConfirmationEmail(user.email, {
+      type: "password_changed",
+      locale: resolveLocale(req.language),
+    });
     res.status(200).json({ token });
   },
 );

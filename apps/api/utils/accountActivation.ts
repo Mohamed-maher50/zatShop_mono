@@ -1,10 +1,14 @@
 import crypto from "node:crypto";
+import type { Locale } from "@repo/i18n";
 
 import User from "../models/userModel.js";
 import { generatePasswordResetCode } from "./passwordResetCode.js";
 import { sendEmail } from "./sendEmail.js";
 
-export async function issueAccountActivation(email: string): Promise<boolean> {
+export async function issueAccountActivation(
+  email: string,
+  locale?: Locale,
+): Promise<boolean> {
   const code = generatePasswordResetCode();
   const hash = crypto.createHash("sha256").update(code).digest("hex");
   const user = await User.findOneAndUpdate(
@@ -21,8 +25,12 @@ export async function issueAccountActivation(email: string): Promise<boolean> {
   try {
     await sendEmail({
       email: user.email,
-      subject: "Activate your ZAT Shop account",
-      message: `Your account activation code is ${code}. It expires in 10 minutes. If you did not create an account, ignore this email.`,
+      template: {
+        type: "account_activation",
+        code,
+        expiresInMinutes: 10,
+        locale,
+      },
     });
     return true;
   } catch {

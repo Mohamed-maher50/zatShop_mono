@@ -43,6 +43,7 @@ export function useAccountActivationForm() {
     if (!email) return;
     try {
       const { error, response } = await apiClient.POST("/auth/activate", {
+        headers: { "Accept-Language": locale },
         body: {
           email,
           verificationCode: values.verificationCode,
@@ -92,7 +93,7 @@ export function useAccountActivationForm() {
     try {
       const { error, response } = await apiClient.POST(
         "/auth/resendActivation",
-        { body: { email } },
+        { body: { email }, headers: { "Accept-Language": locale } },
       );
       if (error || !response.ok) {
         toast.error(

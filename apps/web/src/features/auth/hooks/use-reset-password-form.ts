@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
@@ -20,6 +20,7 @@ const getServerResetCode = () => undefined;
 
 export function useResetPasswordForm() {
   const router = useRouter();
+  const locale = useLocale();
   const params = useSearchParams();
   const t = useTranslations("auth");
   const [resetCompleted, setResetCompleted] = useState(false);
@@ -54,6 +55,7 @@ export function useResetPasswordForm() {
     if (!validEmail || !resetCode) return;
     try {
       const { error, response } = await apiClient.PUT("/auth/resetPassword", {
+        headers: { "Accept-Language": locale },
         body: {
           email: validEmail,
           resetCode,
