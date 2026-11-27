@@ -56,7 +56,7 @@ test("removes the background and stores a WebP no larger than 150 KB", async () 
     });
   });
 
-  const result = await uploadProductImage(source, "product-cover", 1000);
+  const result = await uploadProductImage(source, "product-cover", 1000, true);
 
   expect(result).toEqual({
     id: "final-id",
@@ -94,7 +94,7 @@ test("deletes the temporary upload when background removal fails", async () => {
   });
 
   await expect(
-    uploadProductImage(source, "product-cover", 1000),
+    uploadProductImage(source, "product-cover", 1000, true),
   ).rejects.toThrow("ImageKit background removal failed");
   expect(
     calls
@@ -127,7 +127,32 @@ test("rejects an opaque background instead of storing it as WebP", async () => {
   });
 
   await expect(
-    uploadProductImage(opaque, "product-cover", 1000),
+    uploadProductImage(opaque, "product-cover", 1000, true),
   ).rejects.toThrow("ImageKit did not return a transparent background");
   expect(deleted).toHaveLength(1);
+});
+
+test("keeps gallery backgrounds and skips the AI transformation", async () => {
+  process.env.IMAGE_KIT_PRIVATE_KEY = "test-private-key";
+  process.env.IMAGE_KIT_ENDPOINT = "https://ik.imagekit.io/test";
+  const opaque = await sharp({
+    create: { width: 10, height: 10, channels: 3, background: "black" },
+  })
+    .png()
+    .toBuffer();
+  const urls = [];
+  let finalFile;
+  global.fetch = jest.fn(async (url, options) => {
+    if (String(url).startsWith("data:")) return originalFetch(url, options);
+    urls.push(String(url));
+    finalFile = Buffer.from(await options.body.get("file").arrayBuffer());
+    return Response.json({
+      fileId: "gallery-id",
+      url: "https://ik.imagekit.io/test/products/gallery.webp",
+    });
+  });
+
+  await uploadProductImage(opaque, "gallery", 500, false);
+  expect(urls).toHaveLength(1);
+  expect((await sharp(finalFile).metadata()).format).toBe("webp");
 });

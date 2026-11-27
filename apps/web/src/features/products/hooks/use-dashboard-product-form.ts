@@ -78,7 +78,6 @@ export function useDashboardProductForm(product?: Product) {
       images = [...images, ...(uploaded?.data?.images ?? [])];
     }
     if (!imageCover) throw new Error(t("coverRequired"));
-    if (images.length === 0) throw new Error(t("galleryRequired"));
     const body = {
       title: values.title,
       description: values.description,
@@ -112,10 +111,6 @@ export function useDashboardProductForm(product?: Product) {
   async function onSubmit(values: DashboardProductInput) {
     if (!product && !values.imageCover) {
       form.setError("imageCover", { message: t("coverRequired") });
-      return;
-    }
-    if (values.existingImages.length + values.images.length === 0) {
-      form.setError("images", { message: t("galleryRequired") });
       return;
     }
     const submission = submit(values);

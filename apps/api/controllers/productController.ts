@@ -66,10 +66,10 @@ export const saveUploadedProductImages: RequestHandler = asyncHandler(
     );
     const results = await Promise.allSettled([
       ...(coverFile && coverFilename
-        ? [uploadProductImage(coverFile.buffer, coverFilename, 1000)]
+        ? [uploadProductImage(coverFile.buffer, coverFilename, 1000, true)]
         : []),
       ...productImageFiles.map((file, index) =>
-        uploadProductImage(file.buffer, imageFilenames[index], 500),
+        uploadProductImage(file.buffer, imageFilenames[index], 500, false),
       ),
     ]);
     const uploaded = results.flatMap((result) =>

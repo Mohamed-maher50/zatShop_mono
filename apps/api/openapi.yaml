@@ -1672,8 +1672,7 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                [title, description, category, imageCover, images, price, stock]
+              required: [title, description, category, imageCover, price, stock]
               properties:
                 title:
                   type: string

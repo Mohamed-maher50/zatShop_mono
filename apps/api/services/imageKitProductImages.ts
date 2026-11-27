@@ -64,8 +64,13 @@ export const uploadProductImage = async (
   buffer: Buffer,
   filename: string,
   size: number,
+  removeBackground: boolean,
 ): Promise<ProductImage> => {
   const { client, endpoint } = credentials();
+  if (!removeBackground) {
+    const webp = await encodeWithinLimit(buffer, size);
+    return uploadFile(webp, `${filename}.webp`, client);
+  }
   const source = await sharp(buffer).png().toBuffer();
   const temporary = await uploadFile(source, `${filename}-source.png`, client);
   let webp: Buffer;

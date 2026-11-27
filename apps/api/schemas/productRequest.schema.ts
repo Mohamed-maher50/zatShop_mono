@@ -55,7 +55,7 @@ const imageCoverInputSchema = z.union(
 const imagesInputSchema = z.union(
   [
     productFilesSchema.shape.images.unwrap().transform((files) => ({ files })),
-    productImagesSchema.min(1, "أرسل صورة منتج واحدة على الأقل."),
+    productImagesSchema,
   ],
   { error: "أرسل من صورة إلى خمس صور للمنتج أو بيانات الصور." },
 );
@@ -64,7 +64,7 @@ export const createProductRequestSchema = z.preprocess(
   normalizeFormFields,
   productFormSchema.extend({
     imageCover: imageCoverInputSchema,
-    images: imagesInputSchema,
+    images: imagesInputSchema.optional(),
   }),
 );
 
