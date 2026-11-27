@@ -9,6 +9,11 @@ export { SignupForm } from "./components/public/SignupForm";
 export { AccountActivationForm } from "./components/public/account-activation-form";
 export { VerificationForm } from "./components/public/VerificationForm";
 export { resetCodeSession } from "./reset-code-session";
+export {
+  getPageAccessRedirect,
+  getSafeAuthCallback,
+  isPrivateRoute,
+} from "./routing";
 export { useCredentialsForm } from "./hooks/use-credentials-form";
 export { useForgotPasswordForm } from "./hooks/use-forgot-password-form";
 export { useResetPasswordForm } from "./hooks/use-reset-password-form";

@@ -16,10 +16,17 @@ import { AUTH_LINKS_ENUM } from "@/constants/Links";
 import { apiClient } from "@/lib";
 import { activationSession } from "../activation-session";
 
+import { getSafeAuthCallback } from "../routing";
+
 export function useCredentialsForm(destination: "shop" | "dashboard") {
   const router = useRouter();
   const locale = useLocale();
   const requestedReturn = useSearchParams().get("callbackUrl");
+  const returnPath = getSafeAuthCallback(requestedReturn);
+  const destinationPath =
+    destination === "dashboard" && !/^\/dashboard(?:[/?#]|$)/.test(returnPath)
+      ? "/dashboard"
+      : returnPath;
   const t = useTranslations("auth");
   const [googleAvailable, setGoogleAvailable] = useState(false);
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
@@ -48,12 +55,6 @@ export function useCredentialsForm(destination: "shop" | "dashboard") {
   }, [destination]);
 
   async function submit(values: LoginFormValues) {
-    const destinationPath =
-      destination === "dashboard"
-        ? "/dashboard"
-        : requestedReturn === "/checkout"
-          ? "/checkout"
-          : "/";
     try {
       const result = await signIn("credentials", {
         email: values.email,
@@ -98,8 +99,6 @@ export function useCredentialsForm(destination: "shop" | "dashboard") {
     if (!googleAvailable || isGoogleSubmitting) return;
     setIsGoogleSubmitting(true);
     try {
-      const destinationPath =
-        requestedReturn === "/checkout" ? "/checkout" : "/";
       await signIn("google", {
         callbackUrl: getPathname({ href: destinationPath, locale }),
       });
