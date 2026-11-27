@@ -11,10 +11,17 @@ import { getPathname, useRouter } from "@/lib/navigation";
 import type { LoginFormValues } from "@repo/zod";
 import { loginSchema } from "@repo/zod";
 
+import { getSafeAuthCallback } from "../routing";
+
 export function useCredentialsForm(destination: "shop" | "dashboard") {
   const router = useRouter();
   const locale = useLocale();
   const requestedReturn = useSearchParams().get("callbackUrl");
+  const returnPath = getSafeAuthCallback(requestedReturn);
+  const destinationPath =
+    destination === "dashboard" && !/^\/dashboard(?:[/?#]|$)/.test(returnPath)
+      ? "/dashboard"
+      : returnPath;
   const t = useTranslations("auth");
   // const [googleAvailable] = useState(false);
   const form = useForm<LoginFormValues>({
@@ -29,12 +36,6 @@ export function useCredentialsForm(destination: "shop" | "dashboard") {
   // }, []);
 
   async function submit(values: LoginFormValues) {
-    const destinationPath =
-      destination === "dashboard"
-        ? "/dashboard"
-        : requestedReturn === "/checkout"
-          ? "/checkout"
-          : "/";
     try {
       const result = await signIn("credentials", {
         email: values.email,
@@ -56,8 +57,6 @@ export function useCredentialsForm(destination: "shop" | "dashboard") {
 
   async function signInWithGoogle() {
     try {
-      const destinationPath =
-        requestedReturn === "/checkout" ? "/checkout" : "/";
       await signIn("google", {
         callbackUrl: getPathname({ href: destinationPath, locale }),
       });
