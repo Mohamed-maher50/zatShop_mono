@@ -102,3 +102,32 @@ test("deletes the temporary upload when background removal fails", async () => {
       .map(({ method }) => method),
   ).toEqual(["POST", "GET", "DELETE"]);
 });
+
+test("rejects an opaque background instead of storing it as WebP", async () => {
+  process.env.IMAGE_KIT_PRIVATE_KEY = "test-private-key";
+  process.env.IMAGE_KIT_ENDPOINT = "https://ik.imagekit.io/test";
+  const opaque = await sharp({
+    create: { width: 10, height: 10, channels: 3, background: "black" },
+  })
+    .png()
+    .toBuffer();
+  const deleted = [];
+  global.fetch = jest.fn(async (url, options) => {
+    if (String(url).startsWith("data:")) return originalFetch(url, options);
+    if (String(url).includes("tr=e-bgremove"))
+      return new Response(opaque, { headers: { "content-type": "image/png" } });
+    if (options?.method === "DELETE") {
+      deleted.push(String(url));
+      return new Response(null, { status: 204 });
+    }
+    return Response.json({
+      fileId: "source-id",
+      url: "https://ik.imagekit.io/test/products/source.png",
+    });
+  });
+
+  await expect(
+    uploadProductImage(opaque, "product-cover", 1000),
+  ).rejects.toThrow("ImageKit did not return a transparent background");
+  expect(deleted).toHaveLength(1);
+});

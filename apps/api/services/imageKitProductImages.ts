@@ -78,7 +78,7 @@ export const uploadProductImage = async (
     ) {
       throw new ApiError("Unexpected ImageKit image URL", 502);
     }
-    sourceUrl.searchParams.set("tr", "e-bgremove");
+    sourceUrl.searchParams.set("tr", "e-bgremove:f-png");
     const removed = await fetch(sourceUrl);
     if (
       !removed.ok ||
@@ -86,10 +86,18 @@ export const uploadProductImage = async (
     ) {
       throw new ApiError("ImageKit background removal failed", 502);
     }
-    webp = await encodeWithinLimit(
-      Buffer.from(await removed.arrayBuffer()),
-      size,
-    );
+    const cutout = Buffer.from(await removed.arrayBuffer());
+    const alpha = await sharp(cutout)
+      .ensureAlpha()
+      .extractChannel("alpha")
+      .stats();
+    if (alpha.channels[0].min === 255) {
+      throw new ApiError(
+        "ImageKit did not return a transparent background",
+        502,
+      );
+    }
+    webp = await encodeWithinLimit(cutout, size);
   } finally {
     await client.files.delete(temporary.id);
   }
