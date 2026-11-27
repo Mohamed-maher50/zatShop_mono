@@ -1,10 +1,9 @@
+import ImageKit, { toFile } from "@imagekit/nodejs";
 import sharp from "sharp";
 
 import { ApiError } from "../utils/apiError.js";
 
 const MAX_PRODUCT_IMAGE_BYTES = 150 * 1024;
-const IMAGEKIT_UPLOAD_URL = "https://upload.imagekit.io/api/v1/files/upload";
-const IMAGEKIT_FILES_URL = "https://api.imagekit.io/v1/files";
 
 export interface ProductImage {
   id: string;
@@ -18,48 +17,23 @@ const credentials = () => {
     throw new ApiError("ImageKit configuration is missing", 500);
   }
   return {
-    authorization: `Basic ${Buffer.from(`${privateKey}:`).toString("base64")}`,
+    client: new ImageKit({ privateKey }),
     endpoint,
   };
-};
-
-const deleteFile = async (fileId: string, authorization: string) => {
-  const response = await fetch(
-    `${IMAGEKIT_FILES_URL}/${encodeURIComponent(fileId)}`,
-    {
-      method: "DELETE",
-      headers: { Authorization: authorization },
-    },
-  );
-  if (!response.ok)
-    throw new ApiError("Could not clean up ImageKit upload", 502);
 };
 
 const uploadFile = async (
   buffer: Buffer,
   filename: string,
-  authorization: string,
+  client: ImageKit,
 ): Promise<ProductImage> => {
-  const form = new FormData();
-  form.append("file", new Blob([new Uint8Array(buffer)]), filename);
-  form.append("fileName", filename);
-  form.append("folder", "/products");
-  form.append("useUniqueFileName", "false");
-  const response = await fetch(IMAGEKIT_UPLOAD_URL, {
-    method: "POST",
-    headers: { Authorization: authorization },
-    body: form,
+  const result = await client.files.upload({
+    file: await toFile(buffer, filename),
+    fileName: filename,
+    folder: "/products",
+    useUniqueFileName: false,
   });
-  if (!response.ok) throw new ApiError("ImageKit upload failed", 502);
-  const result: unknown = await response.json();
-  if (
-    !result ||
-    typeof result !== "object" ||
-    !("fileId" in result) ||
-    !("url" in result) ||
-    typeof result.fileId !== "string" ||
-    typeof result.url !== "string"
-  ) {
+  if (!result.fileId || !result.url) {
     throw new ApiError("Invalid ImageKit upload response", 502);
   }
   return { id: result.fileId, url: result.url };
@@ -91,13 +65,9 @@ export const uploadProductImage = async (
   filename: string,
   size: number,
 ): Promise<ProductImage> => {
-  const { authorization, endpoint } = credentials();
+  const { client, endpoint } = credentials();
   const source = await sharp(buffer).png().toBuffer();
-  const temporary = await uploadFile(
-    source,
-    `${filename}-source.png`,
-    authorization,
-  );
+  const temporary = await uploadFile(source, `${filename}-source.png`, client);
   let webp: Buffer;
   try {
     const sourceUrl = new URL(temporary.url);
@@ -121,14 +91,14 @@ export const uploadProductImage = async (
       size,
     );
   } finally {
-    await deleteFile(temporary.id, authorization);
+    await client.files.delete(temporary.id);
   }
-  return uploadFile(webp, `${filename}.webp`, authorization);
+  return uploadFile(webp, `${filename}.webp`, client);
 };
 
 export const deleteProductImages = async (
   images: readonly ProductImage[],
 ): Promise<void> => {
-  const { authorization } = credentials();
-  await Promise.all(images.map((image) => deleteFile(image.id, authorization)));
+  const { client } = credentials();
+  await Promise.all(images.map((image) => client.files.delete(image.id)));
 };

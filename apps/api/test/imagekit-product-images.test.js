@@ -34,6 +34,7 @@ test("removes the background and stores a WebP no larger than 150 KB", async () 
   let finalFile;
   const calls = [];
   global.fetch = jest.fn(async (url, options) => {
+    if (String(url).startsWith("data:")) return originalFetch(url, options);
     calls.push({ url: String(url), method: options?.method });
     if (String(url).includes("tr=e-bgremove"))
       return new Response(removed, {
@@ -61,12 +62,11 @@ test("removes the background and stores a WebP no larger than 150 KB", async () 
     id: "final-id",
     url: "https://ik.imagekit.io/test/products/final.webp",
   });
-  expect(calls.map(({ method }) => method)).toEqual([
-    "POST",
-    undefined,
-    "DELETE",
-    "POST",
-  ]);
+  expect(
+    calls
+      .filter(({ url }) => !url.startsWith("data:"))
+      .map(({ method }) => method),
+  ).toEqual(["POST", undefined, "DELETE", "POST"]);
   expect(finalFile.length).toBeLessThanOrEqual(150 * 1024);
   expect((await sharp(finalFile).metadata()).format).toBe("webp");
 });
@@ -79,9 +79,10 @@ test("deletes the temporary upload when background removal fails", async () => {
   })
     .png()
     .toBuffer();
-  const methods = [];
+  const calls = [];
   global.fetch = jest.fn(async (url, options) => {
-    methods.push(options?.method ?? "GET");
+    if (String(url).startsWith("data:")) return originalFetch(url, options);
+    calls.push({ url: String(url), method: options?.method ?? "GET" });
     if (String(url).includes("tr=e-bgremove"))
       return new Response("failed", { status: 403 });
     if (options?.method === "DELETE")
@@ -95,5 +96,9 @@ test("deletes the temporary upload when background removal fails", async () => {
   await expect(
     uploadProductImage(source, "product-cover", 1000),
   ).rejects.toThrow("ImageKit background removal failed");
-  expect(methods).toEqual(["POST", "GET", "DELETE"]);
+  expect(
+    calls
+      .filter(({ url }) => !url.startsWith("data:"))
+      .map(({ method }) => method),
+  ).toEqual(["POST", "GET", "DELETE"]);
 });

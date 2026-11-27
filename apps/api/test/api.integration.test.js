@@ -513,6 +513,7 @@ describe("catalog, pagination, and multipart upload", () => {
     process.env.IMAGE_KIT_ENDPOINT = "https://ik.imagekit.io/test";
     let uploaded = 0;
     global.fetch = jest.fn(async (url, options) => {
+      if (String(url).startsWith("data:")) return originalFetch(url, options);
       if (String(url).includes("tr=e-bgremove"))
         return new Response(transparent, {
           headers: { "content-type": "image/png" },
