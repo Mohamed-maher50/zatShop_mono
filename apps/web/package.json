@@ -9,7 +9,7 @@
     "generate:api": "openapi-typescript ../api/openapi.yaml -o src/lib/api-schema.ts",
     "lint": "eslint .",
     "start": "next start",
-    "test": "node --test tests/address-location-label.test.mjs tests/cart-state.test.mjs tests/account-cart.test.mjs tests/optimistic-shopping.test.mjs tests/checkout-new-order.test.mjs tests/home-lazy-sections.test.mjs tests/location-client-boundary.test.mjs tests/location-unpaginated-tables.test.mjs tests/page-protection.test.mjs tests/shopping-image-schema.test.mjs tests/seo.test.mjs",
+    "test": "node --test tests/address-location-label.test.mjs tests/cart-state.test.mjs tests/account-cart.test.mjs tests/optimistic-shopping.test.mjs tests/checkout-new-order.test.mjs tests/home-lazy-sections.test.mjs tests/profile-tabs.test.mjs tests/location-client-boundary.test.mjs tests/location-unpaginated-tables.test.mjs tests/page-protection.test.mjs tests/shopping-image-schema.test.mjs tests/seo.test.mjs",
     "test:ui": "node --test tests/ui-direction.test.mjs"
   },
   "dependencies": {

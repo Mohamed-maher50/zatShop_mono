@@ -104,6 +104,10 @@ public `index.ts` across feature boundaries.
 
 ## Other feature components and views
 
+`ProfileDetailsSection` (`src/features/account/components/profile-details-section.tsx`, exported through `@/features/account`) owns the personal-details form and its submission hook; loaded only when the details tab is active. No props.
+
+`ProfileView` takes `cities` and `governments`; tab selection is controlled by the `tab` URL parameter through nuqs with shallow push history. Details, addresses, orders and password modules load on activation. Unknown/missing tab values fall back to details; browser Back/Forward and refresh restore selection. The old `initialTab` prop is removed.
+
 | Component                    | Source                                                                | Purpose and key props                                                                                                                                                                                                                                                     | Import                  |
 | ---------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
 | `LazyHomeSection`            | `src/features/storefront/components/lazy-home-section.tsx`            | Loads product cards and their requests, or the values section, once within 400px of the viewport. `kind="collection"` takes `query`, `title`, `variant`; `kind="values"` takes no data. Manual loading supports keyboard users and browsers without IntersectionObserver. | `@/features/storefront` |

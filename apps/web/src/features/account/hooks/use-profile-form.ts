@@ -26,7 +26,9 @@ function getProfileValues(user?: User): ProfileInput {
 export function useProfileForm() {
   const t = useTranslations("account.profile");
   const queryClient = useQueryClient();
-  const profileQuery = apiQuery.useQuery("get", "/users/getMe");
+  const profileQuery = apiQuery.useQuery("get", "/users/getMe", undefined, {
+    staleTime: 60_000,
+  });
   const updateProfile = apiQuery.useMutation("put", "/users/updateMe");
   const profile = profileQuery.data?.data;
   const form = useForm<ProfileInput>({

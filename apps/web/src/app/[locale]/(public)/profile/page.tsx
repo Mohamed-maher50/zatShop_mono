@@ -9,23 +9,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function ProfilePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ tab?: string | string[] }>;
-}) {
+export default async function ProfilePage() {
   await requirePageAccess("/profile");
-  const { tab } = await searchParams;
-  const initialTab = tab === "address" || tab === "orders" ? tab : "details";
   const [cities, governments] = await Promise.all([
     getCityOptions(),
     getGovernmentOptions(),
   ]);
-  return (
-    <ProfileView
-      cities={cities}
-      governments={governments}
-      initialTab={initialTab}
-    />
-  );
+  return <ProfileView cities={cities} governments={governments} />;
 }

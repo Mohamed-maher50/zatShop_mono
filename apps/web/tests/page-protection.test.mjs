@@ -344,5 +344,6 @@ test("private customer pages authorize before loading data or rendering", async 
   const rendered = await profile(props);
   await favorites();
   assert.equal(state.loads, 4);
-  assert.equal(rendered.props.initialTab, "orders");
+  assert.deepEqual(rendered.props.cities, []);
+  assert.deepEqual(rendered.props.governments, []);
 });
