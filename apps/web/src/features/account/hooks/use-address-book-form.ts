@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -21,6 +22,7 @@ import type {
 } from "../schemas/account.schema";
 
 const addressQueryKey = ["get", "/addresses"] as const;
+type AddressChange = { kind: "default" | "remove"; addressId: string };
 
 function getAddressBookEntry(address?: AccountAddress): AddressBookEntry {
   return {
@@ -44,6 +46,13 @@ export function useAddressBookForm(
   const [open, setOpen] = useState(false);
   const [editor, setEditor] = useState<HTMLDivElement | null>(null);
   const addressQuery = apiQuery.useQuery("get", "/addresses");
+  const { data: session } = useSession();
+  const userId = session?.user.id;
+  const busy = useRef(false);
+  const [pendingChange, setPendingChange] = useState<{
+    userId: string | undefined;
+    change: AddressChange;
+  } | null>(null);
   const cityNames = useMemo(
     () => new Map(cities.map((city) => [city._id, city.name])),
     [cities],
@@ -64,7 +73,19 @@ export function useAddressBookForm(
   const parsedAddresses = accountAddressListSchema.safeParse(
     addressQuery.data?.data ?? [],
   );
-  const addresses = parsedAddresses.success ? parsedAddresses.data : [];
+  const confirmedAddresses = parsedAddresses.success
+    ? parsedAddresses.data
+    : [];
+  const change =
+    pendingChange?.userId === userId ? pendingChange?.change : undefined;
+  const addresses = !change
+    ? confirmedAddresses
+    : change.kind === "remove"
+      ? confirmedAddresses.filter((address) => address.id !== change.addressId)
+      : confirmedAddresses.map((address) => ({
+          ...address,
+          isDefault: address.id === change.addressId,
+        }));
   const editing = addresses.find((item) => item.id === editingId);
   const form = useForm<AddressBookEntry>({
     resolver: zodResolver(addressBookEntrySchema),
@@ -120,12 +141,13 @@ export function useAddressBookForm(
   }
 
   async function makeDefault(addressId: string) {
-    const submission = updateAddress
-      .mutateAsync({
+    if (busy.current) return;
+    const submission = optimisticChange({ kind: "default", addressId }, () =>
+      updateAddress.mutateAsync({
         body: { isDefault: true },
         params: { path: { addressId } },
-      })
-      .then(refreshAddresses);
+      }),
+    );
     toast.promise(submission, {
       loading: t("updatingDefault"),
       success: t("defaultSuccess"),
@@ -135,15 +157,34 @@ export function useAddressBookForm(
   }
 
   async function remove(addressId: string) {
-    const submission = deleteAddress
-      .mutateAsync({ params: { path: { addressId } } })
-      .then(refreshAddresses);
+    if (busy.current) return;
+    const submission = optimisticChange({ kind: "remove", addressId }, () =>
+      deleteAddress.mutateAsync({ params: { path: { addressId } } }),
+    );
     toast.promise(submission, {
       loading: t("deleting"),
       success: t("deleteSuccess"),
       error: t("deleteError"),
     });
     await submission.catch(() => undefined);
+  }
+
+  async function optimisticChange(
+    change: AddressChange,
+    action: () => Promise<unknown>,
+  ) {
+    busy.current = true;
+    setPendingChange({ userId, change });
+    try {
+      await action();
+    } finally {
+      try {
+        await refreshAddresses();
+      } finally {
+        busy.current = false;
+        setPendingChange(null);
+      }
+    }
   }
 
   function startCreating() {
@@ -189,6 +230,7 @@ export function useAddressBookForm(
     onSubmit: form.handleSubmit(save),
     open,
     pending:
+      Boolean(change) ||
       createAddress.isPending ||
       updateAddress.isPending ||
       deleteAddress.isPending,

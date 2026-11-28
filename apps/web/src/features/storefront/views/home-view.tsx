@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { CategoryStrip } from "../components/category-strip";
 import { CategoryStripSkeleton } from "../components/category-strip-skeleton";
 import { HomeHero } from "../components/home-hero";
-import { StorefrontValues } from "../components/storefront-values";
+import { LazyHomeSection } from "../components/lazy-home-section";
 import { CollectionSection } from "../server";
 
 async function LoadedCategoryStrip() {
@@ -95,7 +95,7 @@ export async function HomeView() {
           query={{ categorySlug: "toys", limit: 8 }}
         />
 
-        <StorefrontValues />
+        <LazyHomeSection kind="values" />
       </ContentContainer>
     </main>
   );

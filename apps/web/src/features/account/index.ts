@@ -36,6 +36,7 @@ export type {
   ShippingAddress,
 } from "./schemas/account.schema";
 export { ProfileView } from "./views/profile-view";
+export { ProfileDetailsSection } from "./components/profile-details-section";
 export {
   getAddressBook,
   saveBookAddress,

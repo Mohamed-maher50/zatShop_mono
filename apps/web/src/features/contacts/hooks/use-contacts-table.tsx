@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import type { DataTableColumn } from "@/components";
 import { Badge } from "@/components/ui";
@@ -29,32 +29,62 @@ export function useContactsTable({
   labels: ContactsTableLabels;
   query: DashboardTableQuery;
 }) {
-  const contactsQuery = apiQuery.useQuery(
-    "get",
-    "/contacts",
-    {
-      params: {
-        query: {
-          keyword: query.keyword,
-          limit: query.limit,
-          page: query.page,
-          sort: query.sort,
-          status:
-            query.status === "open" || query.status === "closed"
-              ? query.status
-              : undefined,
-          subject:
-            query.subject === "product" ||
-            query.subject === "order" ||
-            query.subject === "feedback" ||
-            query.subject === "partnership" ||
-            query.subject === "other"
-              ? query.subject
-              : undefined,
-        },
+  const [pendingStatuses, setPendingStatuses] = useState<
+    Record<string, ApiContact["status"]>
+  >({});
+  const onStatusChange = useCallback(
+    (id: string, status: ApiContact["status"] | null) => {
+      setPendingStatuses((current) => {
+        const next = { ...current };
+        if (status === null) delete next[id];
+        else next[id] = status;
+        return next;
+      });
+    },
+    [],
+  );
+  const statuses = useMemo(
+    () => ({ open: labels.statuses.open, closed: labels.statuses.closed }),
+    [labels.statuses.open, labels.statuses.closed],
+  );
+  const subjects = useMemo(
+    () => ({
+      product: labels.subjects.product,
+      order: labels.subjects.order,
+      feedback: labels.subjects.feedback,
+      partnership: labels.subjects.partnership,
+      other: labels.subjects.other,
+    }),
+    [
+      labels.subjects.product,
+      labels.subjects.order,
+      labels.subjects.feedback,
+      labels.subjects.partnership,
+      labels.subjects.other,
+    ],
+  );
+  const contactsQuery = apiQuery.useQuery("get", "/contacts", {
+    params: {
+      query: {
+        keyword: query.keyword,
+        limit: query.limit,
+        page: query.page,
+        sort: query.sort,
+        status:
+          query.status === "open" || query.status === "closed"
+            ? query.status
+            : undefined,
+        subject:
+          query.subject === "product" ||
+          query.subject === "order" ||
+          query.subject === "feedback" ||
+          query.subject === "partnership" ||
+          query.subject === "other"
+            ? query.subject
+            : undefined,
       },
     },
-  );
+  });
   const columns = useMemo<DataTableColumn<ApiContact>[]>(
     () => [
       { accessorKey: "name", enableSorting: true, header: labels.name },
@@ -63,7 +93,7 @@ export function useContactsTable({
         accessorKey: "subject",
         enableSorting: true,
         header: labels.subject,
-        cell: ({ row }) => labels.subjects[row.original.subject],
+        cell: ({ row }) => subjects[row.original.subject],
       },
       {
         accessorKey: "status",
@@ -73,7 +103,7 @@ export function useContactsTable({
           <Badge
             variant={row.original.status === "open" ? "default" : "secondary"}
           >
-            {labels.statuses[row.original.status]}
+            {statuses[row.original.status]}
           </Badge>
         ),
       },
@@ -88,23 +118,24 @@ export function useContactsTable({
       {
         id: "actions",
         header: labels.actions,
-        cell: ({ row }) => <DashboardContactActions contact={row.original} />,
+        cell: ({ row }) => (
+          <DashboardContactActions
+            contact={row.original}
+            onStatusChange={onStatusChange}
+          />
+        ),
       },
     ],
     [
       labels.actions,
+      onStatusChange,
       labels.email,
       labels.message,
       labels.name,
       labels.status,
-      labels.statuses.closed,
-      labels.statuses.open,
+      statuses,
       labels.subject,
-      labels.subjects.feedback,
-      labels.subjects.order,
-      labels.subjects.other,
-      labels.subjects.partnership,
-      labels.subjects.product,
+      subjects,
     ],
   );
   return {
@@ -114,6 +145,10 @@ export function useContactsTable({
     loading: contactsQuery.isPending,
     pageCount: contactsQuery.data?.paginationResult?.numberOfPages ?? 0,
     rowCount: contactsQuery.data?.results ?? 0,
-    rows: contactsQuery.data?.data ?? emptyContacts,
+    rows: (contactsQuery.data?.data ?? emptyContacts).map((contact) =>
+      contact._id && pendingStatuses[contact._id]
+        ? { ...contact, status: pendingStatuses[contact._id] }
+        : contact,
+    ),
   };
 }

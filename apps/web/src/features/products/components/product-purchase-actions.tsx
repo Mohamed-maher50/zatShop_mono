@@ -26,14 +26,19 @@ export function ProductPurchaseActions({
 }: ProductPurchaseActionsProps) {
   const t = useTranslations("productDetails");
   const cart = useCart();
-  const { isAuthenticated, isLoading, isMutating, products, toggleProduct } =
-    useWishlist();
+  const {
+    isAuthenticated,
+    isLoading,
+    isMutating,
+    isFavorite: hasFavorite,
+    toggleProduct,
+  } = useWishlist();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const inCart = cart.items.find((item) => item.id === id)?.quantity ?? 0;
   const maxQuantity = Math.min(Math.max(0, Math.min(stock, 99) - inCart), 10);
   const selectedQuantity = Math.min(quantity, maxQuantity);
-  const isFavorite = products.some((product) => product._id === id);
+  const isFavorite = hasFavorite(id);
 
   async function addToCart() {
     if (selectedQuantity === 0) return;

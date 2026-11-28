@@ -1,11 +1,21 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useMutationState,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { apiClient, apiQuery } from "@/lib";
+import { apiClient } from "@/lib";
+
+interface WishlistChange {
+  productId: string;
+  saved: boolean;
+}
 
 export function useWishlist({ enabled = true }: { enabled?: boolean } = {}) {
   const t = useTranslations("favoritesPage");
@@ -24,35 +34,54 @@ export function useWishlist({ enabled = true }: { enabled?: boolean } = {}) {
     enabled: Boolean(userId) && enabled,
     placeholderData: undefined,
   });
-  const addToWishlist = apiQuery.useMutation("post", "/wishlist", {
-    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
-    onError: () => toast.error(t("updateError")),
-  });
-  const removeFromWishlist = apiQuery.useMutation(
-    "delete",
-    "/wishlist/{productId}",
-    {
-      onSuccess: () => queryClient.invalidateQueries({ queryKey }),
-      onError: () => toast.error(t("updateError")),
+  const mutationKey = ["wishlist-change", userId] as const;
+  const change = useMutation({
+    mutationKey,
+    mutationFn: async ({ productId, saved }: WishlistChange) => {
+      const result = saved
+        ? await apiClient.POST("/wishlist", { body: { productId } })
+        : await apiClient.DELETE("/wishlist/{productId}", {
+            params: { path: { productId } },
+          });
+      if (result.error || !result.response.ok)
+        throw new Error("Wishlist update failed.");
     },
+    onError: () => toast.error(t("updateError")),
+    onSettled: () => queryClient.invalidateQueries({ queryKey, exact: true }),
+  });
+  const pending = useMutationState({
+    filters: { mutationKey, exact: true, status: "pending" },
+    // This key is owned exclusively by the typed mutation above.
+    select: (mutation) => mutation.state.variables as WishlistChange,
+  });
+  const savedIds = new Set(
+    (wishlistQuery.data?.data ?? []).map((product) => product._id),
   );
-  const products = wishlistQuery.data?.data ?? [];
+  for (const item of pending) {
+    if (item.saved) savedIds.add(item.productId);
+    else savedIds.delete(item.productId);
+  }
+  const products = (wishlistQuery.data?.data ?? []).filter((product) =>
+    savedIds.has(product._id),
+  );
 
   function toggleProduct(productId: string) {
-    if (!userId || addToWishlist.isPending || removeFromWishlist.isPending)
+    if (
+      !userId ||
+      !wishlistQuery.isSuccess ||
+      queryClient.isMutating({ mutationKey, exact: true })
+    )
       return;
-    if (products.some((product) => product._id === productId)) {
-      removeFromWishlist.mutate({ params: { path: { productId } } });
-    } else {
-      addToWishlist.mutate({ body: { productId } });
-    }
+    change.mutate({ productId, saved: !savedIds.has(productId) });
   }
 
   return {
     isAuthenticated: status === "authenticated",
     isLoading:
       status === "loading" || (Boolean(userId) && wishlistQuery.isPending),
-    isMutating: addToWishlist.isPending || removeFromWishlist.isPending,
+    isMutating: pending.length > 0,
+    isFavorite: (productId: string) => savedIds.has(productId),
+    count: savedIds.size,
     products,
     query: wishlistQuery,
     toggleProduct,

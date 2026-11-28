@@ -1,6 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { lazy, Suspense } from "react";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
+import { apiQuery } from "@/lib";
 import {
   ArrowUpRight,
   Heart,
@@ -21,29 +24,55 @@ import {
   SectionTitle,
 } from "@/components";
 import { Button } from "@/components/ui/button";
-import { Form } from "@/components/ui/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useWishlist } from "@/features/wishlist";
-import { ProfileFields } from "../components/account-fields";
-import { AddressBook } from "../components/address-book";
-import { UserOrders } from "../components/user-orders";
 import { ProfileSummaryCard } from "../components/profile-summary-card";
-import { ChangePasswordForm } from "../components/change-password-form";
-import { useProfileForm } from "../hooks/use-profile-form";
 import type { CityOption } from "@/features/cities";
 import type { GovernmentOption } from "@/features/governments";
+
+const profileTabs = ["details", "address", "orders", "password"] as const;
+const Details = lazy(() =>
+  import("../components/profile-details-section").then((module) => ({
+    default: module.ProfileDetailsSection,
+  })),
+);
+const AddressBook = lazy(() =>
+  import("../components/address-book").then((module) => ({
+    default: module.AddressBook,
+  })),
+);
+const UserOrders = lazy(() =>
+  import("../components/user-orders").then((module) => ({
+    default: module.UserOrders,
+  })),
+);
+const ChangePasswordForm = lazy(() =>
+  import("../components/change-password-form").then((module) => ({
+    default: module.ChangePasswordForm,
+  })),
+);
 
 export function ProfileView({
   cities,
   governments,
-  initialTab = "details",
 }: {
   cities: CityOption[];
   governments: GovernmentOption[];
-  initialTab?: "details" | "address" | "orders" | "password";
 }) {
   const t = useTranslations("account.profile");
-  const { form, onSubmit, profile, profileQuery, saving } = useProfileForm();
+  const [activeTab, setActiveTab] = useQueryState(
+    "tab",
+    parseAsStringLiteral(profileTabs).withDefault("details").withOptions({
+      history: "push",
+      shallow: true,
+      scroll: false,
+      clearOnDefault: false,
+    }),
+  );
+  const profileQuery = apiQuery.useQuery("get", "/users/getMe", undefined, {
+    staleTime: 60_000,
+  });
+  const profile = profileQuery.data?.data;
   const { products: favorites } = useWishlist();
   const initials = profile?.name
     .split(/\s+/)
@@ -122,8 +151,11 @@ export function ProfileView({
             </Button>
           </aside>
           <Tabs
-            key={initialTab}
-            defaultValue={initialTab}
+            value={activeTab}
+            onValueChange={(value) => {
+              const tab = profileTabs.find((item) => item === value);
+              if (tab) void setActiveTab(tab);
+            }}
             className="min-w-0 gap-7"
           >
             <TabsList className="grid h-auto w-full grid-cols-4 rounded-none border-b bg-transparent p-0">
@@ -160,32 +192,37 @@ export function ProfileView({
               </TabsTrigger>
             </TabsList>
             <TabsContent value="details">
-              <div className="border p-6 sm:p-8">
-                <SectionTitle variant="compact">
-                  {t("detailsTitle")}
-                </SectionTitle>
-                <Paragraph size="small" muted className="mb-7 mt-3">
-                  {t("detailsDescription")}
-                </Paragraph>
-                <Form {...form}>
-                  <form onSubmit={onSubmit} noValidate>
-                    <ProfileFields form={form} />
-                    <Button
-                      type="submit"
-                      disabled={saving}
-                      className="mt-7 h-11 rounded-none px-6 text-xs"
-                    >
-                      {saving ? t("saving") : t("saveDetails")}
-                    </Button>
-                  </form>
-                </Form>
-              </div>
+              <Suspense
+                fallback={
+                  <p role="status" className="py-8">
+                    {t("loading")}
+                  </p>
+                }
+              >
+                <Details />
+              </Suspense>
             </TabsContent>
             <TabsContent value="address">
-              <AddressBook cities={cities} governments={governments} />
+              <Suspense
+                fallback={
+                  <p role="status" className="py-8">
+                    {t("loading")}
+                  </p>
+                }
+              >
+                <AddressBook cities={cities} governments={governments} />
+              </Suspense>
             </TabsContent>
             <TabsContent value="orders">
-              <UserOrders key={profile._id} userId={profile._id ?? ""} />
+              <Suspense
+                fallback={
+                  <p role="status" className="py-8">
+                    {t("loading")}
+                  </p>
+                }
+              >
+                <UserOrders key={profile._id} userId={profile._id ?? ""} />
+              </Suspense>
             </TabsContent>
             <TabsContent value="password">
               <div className="border p-6 sm:p-8">
@@ -195,7 +232,15 @@ export function ProfileView({
                 <Paragraph size="small" muted className="mb-7 mt-3">
                   {t("passwordDescription")}
                 </Paragraph>
-                <ChangePasswordForm email={profile.email} />
+                <Suspense
+                  fallback={
+                    <p role="status" className="py-8">
+                      {t("loading")}
+                    </p>
+                  }
+                >
+                  <ChangePasswordForm email={profile.email} />
+                </Suspense>
               </div>
             </TabsContent>
           </Tabs>

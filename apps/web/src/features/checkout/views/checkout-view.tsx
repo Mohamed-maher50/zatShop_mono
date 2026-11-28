@@ -85,7 +85,6 @@ function GuestCheckoutGate() {
                 key={item.id}
                 item={item}
                 onChangeQuantity={cart.changeQuantity}
-                disabled={cart.isSaving}
                 variant="summary"
               />
             ))}

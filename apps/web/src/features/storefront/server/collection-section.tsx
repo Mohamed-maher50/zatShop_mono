@@ -6,8 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { Paragraph, SectionTitle } from "@/components";
 import { Button } from "@/components/ui/button";
 import type { ProductsQuery } from "@/features/products/server";
-import { getProducts } from "@/features/products/server";
-import { CollectionProducts } from "../components/collection-products";
+import { LazyHomeSection } from "../components/lazy-home-section";
 
 interface CollectionSectionProps {
   id: string;
@@ -25,13 +24,6 @@ export async function CollectionSection({
   variant = "grid",
 }: CollectionSectionProps) {
   const t = await getTranslations("homePage.collection");
-  let firstPage: Awaited<ReturnType<typeof getProducts>> | undefined;
-
-  try {
-    firstPage = await getProducts(query);
-  } catch (cause) {
-    console.error("Failed to load collection products", cause);
-  }
 
   return (
     <section
@@ -53,28 +45,12 @@ export async function CollectionSection({
         </Button>
       </div>
 
-      {!firstPage || !firstPage.data ? (
-        <p
-          role="alert"
-          className="border bg-muted/40 px-6 py-12 text-center text-sm text-muted-foreground"
-        >
-          {t("unavailable")}
-        </p>
-      ) : firstPage.data.length === 0 ? (
-        <p
-          role="status"
-          className="border bg-muted/40 px-6 py-12 text-center text-sm text-muted-foreground"
-        >
-          {t("empty")}
-        </p>
-      ) : (
-        <CollectionProducts
-          firstPage={firstPage}
-          query={query}
-          title={title}
-          variant={variant}
-        />
-      )}
+      <LazyHomeSection
+        kind="collection"
+        query={query}
+        title={title}
+        variant={variant}
+      />
     </section>
   );
 }

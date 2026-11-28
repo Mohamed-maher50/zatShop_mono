@@ -289,7 +289,7 @@ export function CashCheckoutView({
                 key={item.id}
                 item={item}
                 onChangeQuantity={cart.changeQuantity}
-                disabled={isSubmitting || cart.isSaving}
+                disabled={isSubmitting}
                 variant="summary"
               />
             ))}
