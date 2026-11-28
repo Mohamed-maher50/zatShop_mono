@@ -5,6 +5,8 @@ export { CategoryStrip } from "./components/category-strip";
 export { CategoryStripCard } from "./components/category-strip-card";
 export { CategoryStripSkeleton } from "./components/category-strip-skeleton";
 export { CollectionProducts } from "./components/collection-products";
+export { CollectionProductsSkeleton } from "./components/collection-products-skeleton";
+export { LazyHomeSection } from "./components/lazy-home-section";
 export { HomeHero } from "./components/home-hero";
 export { OurStorySection } from "./components/our-story-section";
 export { StorefrontValues } from "./components/storefront-values";

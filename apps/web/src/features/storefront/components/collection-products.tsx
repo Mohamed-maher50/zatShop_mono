@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/features/products";
 import { apiQuery, type paths } from "@/lib";
 import { cn } from "@/lib/utils";
+import { CollectionProductsSkeleton } from "./collection-products-skeleton";
 
 type ProductsQuery = NonNullable<
   paths["/products"]["get"]["parameters"]["query"]
@@ -21,7 +22,7 @@ type ProductsPage =
   paths["/products"]["get"]["responses"][200]["content"]["application/json"];
 
 interface CollectionProductsProps {
-  firstPage: ProductsPage;
+  firstPage?: ProductsPage;
   query: ProductsQuery;
   title: string;
   variant: "grid" | "rail" | "compact";
@@ -34,6 +35,7 @@ export function CollectionProducts({
   variant,
 }: CollectionProductsProps) {
   const t = useTranslations("homePage.collection");
+  const retryLabel = useTranslations("favoritesPage");
   const locale = useLocale();
   const firstPageNumber = query.page ?? 1;
   const {
@@ -42,6 +44,9 @@ export function CollectionProducts({
     hasNextPage,
     isFetchingNextPage,
     isFetchNextPageError,
+    isPending,
+    isError,
+    refetch,
   } = apiQuery.useInfiniteQuery(
     "get",
     "/products",
@@ -49,10 +54,12 @@ export function CollectionProducts({
     {
       pageParamName: "page",
       initialPageParam: firstPageNumber,
-      initialData: {
-        pages: [firstPage],
-        pageParams: [firstPageNumber],
-      },
+      initialData: firstPage
+        ? {
+            pages: [firstPage],
+            pageParams: [firstPageNumber],
+          }
+        : undefined,
       getNextPageParam: (lastPage) =>
         lastPage.paginationResult?.nextPage ?? undefined,
       staleTime: 60_000,
@@ -63,6 +70,36 @@ export function CollectionProducts({
     locale === "ar" ? "ar-EG" : "en-EG",
     { style: "currency", currency: "EGP" },
   );
+
+  if (isPending)
+    return (
+      <div role="status" aria-label={t("loadingMore")}>
+        <CollectionProductsSkeleton count={query.limit} variant={variant} />
+      </div>
+    );
+  if (isError && !data)
+    return (
+      <div className="border p-6 text-center">
+        <p role="alert">{t("unavailable")}</p>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => void refetch()}
+          className="mt-4"
+        >
+          {retryLabel("retry")}
+        </Button>
+      </div>
+    );
+  if (products.length === 0)
+    return (
+      <p
+        role="status"
+        className="border bg-muted/40 px-6 py-12 text-center text-sm text-muted-foreground"
+      >
+        {t("empty")}
+      </p>
+    );
 
   return (
     <>
