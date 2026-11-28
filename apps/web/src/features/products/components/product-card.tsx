@@ -46,9 +46,9 @@ export function ProductCard({
   const t = useTranslations("productCard");
   const tCart = useTranslations("cart");
   const canFavorite = Boolean(id && /^[a-f\d]{24}$/i.test(id));
-  const { isAuthenticated, isLoading, isMutating, products, toggleProduct } =
+  const { isAuthenticated, isLoading, isMutating, isFavorite, toggleProduct } =
     useWishlist({ enabled: canFavorite });
-  const isFavourite = products.some((product) => product._id === id);
+  const isFavourite = Boolean(id && isFavorite(id));
   const [added, setAdded] = useState(false);
   const cart = useCart();
   const canAddToCart = !isAuthenticated || Boolean(id && isApiProductId(id));

@@ -1,130 +1,70 @@
-import { Search, UserRound } from "lucide-react";
-import Form from "next/form";
-import { getPathname, Link } from "@/lib/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
 import { ContentContainer } from "@/components";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CartButton } from "@/features/cart";
 import { FavoritesButton } from "@/features/favorites";
-import { StorefrontLogout } from "./storefront-logout";
+import { getPathname, Link } from "@/lib/navigation";
+import { Search } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
+import Form from "next/form";
+import { StorefrontAccountMenu } from "./storefront-account-menu";
 
 export async function StorefrontHeader() {
   const t = await getTranslations("storefront");
   const locale = await getLocale();
-  const alternateLocale = locale === "ar" ? "en" : "ar";
 
   return (
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:bg-background focus:p-4"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:p-4 focus:text-foreground focus:outline-2 focus:outline-offset-4"
       >
         {t("skipToContent")}
       </a>
-      <div className="flex min-h-8 items-center justify-center gap-3 bg-primary px-4 py-2 text-center text-[9px] tracking-[0.12em] text-primary-foreground sm:text-[10px]">
-        {t("announcement")}
-        <span className="hidden opacity-40 sm:inline">/</span>
-        <Link
-          href="/categories"
-          className="hidden underline underline-offset-4 sm:inline"
-        >
-          {t("discoverCollections")}
-        </Link>
-      </div>
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur-md">
-        <ContentContainer className="flex h-20 items-center justify-between gap-2 sm:gap-5">
+        <ContentContainer className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-5 py-5 lg:min-h-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)_auto] lg:gap-x-6 lg:py-6">
           <Link
             href="/"
             aria-label={t("homeAriaLabel")}
-            className="text-4xl font-semibold tracking-[-0.1em]"
+            className="inline-flex min-h-11 w-fit shrink-0 items-center rounded-md pe-2 text-4xl font-semibold tracking-[-0.1em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
           >
-            zat<span className="text-muted-foreground">.</span>
+            <span dir="ltr">
+              zat<span className="text-muted-foreground">.</span>
+            </span>
           </Link>
-          <nav
-            aria-label={t("mainNavigation")}
-            className="hidden items-center gap-6 text-xs md:flex"
+          <Form
+            role="search"
+            action={getPathname({ href: "/search", locale })}
+            className="relative col-span-2 row-start-2 w-full min-w-0 lg:col-span-1 lg:col-start-2 lg:row-start-1"
           >
-            <Link href="/products" className="hover:text-muted-foreground">
-              {t("shopAll")}
-            </Link>
-            <Link href="/categories" className="hover:text-muted-foreground">
-              {t("categories")}
-            </Link>
-            <Link href="/#new-arrivals" className="hover:text-muted-foreground">
-              {t("newArrivals")}
-            </Link>
-            <Link href="/about" className="hover:text-muted-foreground">
-              {t("ourStory")}
-            </Link>
-          </nav>
-          <div className="flex items-center gap-1 sm:gap-3 lg:gap-5">
-            <Form
-              role="search"
-              action={getPathname({ href: "/search", locale })}
-              className="hidden items-center border-b lg:flex"
-            >
-              <label htmlFor="site-search" className="sr-only">
-                {t("searchLabel")}
-              </label>
-              <Input
-                id="site-search"
-                name="q"
-                type="search"
-                placeholder={t("searchPlaceholder")}
-                maxLength={160}
-                className="h-9 w-44 rounded-none border-0 px-0 text-xs shadow-none focus-visible:ring-0"
-              />
-              <Button
-                type="submit"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t("searchProducts")}
-              >
-                <Search className="size-4" />
-              </Button>
-            </Form>
+            <label htmlFor="site-search" className="sr-only">
+              {t("searchLabel")}
+            </label>
+            <Input
+              id="site-search"
+              name="q"
+              type="search"
+              placeholder={t("searchPlaceholder")}
+              maxLength={160}
+              className="h-12 rounded-full border-transparent bg-muted/50 ps-5 pe-14 shadow-none transition-colors hover:bg-muted focus-visible:border-input focus-visible:bg-background"
+            />
             <Button
+              type="submit"
               variant="ghost"
-              size="icon-sm"
-              asChild
-              className="lg:hidden"
+              size="icon"
+              className="absolute end-0.5 top-0.5 size-11 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              aria-label={t("searchProducts")}
+              title={t("searchProducts")}
             >
-              <Link href="/search" aria-label={t("searchProducts")}>
-                <Search className="size-4" />
-              </Link>
+              <Search aria-hidden="true" />
             </Button>
-            <Button asChild size="sm" variant="ghost">
-              <Link
-                href="/"
-                locale={alternateLocale}
-                aria-label={t("language")}
-              >
-                <span className="sm:hidden">
-                  {alternateLocale.toUpperCase()}
-                </span>
-                <span className="hidden sm:inline">{t("language")}</span>
-              </Link>
-            </Button>
+          </Form>
+          <div className="col-start-2 row-start-1 flex items-center justify-end gap-2 sm:gap-4 lg:col-start-3 [&>a]:min-h-11 [&>a]:min-w-11 [&>button]:min-h-11 [&>button]:min-w-11 [&>a]:rounded-full [&>button]:rounded-full [&>[data-slot=sheet-trigger]>span:not([aria-live])]:hidden">
             <FavoritesButton />
-            <Button asChild variant="ghost" size="icon-sm">
-              <Link href="/profile" aria-label={t("yourProfile")}>
-                <UserRound className="size-4" />
-              </Link>
-            </Button>
-            <StorefrontLogout />
             <CartButton />
+            <StorefrontAccountMenu />
           </div>
         </ContentContainer>
-        <nav
-          aria-label={t("mobileNavigation")}
-          className="flex items-center justify-center gap-6 border-t px-4 py-3 text-[10px] md:hidden"
-        >
-          <Link href="/products">{t("shopAll")}</Link>
-          <Link href="/categories">{t("categories")}</Link>
-          <Link href="/#new-arrivals">{t("newArrivals")}</Link>
-          <Link href="/about">{t("ourStory")}</Link>
-        </nav>
       </header>
     </>
   );

@@ -1,16 +1,8 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import type { ReactNode } from "react";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Link } from "@/lib/navigation";
 import { useTranslations } from "next-intl";
@@ -25,7 +17,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { apiClient, apiQuery, useBrowserState } from "@/lib";
+import { apiClient, useBrowserState } from "@/lib";
 import type {
   CartItem,
   CartProduct,
@@ -33,11 +25,8 @@ import type {
 } from "../schemas/cart.schema";
 import { cartStorageSchema } from "../schemas/cart.schema";
 import { CartItemCard } from "./cart-item-card";
-import {
-  getNextQuantity,
-  isApiProductId,
-  toCartSnapshot,
-} from "../shared/cart-state";
+import { useAccountCart } from "../hooks/use-account-cart";
+import { getNextQuantity, isApiProductId } from "../shared/cart-state";
 
 export interface CartContextValue {
   cartId: string | null;
@@ -49,7 +38,7 @@ export interface CartContextValue {
   loadFailed: boolean;
   retry: () => void;
   addItem: (product: CartProduct, quantity?: number) => Promise<boolean>;
-  changeQuantity: (id: string, amount: number) => Promise<boolean>;
+  changeQuantity: (id: string, amount: number) => void;
   clearCart: () => Promise<boolean>;
 }
 
@@ -64,33 +53,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
   const { data: session, status } = useSession();
   const userId = status === "authenticated" ? session.user.id : undefined;
-  const queryClient = useQueryClient();
   const t = useTranslations("cart");
-  const [isSaving, setIsSaving] = useState(false);
+  const account = useAccountCart(userId);
+  const cartQuery = account.query;
+  const { refetch: refreshCart } = cartQuery;
   const [isMerging, setIsMerging] = useState(false);
   const [mergeFailed, setMergeFailed] = useState(false);
   const [mergeCheckedUser, setMergeCheckedUser] = useState<string | null>(null);
   const mergingUser = useRef<string | null>(null);
-  const busy = useRef(false);
-  const queryKey = useMemo(() => ["get", "/cart", userId] as const, [userId]);
-  const cartQuery = useQuery({
-    queryKey,
-    queryFn: async ({ signal }) => {
-      const { data, error, response } = await apiClient.GET("/cart", {
-        signal,
-      });
-      if (response.status === 404) return toCartSnapshot(null);
-      if (error) throw error;
-      if (!data?.data) throw new Error("Cart response was empty.");
-      return toCartSnapshot(data.data);
-    },
-    enabled: Boolean(userId),
-    placeholderData: undefined,
-  });
-  const add = apiQuery.useMutation("post", "/cart");
-  const update = apiQuery.useMutation("put", "/cart/{productId}");
-  const remove = apiQuery.useMutation("delete", "/cart/{productId}");
-  const clear = apiQuery.useMutation("delete", "/cart");
 
   useEffect(() => {
     if (
@@ -135,7 +105,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             ),
           }));
           if (mergedIds.length) {
-            await queryClient.invalidateQueries({ queryKey, exact: true });
+            await refreshCart({ throwOnError: true });
           }
         }
       } catch {
@@ -143,7 +113,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           guest.update((state) => ({
             items: state.items.filter((item) => !mergedIds.includes(item.id)),
           }));
-          await queryClient.invalidateQueries({ queryKey, exact: true });
+          await refreshCart({ throwOnError: true });
         }
         toast.error(t("updateFailed"));
         setMergeFailed(true);
@@ -152,32 +122,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
     }
     void mergeGuestCart();
-  }, [
-    userId,
-    guest,
-    cartQuery.isSuccess,
-    cartQuery.data,
-    queryClient,
-    queryKey,
-    t,
-  ]);
-
-  async function save(action: () => Promise<unknown>): Promise<boolean> {
-    if (!userId || !cartQuery.isSuccess || busy.current) return false;
-    busy.current = true;
-    setIsSaving(true);
-    try {
-      await action();
-      await queryClient.invalidateQueries({ queryKey, exact: true });
-      return true;
-    } catch {
-      toast.error(t("updateFailed"));
-      return false;
-    } finally {
-      busy.current = false;
-      setIsSaving(false);
-    }
-  }
+  }, [userId, guest, cartQuery.isSuccess, cartQuery.data, refreshCart, t]);
 
   async function addItem(product: CartProduct, quantity = 1) {
     if (!Number.isInteger(quantity) || quantity < 1) return false;
@@ -206,20 +151,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
       toast.error(t("unavailableProduct"));
       return false;
     }
+    if (!userId || !cartQuery.isSuccess || isMerging || mergeFailed)
+      return false;
     const current =
-      cartQuery.data?.items.find((item) => item.id === product.id)?.quantity ??
-      0;
+      account.getItems().find((item) => item.id === product.id)?.quantity ?? 0;
     const next = getNextQuantity(current, quantity);
     if (next === current) return false;
-    return save(() =>
-      add.mutateAsync({ body: { productId: product.id, quantity: next } }),
-    );
+    return account.saveItem(product, next);
   }
 
-  async function changeQuantity(id: string, amount: number) {
-    if (!Number.isInteger(amount) || amount === 0) return false;
+  function changeQuantity(id: string, amount: number) {
+    if (!Number.isInteger(amount) || amount === 0) return;
     if (status === "unauthenticated") {
-      if (!guest.ready) return false;
+      if (!guest.ready) return;
       guest.update((current) => ({
         items: current.items
           .map((item) =>
@@ -229,22 +173,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
           )
           .filter((item) => item.quantity > 0),
       }));
-      return true;
+      return;
     }
-    const current = cartQuery.data?.items.find(
-      (item) => item.id === id,
-    )?.quantity;
-    if (current === undefined) return false;
-    const next = getNextQuantity(current, amount);
-    if (next === current) return false;
-    return next === 0
-      ? save(() => remove.mutateAsync({ params: { path: { productId: id } } }))
-      : save(() =>
-          update.mutateAsync({
-            params: { path: { productId: id } },
-            body: { quantity: next },
-          }),
-        );
+    if (!userId || !cartQuery.isSuccess || isMerging || mergeFailed) return;
+    const product = account.getItems().find((item) => item.id === id);
+    if (!product) return;
+    const next = getNextQuantity(product.quantity, amount);
+    if (next !== product.quantity) account.setQuantity(product, next);
   }
 
   async function clearCart() {
@@ -253,7 +188,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       guest.update(() => emptyCart);
       return true;
     }
-    return save(() => clear.mutateAsync({}));
+    return userId && cartQuery.isSuccess && !isMerging && !mergeFailed
+      ? account.clear()
+      : false;
   }
 
   return (
@@ -264,10 +201,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         subtotal:
           status === "authenticated" ? (cartQuery.data?.subtotal ?? 0) : 0,
         total: status === "authenticated" ? (cartQuery.data?.total ?? 0) : 0,
-        items:
-          status === "unauthenticated"
-            ? guest.value.items
-            : (cartQuery.data?.items ?? []),
+        items: status === "unauthenticated" ? guest.value.items : account.items,
         ready:
           status === "unauthenticated"
             ? guest.ready
@@ -277,7 +211,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
               !mergeFailed &&
               guest.ready &&
               (guest.value.items.length === 0 || mergeCheckedUser === userId),
-        isSaving,
+        isSaving: account.isSaving,
         loadFailed:
           status === "authenticated" && (cartQuery.isError || mergeFailed),
         retry: () => {
@@ -363,7 +297,6 @@ export function CartButton() {
                 key={item.id}
                 item={item}
                 onChangeQuantity={cart.changeQuantity}
-                disabled={cart.isSaving}
               />
             ))
           )}

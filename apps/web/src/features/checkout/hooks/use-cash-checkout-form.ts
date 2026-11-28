@@ -36,7 +36,8 @@ export function useCashCheckoutForm() {
   const createOrder = apiQuery.useMutation("post", "/orders/{cartId}");
 
   async function submit(values: AddressBookEntry) {
-    if (!cart.cartId || submitting.current) return;
+    if (!cart.cartId || cart.isSaving || !cart.ready || submitting.current)
+      return;
     submitting.current = true;
     setIsSubmitting(true);
     setSubmissionError("");

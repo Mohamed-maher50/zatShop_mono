@@ -18,8 +18,8 @@ test("a new cart shows checkout after a previous order succeeds", async () => {
           window.checkout = useCashCheckoutForm();
           return <div>{window.checkout.order ? "success" : "checkout"}</div>;
         }
-        window.renderCart = cartId => {
-          window.cart = { cartId };
+        window.renderCart = (cartId, isSaving = false) => {
+          window.cart = { cartId, ready: true, isSaving };
           root.render(<Checkout />);
         };
         window.renderCart("cart-a");
@@ -81,6 +81,16 @@ test("a new cart shows checkout after a previous order succeeds", async () => {
     await page.goto("http://checkout.test/");
     await page.addScriptTag({ content: bundle.outputFiles[0].text });
     await page.getByText("checkout", { exact: true }).waitFor();
+    await page.evaluate(() => window.renderCart("cart-a", true));
+    await page.waitForFunction(() => window.checkout.cart.isSaving);
+    await page.evaluate(() => window.checkout.onSubmit({}));
+    assert.equal(
+      await page.getByText("checkout", { exact: true }).count(),
+      1,
+      "checkout waits for queued cart writes",
+    );
+    await page.evaluate(() => window.renderCart("cart-a", false));
+    await page.waitForFunction(() => !window.checkout.cart.isSaving);
     await page.evaluate(() => window.checkout.onSubmit({}));
     await page.getByText("success", { exact: true }).waitFor();
     await page.evaluate(() => window.renderCart(null));

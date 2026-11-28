@@ -10,6 +10,7 @@ export { OurStorySection } from "./components/our-story-section";
 export { StorefrontValues } from "./components/storefront-values";
 export { StorefrontValueCard } from "./components/storefront-value-card";
 export { StorefrontHeader } from "./components/storefront-header";
+export { StorefrontAccountMenu } from "./components/storefront-account-menu";
 export { StorefrontLogout } from "./components/storefront-logout";
 export { StorefrontFooter } from "./components/storefront-footer";
 export {

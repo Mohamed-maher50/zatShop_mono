@@ -1,4 +1,5 @@
 export { CartItemCard } from "./components/cart-item-card";
+export { useAccountCart } from "./hooks/use-account-cart";
 export { CartButton, CartProvider, useCart } from "./components/cart-provider";
 export type { CartContextValue } from "./components/cart-provider";
 export {
