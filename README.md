@@ -1,242 +1,616 @@
+
+<div align="center">
+
 # ZatShop
 
-ZatShop is an Arabic e-commerce platform for beauty products, personal care,
-cleaning supplies, and home essentials. The repository is organized as a
-Turborepo containing the storefront, API, and shared packages.
+### Modern Commerce. Thoughtful Architecture.
 
-## Frontend design specification
+An Arabic-first, full-stack e-commerce platform built
+with a modular monorepo architecture, type-safe API
+integration, reusable packages, and modern frontend
+engineering practices.
 
-This section is the source of truth for the storefront visual direction and
-implementation rules. Update it whenever a design decision is approved.
+![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript)
+![Express](https://img.shields.io/badge/Express.js-5-black?style=for-the-badge&logo=express)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb)
+![Turborepo](https://img.shields.io/badge/Turborepo-EF4444?style=for-the-badge&logo=turborepo)
+![TanStack Query](https://img.shields.io/badge/TanStack_Query-FF4154?style=for-the-badge&logo=reactquery)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker)
 
-### Design direction
+[Overview](#overview) •
+[Features](#features) •
+[Architecture](#architecture) •
+[Engineering Highlights](#engineering-highlights) •
+[Getting Started](#getting-started)
 
-The approved direction is **Botanical Swiss Editorial**: a product-heavy
-marketplace that combines a strict Swiss grid with the calm, premium character
-of an editorial beauty and lifestyle store.
+</div>
 
-Visual reference:
-[Dribbble reference](https://cdn.dribbble.com/userupload/48399091/file/9d26bd2e999649d354a2886a7117f6ae.jpg?resize=752x&vertical=center)
+---
 
-Related style names and search terms:
+## Overview
 
-- Swiss Grid E-commerce
-- Editorial Minimalist Store
-- Monochrome E-commerce UI
-- Modular Commerce Design
-- Minimal Neo-Brutalist Shop
-- Luxury Editorial Marketplace
-- Bento Grid Online Store
+ZatShop is an Arabic-first e-commerce platform designed
+for beauty products, personal care, cleaning supplies,
+and home essentials.
 
-### Visual principles
+The project brings together a modern Next.js storefront,
+an independent Express.js REST API, and reusable
+workspace packages within a Turborepo monorepo.
 
-- Use a precise modular grid with thin dividers and clear alignment.
-- Keep the interface mostly monochrome so product photography provides the
-  visual variety.
-- Use warm off-white surfaces instead of a harsh pure-white page background.
-- Use large, confident editorial typography with generous whitespace.
-- Prefer sharp corners or a restrained radius; avoid overly soft card styling.
-- Use dark, simple calls to action and a botanical green accent.
-- Integrate promotional banners into the product grid instead of separating
-  them into visually unrelated sections.
-- Make search, category navigation, filtering, and product comparison more
-  prominent than decorative content.
-- Differentiate beauty, cleaning, and home departments primarily through
-  imagery and content. Do not assign an uncontrolled color system to every
-  category.
+Its architecture focuses on maintainability, developer
+experience, API contract consistency, reusable validation,
+internationalization, and predictable server-state
+management.
 
-Recommended color distribution:
+## Features
 
-- 80% porcelain, white, and other light surfaces.
-- 15% charcoal, typography, and neutral structure.
-- 5% botanical green for actions, focus, and emphasis.
+### Storefront
 
-## Approved light color palette
+- Product catalog and category navigation.
+- Product discovery and shopping workflows.
+- Shopping cart and account-related cart state.
+- Checkout and order creation workflows.
+- Customer profiles and shipping addresses.
+- Arabic-first interface and RTL support.
+- Internationalization infrastructure.
+- SEO-oriented storefront development.
 
-This is the approved target palette. It is documented here first and has not
-yet been applied to the application CSS.
+### Authentication & Account Management
 
-| shadcn token             | Value     | Intended use                                 |
-| ------------------------ | --------- | -------------------------------------------- |
-| `background`             | `#F7F6F1` | Warm porcelain page background               |
-| `foreground`             | `#20221F` | Primary text and high-emphasis icons         |
-| `card`                   | `#FFFFFF` | Product cards, panels, and elevated surfaces |
-| `card-foreground`        | `#20221F` | Text on cards                                |
-| `popover`                | `#FFFFFF` | Menus, dialogs, and floating surfaces        |
-| `popover-foreground`     | `#20221F` | Text on floating surfaces                    |
-| `primary`                | `#26382E` | Main actions and brand emphasis              |
-| `primary-foreground`     | `#FAFAF7` | Content on the primary color                 |
-| `secondary`              | `#E8ECE5` | Secondary actions and quiet sections         |
-| `secondary-foreground`   | `#28322C` | Content on secondary surfaces                |
-| `muted`                  | `#EFEFEA` | Subtle backgrounds and inactive regions      |
-| `muted-foreground`       | `#656961` | Supporting text with accessible contrast     |
-| `accent`                 | `#DCE8D8` | Hover, selection, and gentle emphasis        |
-| `accent-foreground`      | `#243128` | Content on accent surfaces                   |
-| `destructive`            | `#B64A3C` | Errors and destructive actions               |
-| `destructive-foreground` | `#FFFFFF` | Content on destructive surfaces              |
-| `border`                 | `#D9DAD3` | Decorative grid lines and separators only    |
-| `input`                  | `#7B8078` | Boundaries of interactive form controls      |
-| `ring`                   | `#5F7562` | Keyboard focus indicators                    |
+- Authentication infrastructure.
+- JWT-based backend authentication.
+- NextAuth integration.
+- Email account activation workflows.
+- Password reset workflows.
+- Account security validation.
+- Google authentication integration tooling.
 
-`sidebar-*` tokens should mirror the equivalent core semantic tokens. Use
-`chart-*` tokens only for data visualization; they must not become an
-alternative application color palette.
+### Backend
 
-The dark-theme palette has not been approved yet. Do not derive or ship one
-without reviewing its contrast independently.
+- Express.js REST API.
+- MongoDB data persistence with Mongoose.
+- Controllers, services, models, and middleware.
+- Request validation using Zod.
+- OpenAPI API specification.
+- Localized backend messages.
+- Email delivery infrastructure.
+- Image upload and processing tooling.
+- Stripe payment integration dependencies.
 
-## Mandatory shadcn component workflow
+### Developer Experience
 
-These rules apply before creating or styling any storefront component.
+- Turborepo task orchestration.
+- pnpm workspaces.
+- Shared validation schemas.
+- Shared internationalization packages.
+- Shared TypeScript and ESLint configurations.
+- Docker and Docker Compose configuration.
+- Automated testing infrastructure.
+- Conventional commit tooling.
 
-1. Search the shadcn registry for an existing component before writing a new
-   component.
-2. If a suitable component exists, install it from `apps/web`:
+## Tech Stack
 
-   ```sh
-   pnpm exec shadcn add <component-name>
-   ```
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 16, React 19 |
+| Language | TypeScript |
+| Backend | Express.js 5 |
+| Database | MongoDB |
+| ODM | Mongoose |
+| Monorepo | Turborepo |
+| Package Manager | pnpm Workspaces |
+| Server State | TanStack Query v5 |
+| Data Tables | TanStack Table |
+| API Contracts | OpenAPI |
+| API Type Generation | openapi-typescript |
+| API Client | openapi-fetch, openapi-react-query |
+| Forms | React Hook Form |
+| Validation | Zod |
+| UI | shadcn/ui, Radix UI, Base UI |
+| Styling | Tailwind CSS 4 |
+| Authentication | NextAuth, JWT, bcrypt |
+| Internationalization | next-intl, i18next |
+| URL State | nuqs |
+| Payments Tooling | Stripe |
+| Email | Nodemailer |
+| Image Processing | Sharp, ImageKit |
+| Testing | Jest, Supertest, Node.js Test Runner |
+| Browser Testing Tooling | Playwright |
+| Infrastructure | Docker, Docker Compose |
+| Code Quality | ESLint, Prettier, Husky, Commitlint |
 
-3. Use the installed shadcn component as the base. Do not build a duplicate
-   custom component from scratch.
-4. Change theme colors only in `apps/web/app/globals.css` by editing the
-   existing shadcn semantic tokens.
-5. Do not create application-specific CSS variables. New variables such as
-   `--brand-green`, `--natural-700`, or `--product-border` are prohibited.
-6. Do not place hex, RGB, HSL, or OKLCH colors inside React components.
-7. Do not use fixed Tailwind palette colors for application UI, such as
-   `text-gray-600`, `bg-green-500`, or `border-slate-200`. Use semantic classes
-   such as `text-foreground`, `text-muted-foreground`, `bg-primary`,
-   `bg-accent`, `border-border`, `border-input`, and `ring-ring`.
-8. Do not edit the visual theme independently inside each installed shadcn
-   component. Prefer global tokens, existing variants, props, and composition.
-9. Tailwind utilities remain valid for layout, spacing, sizing, typography,
-   responsiveness, and state selectors. Visual color decisions must resolve to
-   shadcn semantic tokens.
-10. If the registry does not contain the required component, document the
-    search result and reuse existing primitives before creating a small custom
-    component.
+## Architecture
 
-Exceptions are limited to colors that are content rather than interface theme:
-product color swatches, product photography, user-generated media, and official
-third-party brand assets. These colors must not be promoted into new theme
-variables.
+ZatShop uses a monorepo architecture to maintain
+independent application boundaries while sharing
+reusable domain contracts and development tooling.
 
-## Accessibility requirements
+```mermaid
+flowchart TD
+    USER[Customer Browser] --> WEB[Next.js Storefront]
 
-The target is **WCAG 2.2 Level AA**.
+    subgraph Frontend
+        WEB --> UI[UI Components]
+        WEB --> AUTH[NextAuth]
+        WEB --> QUERY[TanStack Query]
+        QUERY --> CLIENT[Typed OpenAPI Client]
+    end
 
-- Normal text must have a contrast ratio of at least `4.5:1`.
-- Large text and essential UI graphics must have at least `3:1`.
-- Interactive control boundaries and visible focus indicators must have at
-  least `3:1` against adjacent colors.
-- Never communicate availability, errors, selection, or status using color
-  alone. Pair color with text, an icon, or another visible cue.
-- Preserve a visible keyboard focus indicator with a practical minimum width
-  of `2px`.
-- Re-test the rendered interface after token values are converted or changed.
+    CLIENT --> API[Express.js REST API]
 
-Verified light-theme contrast examples:
+    subgraph Backend
+        API --> MW[Middleware and Validation]
+        MW --> CONTROLLERS[Controllers]
+        CONTROLLERS --> SERVICES[Services]
+        SERVICES --> MODELS[Mongoose Models]
+    end
 
-| Pair                                      |  Contrast | Result                  |
-| ----------------------------------------- | --------: | ----------------------- |
-| `foreground` on `background`              | `14.81:1` | AAA                     |
-| `primary-foreground` on `primary`         | `11.90:1` | AAA                     |
-| `secondary-foreground` on `secondary`     | `11.09:1` | AAA                     |
-| `muted-foreground` on `muted`             |  `4.86:1` | AA                      |
-| `accent-foreground` on `accent`           | `10.73:1` | AAA                     |
-| `destructive-foreground` on `destructive` |  `5.21:1` | AA                      |
-| `input` against white                     |  `4.04:1` | AA for UI boundaries    |
-| `ring` against white                      |  `4.99:1` | AA for focus indicators |
+    MODELS --> DB[(MongoDB)]
 
-The `border` token is intentionally subtle and does not reach `3:1`. It is
-restricted to decorative grid lines and separators. Any boundary required to
-identify or operate a control must use `input` or another qualifying semantic
-token.
+    subgraph Shared Packages
+        ZOD[Validation Schemas]
+        I18N[Internationalization]
+        CONFIG[Shared Configurations]
+    end
 
-Accessibility references:
-
-- [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
-- [Understanding non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast)
-
-## Design decision status
-
-- Visual direction: approved.
-- Light color palette: approved and accessibility-adjusted.
-- shadcn component and token rules: approved.
-- Dark color palette: pending.
-- Typography scale and font pairing: pending.
-- Spacing, radius, and elevation scales: pending.
-- Page-by-page component mapping: pending.
-
-## Using this example
-
-Run the following command:
-
-```sh
-npx create-turbo@latest -e with-docker
+    ZOD --> WEB
+    ZOD --> API
+    I18N --> WEB
+    I18N --> API
+    CONFIG --> WEB
+    CONFIG --> API
 ```
 
-## What's inside?
+## Engineering Highlights
 
-This Turborepo includes the following:
+### 1. Monorepo Architecture
 
-### Apps and Packages
+The repository uses Turborepo and pnpm workspaces
+to organize independently developed applications
+and reusable internal packages.
 
-- `web`: a [Next.js](https://nextjs.org/) app
-- `api`: an [Express](https://expressjs.com/) server
-- `@repo/ui`: a React component library
-- `@repo/logger`: Isomorphic logger (a small wrapper around console.log)
-- `@repo/eslint-config`: ESLint presets
-- `@repo/typescript-config`: tsconfig.json's used throughout the monorepo
-- `@repo/jest-presets`: Jest configurations
+Benefits include:
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+- Centralized dependency management.
+- Shared validation and localization.
+- Consistent development standards.
+- Dependency-aware build orchestration.
+- Task caching.
+- Reduced configuration duplication.
 
-### Docker
+```mermaid
+flowchart TD
+    ROOT[ZatShop Monorepo]
 
-This repo is configured to be built with Docker, and Docker compose. To build all apps in this repo:
+    ROOT --> APPS[Applications]
+    ROOT --> PACKAGES[Shared Packages]
 
+    APPS --> WEB[Next.js Web]
+    APPS --> API[Express API]
+
+    PACKAGES --> ZOD[Shared Zod Schemas]
+    PACKAGES --> I18N[Shared i18n]
+    PACKAGES --> UI[React UI Package]
+    PACKAGES --> LOGGER[Logger]
+    PACKAGES --> CONFIG[Shared Configurations]
 ```
-# Install dependencies
+
+### 2. Contract-Driven API Integration
+
+The backend maintains an OpenAPI specification
+that serves as the source for generated frontend
+API types.
+
+Instead of manually maintaining every request
+and response interface, the frontend uses
+generated API contracts.
+
+```mermaid
+flowchart LR
+    API[Express API] --> SPEC[OpenAPI Specification]
+    SPEC --> GEN[openapi-typescript]
+    GEN --> TYPES[Generated TypeScript Types]
+    TYPES --> CLIENT[openapi-fetch]
+    CLIENT --> QUERY[openapi-react-query]
+    QUERY --> UI[React Components]
+```
+
+This approach helps reduce API contract drift
+and improves development-time type checking.
+
+Generate frontend API types:
+
+```bash
+pnpm --filter web generate:api
+```
+
+Check whether generated types are up to date:
+
+```bash
+pnpm --filter web check:api
+```
+
+### 3. Server-State Management
+
+TanStack Query provides a dedicated layer for
+asynchronous server-state management.
+
+The storefront architecture includes:
+
+- Query-based API integration.
+- Server-state caching.
+- Shopping-related optimistic state workflows.
+- Mutation-driven updates.
+- Typed API consumption.
+- Separation of server state from UI state.
+
+This reduces the need to manually synchronize
+remote data throughout the application.
+
+### 4. Shared Validation
+
+The `@repo/zod` workspace package provides
+reusable validation schemas across applications.
+
+```mermaid
+flowchart TD
+    SCHEMA[Shared Zod Schemas]
+    SCHEMA --> WEB[Frontend Validation]
+    SCHEMA --> API[Backend Validation]
+    WEB --> FORM[React Hook Form]
+    API --> REQUEST[Request Validation]
+```
+
+Shared schemas help maintain consistent domain
+validation rules across application boundaries.
+
+### 5. Internationalization & RTL
+
+ZatShop is designed around Arabic-first commerce.
+
+The localization architecture includes:
+
+- next-intl for the storefront.
+- i18next for backend localization.
+- Shared localization resources.
+- RTL-aware interface components.
+- Direction-aware UI testing.
+
+### 6. Backend Separation of Concerns
+
+The backend separates HTTP concerns, business
+logic, validation, and database access.
+
+```text
+HTTP Request
+    ↓
+Route
+    ↓
+Middleware / Validation
+    ↓
+Controller
+    ↓
+Service
+    ↓
+Mongoose Model
+    ↓
+MongoDB
+```
+
+This structure provides a foundation for
+maintainable business logic and API testing.
+
+### 7. Testing Strategy
+
+The repository includes testing infrastructure
+for both frontend and backend applications.
+
+Backend test areas include:
+
+- Authentication hardening.
+- Email activation.
+- Password reset contracts.
+- Account security.
+- API behavior.
+
+Frontend test areas include:
+
+- Shopping cart state.
+- Optimistic shopping workflows.
+- Checkout and order creation.
+- Account and address workflows.
+- Page protection.
+- SEO.
+- UI direction.
+
+Testing tools include Jest, Supertest,
+MongoDB Memory Server, Node.js Test Runner,
+and Playwright tooling.
+
+## Project Structure
+
+```text
+zatShop_mono/
+│
+├── apps/
+│   ├── web/
+│   │   ├── src/
+│   │   ├── public/
+│   │   ├── tests/
+│   │   ├── Dockerfile
+│   │   └── package.json
+│   │
+│   └── api/
+│       ├── config/
+│       ├── controllers/
+│       ├── middlewares/
+│       ├── models/
+│       ├── routes/
+│       ├── schemas/
+│       ├── services/
+│       ├── migrations/
+│       ├── seed-data/
+│       ├── locales/
+│       ├── test/
+│       ├── openapi.yaml
+│       ├── app.ts
+│       ├── server.ts
+│       └── Dockerfile
+│
+├── packages/
+│   ├── ui/
+│   ├── zod/
+│   ├── i18n/
+│   ├── logger/
+│   ├── eslint-config/
+│   ├── typescript-config/
+│   └── jest-presets/
+│
+├── docker-compose.yml
+├── pnpm-workspace.yaml
+├── turbo.json
+└── package.json
+```
+
+## Workspace Packages
+
+| Package | Responsibility |
+|---|---|
+| `web` | Next.js e-commerce storefront |
+| `@repo/api` | Express.js backend |
+| `@repo/zod` | Shared validation schemas |
+| `@repo/i18n` | Shared localization resources |
+| `@repo/ui` | Reusable React component package |
+| `@repo/logger` | Shared logging utilities |
+| `@repo/eslint-config` | ESLint configurations |
+| `@repo/typescript-config` | TypeScript configurations |
+| `@repo/jest-presets` | Shared Jest configuration |
+
+## Design System
+
+The storefront design specification follows
+a Botanical Swiss Editorial visual direction.
+
+The design principles emphasize:
+
+- Precise modular grids.
+- Editorial typography.
+- Warm neutral surfaces.
+- Restrained botanical green accents.
+- Product-focused visual hierarchy.
+- Semantic design tokens.
+- Reusable shadcn/ui components.
+- WCAG 2.2 AA accessibility targets.
+
+The documented design system is a target
+specification. Full implementation and accessibility
+compliance require rendered-interface verification.
+
+## Getting Started
+
+### Prerequisites
+
+- A modern Node.js version compatible with Next.js 16
+  and the workspace dependencies.
+- pnpm 11.5.2.
+- MongoDB.
+- Docker and Docker Compose (optional).
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Mohamed-maher50/zatShop_mono.git
+
+cd zatShop_mono
+```
+
+### 2. Install dependencies
+
+```bash
 pnpm install
+```
 
-# Create a network, which allows containers to communicate
-# with each other, by using their container name as a hostname
+### 3. Configure environment variables
+
+Create the backend environment file using
+the provided example:
+
+```bash
+cp apps/api/.env.example apps/api/.env
+```
+
+Configure the required database, authentication,
+email, and external service settings.
+
+Refer to:
+
+- [API Environment Documentation](apps/api/ENVIRONMENT.md)
+- [API Environment Example](apps/api/.env.example)
+- [API Documentation](apps/api/README.md)
+- [Frontend Documentation](apps/web/README.md)
+
+Never commit real credentials or production secrets.
+
+### 4. Build shared packages
+
+```bash
+pnpm exec turbo run build --filter=@repo/zod --filter=@repo/i18n
+```
+
+### 5. Start the development environment
+
+```bash
+pnpm dev
+```
+
+The storefront development server runs at:
+
+```text
+http://localhost:3002
+```
+
+The backend port depends on its environment
+configuration.
+
+## Development Commands
+
+| Command | Description |
+|---|---|
+| `pnpm dev` | Start workspace development tasks |
+| `pnpm build` | Build applications and packages |
+| `pnpm lint` | Run workspace linting |
+| `pnpm test` | Run workspace test tasks |
+| `pnpm format` | Format source files |
+| `pnpm clean` | Run workspace cleanup tasks |
+
+### Frontend Commands
+
+```bash
+pnpm --filter web dev
+
+pnpm --filter web build
+
+pnpm --filter web test
+
+pnpm --filter web test:ui
+
+pnpm --filter web generate:api
+
+pnpm --filter web check:api
+```
+
+### Backend Commands
+
+```bash
+pnpm --filter @repo/api dev
+
+pnpm --filter @repo/api build
+
+pnpm --filter @repo/api typecheck
+
+pnpm --filter @repo/api test
+
+pnpm --filter @repo/api test:auth
+```
+
+## Docker
+
+The repository includes Dockerfiles for the
+frontend and backend, together with Docker
+Compose configuration.
+
+Create the required external network if it
+does not already exist:
+
+```bash
 docker network create app_network
-
-# Build prod using new BuildKit engine
-COMPOSE_DOCKER_CLI_BUILD=1 DOCKER_BUILDKIT=1 docker-compose -f docker-compose.yml build
-
-# Start prod in detached mode
-docker-compose -f docker-compose.yml up -d
 ```
 
-Open http://localhost:3000.
+Build and start the containers:
 
-To shutdown all running containers:
+```bash
+docker compose build
 
+docker compose up -d
 ```
-# Stop running containers started by docker-compse
- docker-compose -f docker-compose.yml down
+
+Stop the containers:
+
+```bash
+docker compose down
 ```
 
-### Remote Caching
+Review environment variables and network
+configuration before running the containers.
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+## Code Quality
 
-This example includes optional remote caching. In the Dockerfiles of the apps, uncomment the build arguments for `TURBO_TEAM` and `TURBO_TOKEN`. Then, pass these build arguments to your Docker build.
+ZatShop includes development tooling for
+consistent engineering standards.
 
-You can test this behavior using a command like:
+- TypeScript
+- ESLint
+- Prettier
+- Husky
+- lint-staged
+- Commitlint
+- Conventional Commits
+- Shared workspace configurations
+- Generated API contract checks
 
-`docker build -f apps/web/Dockerfile . --build-arg TURBO_TEAM=“your-team-name” --build-arg TURBO_TOKEN=“your-token“ --no-cache`
+## Roadmap
 
-### Utilities
+- [x] Turborepo monorepo architecture
+- [x] Next.js storefront
+- [x] Express.js REST API
+- [x] MongoDB and Mongoose integration
+- [x] Shared validation package
+- [x] Shared localization package
+- [x] OpenAPI specification
+- [x] Generated frontend API types
+- [x] TanStack Query integration
+- [x] Authentication infrastructure
+- [x] Docker configuration
+- [x] Frontend and backend test infrastructure
+- [ ] Complete design-system implementation
+- [ ] Expanded end-to-end test coverage
+- [ ] Performance benchmarking
+- [ ] Accessibility compliance verification
+- [ ] Production security review
+- [ ] Verified production deployment
 
-This Turborepo has some additional tools already setup for you:
+## Project Status
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Jest](https://jestjs.io) test runner for all things JavaScript
-- [Prettier](https://prettier.io) for code formatting
+ZatShop is an evolving full-stack commerce project.
+
+The repository demonstrates modern frontend
+engineering, API contract integration, monorepo
+organization, and backend architecture.
+
+Production readiness, payment flows, security,
+performance, and accessibility should be
+independently verified before commercial use.
+
+## Author
+
+### Mohamed Maher
+
+**Frontend Software Engineer**
+
+Focused on modern frontend architecture,
+TypeScript, reusable components, server-state
+management, and maintainable web applications.
+
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github)](https://github.com/Mohamed-maher50)
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/mohamed-maher-2937a1204/)
+
+---
+
+<div align="center">
+
+**ZatShop — Built with modern software engineering practices.**
+
+</div>
